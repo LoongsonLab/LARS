@@ -34,7 +34,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 /** 
- * Service to open file name specified by $a0. File descriptor returned in $v0.
+ * Service to open file name specified by $a0. File descriptor returned in $a7.
  * (this was changed from $a0 in MARS 3.7 for SPIM compatibility.  The table
  * in COD erroneously shows $a0).
  *
@@ -51,7 +51,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       
    /**
    * Performs syscall function to open file name specified by $a0. File descriptor returned
-	* in $v0.  Only supported flags ($a1) are read-only (0), write-only (1) and 
+	* in $v7.  Only supported flags ($a1) are read-only (0), write-only (1) and
 	* write-append (9). write-only flag creates file if it does not exist, so it is technically
 	* write-create.  write-append will start writing at end of existing file.
 	* Mode ($a2) is ignored. 
@@ -91,7 +91,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             }
          int retValue = SystemIO.openFile(filename,
                                  RegisterFile.getValue(5));
-         RegisterFile.updateRegister(2, retValue); // set returned fd value in register
+         RegisterFile.updateRegister(11, retValue); // set returned fd value in register
 			
 			// GETTING RID OF PROCESSING EXCEPTION.  IT IS THE RESPONSIBILITY OF THE
 			// USER PROGRAM TO CHECK FOR BAD FILE OPEN.  MARS SHOULD NOT PRE-EMPTIVELY

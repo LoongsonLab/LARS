@@ -60,6 +60,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                                        iae.getMessage()+" (syscall "+this.getNumber()+")",
                                        Exceptions.SYSCALL_EXCEPTION);
             }
-         RegisterFile.updateRegister(2, address);
+         RegisterFile.updateRegister(11, address);
       }
    }
