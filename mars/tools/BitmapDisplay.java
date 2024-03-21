@@ -400,10 +400,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       //dataSegmentBaseAddress=0x10000000, globalPointer=0x10008000
       //dataBaseAddress=0x10010000, heapBaseAddress=0x10040000, memoryMapBaseAddress=0xffff0000	
        private void initializeDisplayBaseChoices() {
-         int[] displayBaseAddressArray = {Memory.dataSegmentBaseAddress, Memory.globalPointer, Memory.dataBaseAddress,
+         int[] displayBaseAddressArray = {Memory.dataSegmentBaseAddress,  Memory.dataBaseAddress,
                                           Memory.heapBaseAddress, Memory.memoryMapBaseAddress };
       	// Must agree with above in number and order...
-         String[] descriptions =         { " (global data)", " ($gp)", " (static data)", " (heap)", " (memory map)" };
+         String[] descriptions =         { " (global data)",  " (static data)", " (heap)", " (memory map)" };
          displayBaseAddresses = displayBaseAddressArray;
          displayBaseAddressChoices = new String[displayBaseAddressArray.length];
          for (int i=0; i<displayBaseAddressChoices.length; i++) {
