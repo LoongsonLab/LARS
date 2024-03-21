@@ -44,7 +44,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 public class RegisterFile {
 
-   public static final int GLOBAL_POINTER_REGISTER = 112;
+  // public static final int GLOBAL_POINTER_REGISTER = 112;
    public static final int STACK_POINTER_REGISTER = 3;
    public static final int REGISTER_NUM = 32;
 

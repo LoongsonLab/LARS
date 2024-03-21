@@ -169,7 +169,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
       public void updateBaseAddressComboBox() {
          displayBaseAddressArray[EXTERN_BASE_ADDRESS_INDEX] = Memory.externBaseAddress;
-         displayBaseAddressArray[GLOBAL_POINTER_ADDRESS_INDEX] = -1; /*Memory.globalPointer*/
+         //displayBaseAddressArray[GLOBAL_POINTER_ADDRESS_INDEX] = -1; /*Memory.globalPointer*/
          displayBaseAddressArray[DATA_BASE_ADDRESS_INDEX] = Memory.dataBaseAddress; 
          displayBaseAddressArray[HEAP_BASE_ADDRESS_INDEX] = Memory.heapBaseAddress; 
          displayBaseAddressArray[STACK_POINTER_BASE_ADDRESS_INDEX] = -1; /*Memory.stackPointer*/ 
@@ -262,11 +262,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       	// different than the one just displayed.
          int baseAddress = displayBaseAddressArray[desiredComboBoxIndex];
          if (baseAddress == -1) {
-            if (desiredComboBoxIndex == GLOBAL_POINTER_ADDRESS_INDEX) {
+/*            if (desiredComboBoxIndex == GLOBAL_POINTER_ADDRESS_INDEX) {
                baseAddress = RegisterFile.getValue(RegisterFile.GLOBAL_POINTER_REGISTER) 
                              - (RegisterFile.getValue(RegisterFile.GLOBAL_POINTER_REGISTER) % BYTES_PER_ROW);
             } 
-            else if (desiredComboBoxIndex == STACK_POINTER_BASE_ADDRESS_INDEX) {
+            else */if (desiredComboBoxIndex == STACK_POINTER_BASE_ADDRESS_INDEX) {
                baseAddress = RegisterFile.getValue(RegisterFile.STACK_POINTER_REGISTER) 
                              - (RegisterFile.getValue(RegisterFile.STACK_POINTER_REGISTER) % BYTES_PER_ROW);            } 
             else {
@@ -305,20 +305,20 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        // Initalize arrays used with Base Address combo box chooser.
    	 // The combo box replaced the row of buttons when number of buttons expanded to 7!
       private static final int EXTERN_BASE_ADDRESS_INDEX = 0;
-      private static final int GLOBAL_POINTER_ADDRESS_INDEX = 3; //1;
-      private static final int TEXT_BASE_ADDRESS_INDEX = 5; //2;
+     // private static final int GLOBAL_POINTER_ADDRESS_INDEX = 3; //1;
+      private static final int TEXT_BASE_ADDRESS_INDEX = 4; //2;
       private static final int DATA_BASE_ADDRESS_INDEX = 1; //3;
       private static final int HEAP_BASE_ADDRESS_INDEX = 2; //4;
-      private static final int STACK_POINTER_BASE_ADDRESS_INDEX = 4; //5;
-      private static final int KERNEL_DATA_BASE_ADDRESS_INDEX = 6;
-      private static final int MMIO_BASE_ADDRESS_INDEX = 7;
+      private static final int STACK_POINTER_BASE_ADDRESS_INDEX = 3; //5;
+      private static final int KERNEL_DATA_BASE_ADDRESS_INDEX = 5;
+      private static final int MMIO_BASE_ADDRESS_INDEX = 6;
       // Must agree with above in number and order...
       private int[] displayBaseAddressArray = {Memory.externBaseAddress, 
-                                    Memory.dataBaseAddress, Memory.heapBaseAddress,  -1 /*Memory.globalPointer*/,
+                                    Memory.dataBaseAddress, Memory.heapBaseAddress,
                							-1 /*Memory.stackPointer*/, Memory.textBaseAddress, Memory.kernelDataBaseAddress, 
                							Memory.memoryMapBaseAddress, };
       	// Must agree with above in number and order...
-      String[] descriptions =         { " (.extern)", " (.data)", " (heap)", "current $gp", 
+      String[] descriptions =         { " (.extern)", " (.data)", " (heap)",
                                            "current $sp", " (.text)", " (.kdata)"," (MMIO)" };   
    												   
       private void initializeBaseAddressChoices() {
@@ -326,7 +326,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       	// action listener for that item's button.  
          baseAddressButtons = new JButton[descriptions.length];
          baseAddressButtons[EXTERN_BASE_ADDRESS_INDEX]=extnButton; 
-         baseAddressButtons[GLOBAL_POINTER_ADDRESS_INDEX]=globButton;
+         //baseAddressButtons[GLOBAL_POINTER_ADDRESS_INDEX]=globButton;
          baseAddressButtons[DATA_BASE_ADDRESS_INDEX]=dataButton;
          baseAddressButtons[HEAP_BASE_ADDRESS_INDEX]=heapButton; 
          baseAddressButtons[STACK_POINTER_BASE_ADDRESS_INDEX]=stakButton; 
@@ -376,11 +376,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             desiredComboBoxIndex = EXTERN_BASE_ADDRESS_INDEX;
          }
       	// Check distance from global pointer; can be either side of it...
-         thisDistance = Math.abs(address - RegisterFile.getValue(RegisterFile.GLOBAL_POINTER_REGISTER)); // distance from global pointer
+/*         thisDistance = Math.abs(address - RegisterFile.getValue(RegisterFile.GLOBAL_POINTER_REGISTER)); // distance from global pointer
          if (thisDistance < shortDistance) {
             shortDistance = thisDistance;
             desiredComboBoxIndex = GLOBAL_POINTER_ADDRESS_INDEX;
-         }
+         }*/
       	// Check distance from .data base.  Cannot be below it
          thisDistance = address - Memory.dataBaseAddress;
          if (thisDistance >=0 && thisDistance < shortDistance) {
@@ -675,7 +675,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       	// add the action listeners to maintain button state and table contents
       	// Currently there is no memory upper bound so next button always enabled.
       
-         globButton.addActionListener( 
+/*         globButton.addActionListener(
                new ActionListener() {
                   public void actionPerformed(ActionEvent ae) {
                      userOrKernelMode = USER_MODE;
@@ -689,7 +689,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      firstAddress = setFirstAddressAndPrevNextButtonEnableStatus(firstAddress);
                      updateModelForMemoryRange(firstAddress);
                   }
-               });
+               });*/
       	
          stakButton.addActionListener( 
                new ActionListener() {
