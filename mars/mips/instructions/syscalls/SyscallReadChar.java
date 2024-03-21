@@ -34,7 +34,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 /** 
- * Service to read a character from input console into $a7.
+ * Service to read a character from input console into $a0.
  *
  */
  
@@ -48,7 +48,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
       
    /**
-   * Performs syscall function to read a character from input console into $a7
+   * Performs syscall function to read a character from input console into $a0
    */
        public void simulate(ProgramStatement statement) throws ProcessingException {
          int value = 0;
@@ -63,8 +63,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   	Exceptions.SYSCALL_EXCEPTION);
             }
 			// DPS 20 June 2008: changed from 4 ($a0) to 2 ($v0)
-           
-         RegisterFile.updateRegister(11, value);
+         RegisterFile.updateRegister(2, value); 
       }
    
    }

@@ -34,7 +34,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 /** 
- * Service to read an integer from input console into $a7.
+ * Service to read an integer from input console into $v0.
  *
  */
  
@@ -48,9 +48,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
       
    /**
-   * Performs syscall function to read an integer from input console into $a7
+   * Performs syscall function to read an integer from input console into $v0
    */
-
        public void simulate(ProgramStatement statement) throws ProcessingException {
          int value = 0;
          try
@@ -63,7 +62,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                  "invalid integer input (syscall "+this.getNumber()+")",
 					  Exceptions.SYSCALL_EXCEPTION);
             }
-         RegisterFile.updateRegister(11, value);
+         RegisterFile.updateRegister(2, value);
       }
    
    }
