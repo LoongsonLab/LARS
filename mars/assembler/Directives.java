@@ -47,7 +47,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       public static final Directives TEXT   = new Directives(".text", "Subsequent items (instructions) stored in Text segment at next available address");
       public static final Directives WORD   = new Directives(".word", "Store the listed value(s) as 32 bit words on word boundary");
       public static final Directives ASCII  = new Directives(".ascii", "Store the string in the Data segment but do not add null terminator");
-      public static final Directives ASCIIZ = new Directives(".asciiz", "Store the string in the Data segment and add null terminator");
+      public static final Directives ASCIZ = new Directives(".asciz", "Store the string in the Data segment and add null terminator");
+
       public static final Directives BYTE   = new Directives(".byte", "Store the listed value(s) as 8 bit bytes");
       public static final Directives ALIGN  = new Directives(".align", "Align next data item on specified byte boundary (0=byte, 1=half, 2=word, 3=double)"); 
       public static final Directives HALF   = new Directives(".half", "Store the listed value(s) as 16 bit halfwords on halfword boundary");
@@ -105,7 +106,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
    /**
     * Find Directive object, if any, which contains the given string as a prefix. For example,
-    * ".a" will match ".ascii", ".asciiz" and ".align"
+    * ".a" will match ".ascii", ".asciz" and ".align"
     * 
     * @param str A String 
     * @return If match is found, returns ArrayList of matching Directives objects, else returns <tt>null</tt>.

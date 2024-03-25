@@ -558,7 +558,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
             return null;
          }
       
-      // The directives with lists (.byte, .double, .float, .half, .word, .ascii, .asciiz)
+      // The directives with lists (.byte, .double, .float, .half, .word, .ascii, .asciz)
       // should be able to extend the list over several lines. Since this method assembles
       // only one source line, state information must be stored from one invocation to
       // the next, to sense the context of this continuation line. That state information
@@ -786,7 +786,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                storeNumeric(tokens, direct, errors);
             }
          } 
-         else if (direct == Directives.ASCII || direct == Directives.ASCIIZ) {
+         else if (direct == Directives.ASCII || direct == Directives.ASCIZ) {
             this.dataDirective = direct;
             if (passesDataSegmentCheck(token)) {
                storeStrings(tokens, direct, errors);
@@ -933,7 +933,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                storeNumeric(tokens, direct, errors);
             }
          } 
-         else if (direct == Directives.ASCII || direct == Directives.ASCIIZ) {
+         else if (direct == Directives.ASCII || direct == Directives.ASCIZ) {
             if (passesDataSegmentCheck(tokens.get(0))) {
                storeStrings(tokens, direct, errors);
             }
@@ -1185,7 +1185,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
       } // storeRealNumber
    
    // //////////////////////////////////////////////////////////////////////////////////
-   // Use directive argument to distinguish between ASCII and ASCIIZ. The
+   // Use directive argument to distinguish between ASCII and ASCIZ. The
    // latter stores a terminating null byte. Can handle a list of one or more
    // strings on a single line.
       private void storeStrings(TokenList tokens, Directives direct, ErrorList errors) {
@@ -1255,7 +1255,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                      }
                   this.dataAddress.increment(DataTypes.CHAR_SIZE);
                }
-               if (direct == Directives.ASCIIZ) {
+               if (direct == Directives.ASCIZ) {
                   try {
                      Globals.memory.set(this.dataAddress.get(), 0, DataTypes.CHAR_SIZE);
                   } 
