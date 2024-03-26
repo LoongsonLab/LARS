@@ -91,7 +91,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             }
          int retValue = SystemIO.openFile(filename,
                                  RegisterFile.getValue(5));
-         RegisterFile.updateRegister(11 , retValue); // set returned fd value in register
+         RegisterFile.updateRegister(4 , retValue); // set returned fd value in register
 			
 			// GETTING RID OF PROCESSING EXCEPTION.  IT IS THE RESPONSIBILITY OF THE
 			// USER PROGRAM TO CHECK FOR BAD FILE OPEN.  MARS SHOULD NOT PRE-EMPTIVELY

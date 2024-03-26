@@ -81,7 +81,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                                  RegisterFile.getValue(4), // fd
                                  myBuffer, // buffer
                                  RegisterFile.getValue(6)); // length
-         RegisterFile.updateRegister(11, retValue); // set returned value in register
+         RegisterFile.updateRegister(4, retValue); // set returned value in register
 
          // Getting rid of processing exception.  It is the responsibility of the
 			// user program to check the syscall's return value.  MARS should not
