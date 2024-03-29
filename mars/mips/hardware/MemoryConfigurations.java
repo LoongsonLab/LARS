@@ -55,7 +55,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          ".text base address",
          "data segment base address",
          ".extern base address",
-         "global pointer $gp",
+         // "global pointer $gp",
          ".data base address",
          "heap base address",
          "stack pointer $sp",
@@ -80,7 +80,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          0x00400000, // .text Base Address
          0x10000000, // Data Segment base address
          0x10000000, // .extern Base Address
-         0x10008000, // Global Pointer $gp)
+         // 0x10008000, // Global Pointer $gp)
          0x10010000, // .data base Address
          0x10040000, // heap base address
          0x7fffeffc, // stack pointer $sp (from SPIM not MIPS)
@@ -106,7 +106,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          0x00003000, // .text Base Address
          0x00000000, // Data Segment base address
          0x00001000, // .extern Base Address
-         0x00001800, // Global Pointer $gp)
+         // 0x00001800, // Global Pointer $gp)
          0x00000000, // .data base Address
          0x00002000, // heap base address
          0x00002ffc, // stack pointer $sp 
@@ -132,7 +132,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          0x00000000, // .text Base Address
          0x00001000, // Data Segment base address
          0x00001000, // .extern Base Address
-         0x00001800, // Global Pointer $gp)
+         // 0x00001800, // Global Pointer $gp)
          0x00002000, // .data base Address
          0x00003000, // heap base address
          0x00003ffc, // stack pointer $sp 
@@ -251,24 +251,24 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return defaultConfigurationItemValues[2];
       }
    
-       public static int getDefaultGlobalPointer() {
+      //  public static int getDefaultGlobalPointer() {
+      //    return defaultConfigurationItemValues[3];
+      // }
+   
+       public static int getDefaultDataBaseAddress() {
          return defaultConfigurationItemValues[3];
       }
    
-       public static int getDefaultDataBaseAddress() {
+       public static int getDefaultHeapBaseAddress() {
          return defaultConfigurationItemValues[4];
       }
    
-       public static int getDefaultHeapBaseAddress() {
+       public static int getDefaultStackPointer() {
          return defaultConfigurationItemValues[5];
       }
    
-       public static int getDefaultStackPointer() {
-         return defaultConfigurationItemValues[6];
-      }
-   
        public static int getDefaultStackBaseAddress() {
-         return defaultConfigurationItemValues[7];
+         return defaultConfigurationItemValues[6];
       }
    
        public static int getDefaultUserHighAddress() {
