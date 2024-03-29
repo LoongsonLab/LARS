@@ -250,7 +250,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
             if (inMacroSegment) {
                errors.add(new ErrorMessage(fileCurrentlyBeingAssembled,
                   fileCurrentlyBeingAssembled.getLocalMacroPool().getCurrent().getFromLine(),
-                  0, "Macro started but not ended (no .end_macro directive)"));
+                  0, "Macro started but not ended (no .endm directive)"));
             }
          // move ".globl" symbols from local symtab to global
             this.transferGlobals();
@@ -705,7 +705,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                + "\" directive is invalid or not implemented in MARS"));
             return;
          }
-         else if (direct == Directives.EQV) { /* EQV added by DPS 11 July 2012 */
+         else if (direct == Directives.EQU) { /* EQU added by DPS 11 July 2012 */
             // Do nothing.  This was vetted and processed during tokenizing.
          } 
          else if (direct == Directives.MACRO) {
@@ -742,15 +742,15 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                pool.getCurrent().addArg(arg.getValue());
             }
          } 
-         else if (direct == Directives.END_MACRO) {
+         else if (direct == Directives.ENDM) {
             if (tokens.size() > 1) {
                errors.add(new ErrorMessage(token.getSourceMIPSprogram(), token.getSourceLine(),
-                  token.getStartPos(), "invalid text after .END_MACRO"));
+                  token.getStartPos(), "invalid text after .ENDM"));
                return;
             }
             if (!inMacroSegment) {
                errors.add(new ErrorMessage(token.getSourceMIPSprogram(), token.getSourceLine(),
-                  token.getStartPos(), ".END_MACRO without .MACRO"));
+                  token.getStartPos(), ".ENDM without .MACRO"));
                return;
             }
             inMacroSegment = false;

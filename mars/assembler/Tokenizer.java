@@ -513,20 +513,20 @@ public class Tokenizer {
          // There should not be a label but if there is, the directive is in token
          // position 2 (ident, colon, directive).
          int dirPos = (tokens.get(0).getType() == TokenTypes.DIRECTIVE) ? 0 : 2;
-         if (Directives.matchDirective(tokens.get(dirPos).getValue()) == Directives.EQV) {
+         if (Directives.matchDirective(tokens.get(dirPos).getValue()) == Directives.EQU) {
             // Get position in token list of last non-comment token
             int tokenPosLastOperand = tokens.size()
                   - ((tokens.get(tokens.size() - 1).getType() == TokenTypes.COMMENT) ? 2 : 1);
             // There have to be at least two non-comment tokens beyond the directive
             if (tokenPosLastOperand < dirPos + 2) {
                errors.add(new ErrorMessage(program, lineNum, tokens.get(dirPos).getStartPos(),
-                     "Too few operands for " + Directives.EQV.getName() + " directive"));
+                     "Too few operands for " + Directives.EQU.getName() + " directive"));
                return tokens;
             }
             // Token following the directive has to be IDENTIFIER
             if (tokens.get(dirPos + 1).getType() != TokenTypes.IDENTIFIER) {
                errors.add(new ErrorMessage(program, lineNum, tokens.get(dirPos).getStartPos(),
-                     "Malformed " + Directives.EQV.getName() + " directive"));
+                     "Malformed " + Directives.EQU.getName() + " directive"));
                return tokens;
             }
             String symbol = tokens.get(dirPos + 1).getValue();
@@ -536,7 +536,7 @@ public class Tokenizer {
             for (int i = dirPos + 2; i < tokens.size(); i++) {
                if (tokens.get(i).getValue().equals(symbol)) {
                   errors.add(new ErrorMessage(program, lineNum, tokens.get(dirPos).getStartPos(),
-                        "Cannot substitute " + symbol + " for itself in " + Directives.EQV.getName() + " directive"));
+                        "Cannot substitute " + symbol + " for itself in " + Directives.EQU.getName() + " directive"));
                   return tokens;
                }
             }
