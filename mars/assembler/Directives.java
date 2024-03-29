@@ -31,10 +31,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 /**
- * Class representing MIPS assembler directives.  If Java had enumerated types, these
- * would probably be implemented that way.  Each directive is represented by a unique object.
- * The directive name is indicative of the directive it represents.  For example, DATA
- * represents the MIPS .data directive.
+ * 表示 MIPS 汇编程序指令的类。 如果 Java 具有枚举类型，则这些
+ * 可能会以这种方式实现。 每个指令都由一个唯一的对象表示。
+ * 指令名称表示它所代表的指令。 例如，DATA
+ * 表示 MIPS .data 指令。
  * 
  * @author Pete Sanderson
  * @version August 2003
@@ -45,32 +45,37 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       private static ArrayList directiveList = new ArrayList();
       public static final Directives DATA   = new Directives(".data", "Subsequent items stored in Data segment at next available address");
       public static final Directives TEXT   = new Directives(".text", "Subsequent items (instructions) stored in Text segment at next available address");
-      public static final Directives WORD   = new Directives(".word", "Store the listed value(s) as 32 bit words on word boundary");
+      public static final Directives WORD   = new Directives(".word", "Store the listed value(s) as 32 bit words on word boundary");//若LARS是32位，那此处不做修改
       public static final Directives ASCII  = new Directives(".ascii", "Store the string in the Data segment but do not add null terminator");
       public static final Directives ASCIZ = new Directives(".asciz", "Store the string in the Data segment and add null terminator");
       public static final Directives STRING = new Directives(".string", "Store the string in the Data segment and add null terminator");
 
       public static final Directives BYTE   = new Directives(".byte", "Store the listed value(s) as 8 bit bytes");
-      public static final Directives ALIGN  = new Directives(".align", "Align next data item on specified byte boundary (0=byte, 1=half, 2=word, 3=double)"); 
+      public static final Directives ALIGN  = new Directives(".align", "Align next data item on specified byte boundary (4对齐到16字节)");//不清楚龙芯如何解决非对称仍然正确运行
       public static final Directives HALF   = new Directives(".half", "Store the listed value(s) as 16 bit halfwords on halfword boundary");
       public static final Directives SPACE  = new Directives(".space", "Reserve the next specified number of bytes in Data segment");
       public static final Directives DOUBLE = new Directives(".double", "Store the listed value(s) as double precision floating point");
       public static final Directives FLOAT  = new Directives(".float", "Store the listed value(s) as single precision floating point");
       public static final Directives EXTERN = new Directives(".extern", "Declare the listed label and byte length to be a global data field");
+      //下面两条是mips中的命名约定，龙芯中不一定有，我知道是否需要
       public static final Directives KDATA  = new Directives(".kdata", "Subsequent items stored in Kernel Data segment at next available address");
       public static final Directives KTEXT  = new Directives(".ktext", "Subsequent items (instructions) stored in Kernel Text segment at next available address");
       public static final Directives GLOBL  = new Directives(".globl", "Declare the listed label(s) as global to enable referencing from other files");
       public static final Directives SET    = new Directives(".set", "Set assembler variables.  Currently ignored but included for SPIM compatability");
       /*  EQV added by DPS 11 July 2012 */
-      public static final Directives EQV    = new Directives(".eqv", "Substitute second operand for first. First operand is symbol, second operand is expression (like #define)");
+      public static final Directives EQU    = new Directives(".equ", "Define a symbolic constant that allows assigning a specific value to a given name in an assembly program.");
       /* MACRO and END_MACRO added by Mohammad Sekhavat Oct 2012 */    
-      public static final Directives MACRO  = new Directives(".macro", "Begin macro definition.  See .end_macro");
-      public static final Directives END_MACRO = new Directives(".end_macro", "End macro definition.  See .macro");
+      public static final Directives MACRO  = new Directives(".macro", "Begin macro definition.  See .endm");
+      public static final Directives ENDM = new Directives(".endm", "End macro definition.  See .macro");
       /*  INCLUDE added by DPS 11 Jan 2013 */
       public static final Directives INCLUDE   = new Directives(".include", "Insert the contents of the specified file.  Put filename in quotes.");
-   
-   
-      private String descriptor;
+
+      //添加的部分,仅进行了定义
+      public static final Directives COMMON =new Directives(".common","Universal symbol, similar to uninitialized global variables");
+      public static final Directives LOCAL =new Directives(".local","a universal symbol, similar to an uninitialized global variable in C language.");
+      public static final Directives TYPE =new Directives(".type","The assembler directive that defines a symbol type is .type, which is often followed by types@function and @object, respectively, indicating that the current symbol is a function and a variable. ");
+      public static final Directives SIZE =new Directives(".size","The assembler directive .size name, expression is used to set the size of symbols, where name is the symbol name.");
+    private String descriptor;
       private String description; // help text
    
        private Directives() {

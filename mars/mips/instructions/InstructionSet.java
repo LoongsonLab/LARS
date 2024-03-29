@@ -108,8 +108,8 @@ public class InstructionSet {
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
-                        int t2 = RegisterFile.getValue(operands[1]);
-                        int t1 = RegisterFile.getValue(operands[2]);
+                        int t2 = RegisterFile.getValue(operands[2]);
+                        int t1 = RegisterFile.getValue(operands[1]);
 
                         int sub = t1 - t2;
                         RegisterFile.updateRegister(operands[0], sub);
@@ -607,7 +607,7 @@ public class InstructionSet {
 
       instructionList.add(
             new BasicInstruction("blt $t1,$t2,-10000",
-                  "Branch if less : Branch to statement at label's address if $t1 is less than $t2",
+                  "Branch if less to $t2 : Branch to statement at label's address if $t1 is less than $t2",
                   BasicInstructionFormat.TWO_R_I16_TYPE,
                   "011000 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
@@ -637,14 +637,14 @@ public class InstructionSet {
 
       instructionList.add(
             new BasicInstruction("bltu $t1,$t2,-10000",
-                  "Branch if less or equal to $t2  : Branch to statement at label's address if $t1 is less than $t2",
+                  "Branch if less to unsigned $t2  : Branch to statement at label's address if $t1 is less than $t2",
                   BasicInstructionFormat.TWO_R_I16_TYPE,
                   "011010 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
 
-                        if (RegisterFile.getValue(operands[0]) <= RegisterFile.getValue(operands[1])) {
+                        if ((((long)RegisterFile.getValue(operands[0])<<32)>>>32) <= (((long)RegisterFile.getValue(operands[1])<<32)>>>32)) {
                            processBranch(operands[2]);
                         }
                      }
@@ -659,7 +659,7 @@ public class InstructionSet {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
 
-                        if (RegisterFile.getValue(operands[0]) >= RegisterFile.getValue(operands[1])) {
+                        if ((((long)RegisterFile.getValue(operands[0])<<32)>>>32) >= (((long)RegisterFile.getValue(operands[1])<<32)>>>32)) {
                            processBranch(operands[2]);
                         }
                      }
@@ -703,7 +703,7 @@ public class InstructionSet {
                         int[] operands = statement.getOperands();
 
                         RegisterFile.updateRegister(operands[0], RegisterFile.getProgramCounter() + 4);
-                        processJump(operands[2] + (operands[3] << 2));
+                        processJump(operands[1] + (operands[2] << 2));
 
                      }
                   }));
