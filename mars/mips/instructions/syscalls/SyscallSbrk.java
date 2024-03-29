@@ -34,7 +34,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 /** 
- * Service to allocate amount of heap memory specified in $a0, putting address into $v0.
+ * Service to allocate amount of heap memory specified in $a0, putting address into $a7.
  *
  */
  
@@ -48,7 +48,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
       
    /**
-   * Performs syscall function to allocate amount of heap memory specified in $a0, putting address into $v0.
+   * Performs syscall function to allocate amount of heap memory specified in $a0, putting address into $a7.
    */
        public void simulate(ProgramStatement statement) throws ProcessingException {
          int address = 0;
@@ -60,6 +60,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                                        iae.getMessage()+" (syscall "+this.getNumber()+")",
                                        Exceptions.SYSCALL_EXCEPTION);
             }
-         RegisterFile.updateRegister(2, address);
+         RegisterFile.updateRegister(4, address);
       }
    }

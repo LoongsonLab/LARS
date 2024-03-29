@@ -35,7 +35,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 /** 
  * Service to write to file descriptor given in $a0.  $a1 specifies buffer
- * and $a2 specifies length.  Number of characters written is returned in $v0
+ * and $a2 specifies length.  Number of characters written is returned in $a7
  * (this was changed from $a0 in MARS 3.7 for SPIM compatibility.  The table
  * in COD erroneously shows $a0).
  *
@@ -52,7 +52,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       
    /**
    * Performs syscall function to write to file descriptor given in $a0.  $a1 specifies buffer
-   * and $a2 specifies length.  Number of characters written is returned in $v0, starting in MARS 3.7. 
+   * and $a2 specifies length.  Number of characters written is returned in $a7, starting in MARS 3.7.
    */
        public void simulate(ProgramStatement statement) throws ProcessingException {
          int byteAddress = RegisterFile.getValue(5); // source of characters to write to file
@@ -81,7 +81,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                                  RegisterFile.getValue(4), // fd
                                  myBuffer, // buffer
                                  RegisterFile.getValue(6)); // length
-         RegisterFile.updateRegister(2, retValue); // set returned value in register
+         RegisterFile.updateRegister(4, retValue); // set returned value in register
 
          // Getting rid of processing exception.  It is the responsibility of the
 			// user program to check the syscall's return value.  MARS should not
