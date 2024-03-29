@@ -247,7 +247,7 @@ public class Tokenizer {
     * and parsed correctly by SPIM: label:lw,$t4,simple#comment
     * as is this weird variation: label :lw $t4 ,simple , , , # comment
     * 
-    * as is this line: stuff:.asciiz"# ,\n\"","aaaaa" (interestingly, if you put
+    * as is this line: stuff:.asciz"# ,\n\"","aaaaa" (interestingly, if you put
     * additional characters after the \", they are ignored!!)
     * 
     * I also would like to know the starting character position in the line of each

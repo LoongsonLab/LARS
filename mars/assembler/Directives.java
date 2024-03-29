@@ -48,6 +48,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       public static final Directives WORD   = new Directives(".word", "Store the listed value(s) as 32 bit words on word boundary");
       public static final Directives ASCII  = new Directives(".ascii", "Store the string in the Data segment but do not add null terminator");
       public static final Directives ASCIZ = new Directives(".asciz", "Store the string in the Data segment and add null terminator");
+      public static final Directives STRING = new Directives(".string", "Store the string in the Data segment and add null terminator");
 
       public static final Directives BYTE   = new Directives(".byte", "Store the listed value(s) as 8 bit bytes");
       public static final Directives ALIGN  = new Directives(".align", "Align next data item on specified byte boundary (0=byte, 1=half, 2=word, 3=double)"); 
