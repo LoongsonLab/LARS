@@ -53,7 +53,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     /** base address for .extern directive: 0x10000000 **/
       public static int externBaseAddress = MemoryConfigurations.getDefaultExternBaseAddress(); //0x10000000;
     /** base address for storing globals **/
-      public static int globalPointer = MemoryConfigurations.getDefaultGlobalPointer(); //0x10008000;
+      // public static int globalPointer = MemoryConfigurations.getDefaultGlobalPointer(); //0x10008000;
     /** base address for storage of non-global static data in data segment: 0x10010000 (from SPIM) **/		
       public static int dataBaseAddress = MemoryConfigurations.getDefaultDataBaseAddress(); //0x10010000; // from SPIM not MIPS
     /** base address for heap: 0x10040000 (I think from SPIM not MIPS) **/
@@ -235,7 +235,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
          externBaseAddress = MemoryConfigurations.getCurrentConfiguration().getExternBaseAddress(); //0x10000000;
 
-         globalPointer = MemoryConfigurations.getCurrentConfiguration().getGlobalPointer(); //0x10008000;
+         // globalPointer = MemoryConfigurations.getCurrentConfiguration().getGlobalPointer(); //0x10008000;
          dataBaseAddress = MemoryConfigurations.getCurrentConfiguration().getDataBaseAddress(); //0x10010000; // from SPIM not MIPS
          heapBaseAddress = MemoryConfigurations.getCurrentConfiguration().getHeapBaseAddress(); //0x10040000; // I think from SPIM not MIPS
          stackPointer = MemoryConfigurations.getCurrentConfiguration().getStackPointer(); //0x7fffeffc;

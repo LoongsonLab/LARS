@@ -82,76 +82,76 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return configurationItemValues[2];
       }
 		   
-       public int getGlobalPointer() {
+      //  public int getGlobalPointer() {
+      //    return configurationItemValues[3];
+      // }
+   
+       public int getDataBaseAddress() {
          return configurationItemValues[3];
       }
    
-       public int getDataBaseAddress() {
+       public int getHeapBaseAddress() {
          return configurationItemValues[4];
       }
    
-       public int getHeapBaseAddress() {
+       public int getStackPointer() {
          return configurationItemValues[5];
       }
    
-       public int getStackPointer() {
+       public int getStackBaseAddress() {
          return configurationItemValues[6];
       }
    
-       public int getStackBaseAddress() {
+       public int getUserHighAddress() {
          return configurationItemValues[7];
       }
    
-       public int getUserHighAddress() {
+       public int getKernelBaseAddress() {
          return configurationItemValues[8];
       }
    
-       public int getKernelBaseAddress() {
+       public int getKernelTextBaseAddress() {
          return configurationItemValues[9];
       }
    
-       public int getKernelTextBaseAddress() {
+       public int getExceptionHandlerAddress() {
          return configurationItemValues[10];
       }
    
-       public int getExceptionHandlerAddress() {
+       public int getKernelDataBaseAddress() {
          return configurationItemValues[11];
       }
    
-       public int getKernelDataBaseAddress() {
+       public int getMemoryMapBaseAddress() {
          return configurationItemValues[12];
       }
    
-       public int getMemoryMapBaseAddress() {
-         return configurationItemValues[13];
-      }
-   
        public int getKernelHighAddress () {
-         return configurationItemValues[14];
+         return configurationItemValues[13];
       }
       
        public int getDataSegmentLimitAddress() {
-         return configurationItemValues[15];
+         return configurationItemValues[14];
       }
       
        public int getTextLimitAddress() {
-         return configurationItemValues[16];
+         return configurationItemValues[15];
       }
       
        public int getKernelDataSegmentLimitAddress() {
-         return configurationItemValues[17];
+         return configurationItemValues[16];
       }
       
        public int getKernelTextLimitAddress() {
-         return configurationItemValues[18];
+         return configurationItemValues[17];
       }
       
        public int getStackLimitAddress() {
-         return configurationItemValues[19];
+         return configurationItemValues[18];
       }
       
        public int getMemoryMapLimitAddress() {
-         return configurationItemValues[20];
+         return configurationItemValues[19];
       }   
    
    }
