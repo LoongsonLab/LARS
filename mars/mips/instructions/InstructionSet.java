@@ -576,7 +576,7 @@ public class InstructionSet {
       //////////// Branch ////////////////////////
 
       instructionList.add(
-            new BasicInstruction("beq $t1,$t2,lable",
+            new BasicInstruction("beq $t1,$t2,label",
                   "Branch if equal : Branch to statement at label's address if $t1 and $t2 are equal",
                   BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "010110 cccccccccccccccc  aaaaa bbbbb",
@@ -591,7 +591,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bne $t1,$t2,lable",
+            new BasicInstruction("bne $t1,$t2,label",
                   "Branch if not equal : Branch to statement at label's address if $t1 and $t2 are not equal",
                   BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "010111 cccccccccccccccc   aaaaa bbbbb",
@@ -606,7 +606,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("blt $t1,$t2,lable",
+            new BasicInstruction("blt $t1,$t2,label",
                   "Branch if less to $t2 : Branch to statement at label's address if $t1 is less than $t2",
                   BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "011000 cccccccccccccccc aaaaa bbbbb ",
@@ -621,7 +621,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bge $t1,$t2,lable",
+            new BasicInstruction("bge $t1,$t2,label",
                   "Branch if greater : Branch to statement at label's address if $t1 is greater than $t2",
                   BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "011001 cccccccccccccccc aaaaa bbbbb ",
@@ -636,7 +636,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bltu $t1,$t2,lable",
+            new BasicInstruction("bltu $t1,$t2,label",
                   "Branch if less to unsigned $t2  : Branch to statement at label's address if $t1 is less than $t2",
                   BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "011010 cccccccccccccccc aaaaa bbbbb ",
@@ -651,7 +651,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bgeu $t1,$t2,lable",
+            new BasicInstruction("bgeu $t1,$t2,label",
                   "Branch if greater  : Branch to statement at label's address if $t1 is greater than $t2",
                   BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "011011 cccccccccccccccc aaaaa bbbbb ",
@@ -666,7 +666,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("b lable",
+            new BasicInstruction("b label",
                   "Branch unconditionally   : Branch to statement at label's address",
                   BasicInstructionFormat.I26_TYPE,
                   "010100 aaaaa aaaaa aaaaa aaaaa aaaaaa",
@@ -679,7 +679,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bl lable",
+            new BasicInstruction("bl label",
                   "Branch if greater  : Branch to statement at label's address if $t1 is greater than $t2",
                   BasicInstructionFormat.I26_TYPE,
                   "010101  aaaaa aaaaa   aaaaa aaaaaa aaaaa ",
