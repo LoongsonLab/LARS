@@ -694,9 +694,9 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("jirl $t1,$t2,lable",
+            new BasicInstruction("jirl $t1,$t2,label",
                   "Jumps to the address of the immediate number plus register and link: Set $t1 to Program Counter (return address) then jump to statement at the address of the immediate number plus register ",
-                  BasicInstructionFormat.TWO_R_I16_TYPE,
+                  BasicInstructionFormat.JUMP_TYPE,
                   "010011 ccccc ccccc ccccc c bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {

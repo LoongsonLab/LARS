@@ -50,6 +50,7 @@ public class BasicInstructionFormat {
     public static final BasicInstructionFormat TWO_R_I16_TYPE= new BasicInstructionFormat();
 
     public static final BasicInstructionFormat TWO_R_I16_BRANCH_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat JUMP_TYPE= new BasicInstructionFormat();
 
     public static final BasicInstructionFormat ONE_R_I21_TYPE= new BasicInstructionFormat();
     public static final BasicInstructionFormat ONE_R_I20_TYPE= new BasicInstructionFormat();

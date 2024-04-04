@@ -385,7 +385,10 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                break;
             statement = (ProgramStatement) this.machineList.get(i);
             statement.buildMachineStatementFromBasicStatement(errors);
+
+
             if (Globals.debug)
+               // System.out.println(statement);
                System.out.println(statement);
             try {
                Globals.memory.setStatement(statement.getAddress(), statement);

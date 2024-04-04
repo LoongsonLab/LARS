@@ -432,11 +432,14 @@ public class ExtendedInstruction extends Instruction {
             } catch (NumberFormatException e) {
                // this won't happen...
             }
-            if ((instruction.length() > index + 3) && (instruction.charAt(index + 3) == 'U')) {
+
+
+            if ((instruction.length() > index + 4) && (instruction.charAt(index + 4) == 'U')) {
                instruction = substitute(instruction, "VLT" + op + "U", String.valueOf(val & 0xfff));
             } else {
                instruction = substitute(instruction, "VLT" + op, String.valueOf(val << 20 >> 20));// val & 0xffff));
             }
+
          }
          // substitute upper 20 bits of 32 bit value
          if (instruction.indexOf("VHTL" + op) >= 0) {

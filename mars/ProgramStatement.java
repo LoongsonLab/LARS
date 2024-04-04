@@ -261,6 +261,10 @@ public class ProgramStatement {
                   address = (address - (this.textAddress + Instruction.INSTRUCTION_LENGTH)) >> 2;
                   absoluteAddress = false;
                }
+               if (format == BasicInstructionFormat.JUMP_TYPE) {
+                  address = (address ) >> 2;
+                  absoluteAddress = false;
+               }
             }
             //////////////////////////////////////////////////////////////////////
             basic += address;
@@ -326,6 +330,13 @@ public class ProgramStatement {
 
             basic += tempNumeric;
             basicStatementList.addValue(tempNumeric);
+
+            for (int j = 0; j < this.operands.length; j++) {
+               int element = this.operands[j];
+               // 对每个元素执行操作
+               System.out.println(element);
+           }
+
             this.operands[this.numOperands++] = tempNumeric;
             ///// End modification 1/7/05 KENV ///////////////////////////////////////////
          } else {
@@ -442,9 +453,9 @@ public class ProgramStatement {
       }
       if (this.machineStatement != null) {
          result += "[" + Binary.binaryStringToHexString(this.machineStatement) + "]";
-         result += "  " + this.machineStatement.substring(0, 6) + "|" + this.machineStatement.substring(6, 11) + "|" +
-               this.machineStatement.substring(11, 16) + "|" + this.machineStatement.substring(16, 21) + "|" +
-               this.machineStatement.substring(21, 26) + "|" + this.machineStatement.substring(26, 32);
+         result += "  " + this.machineStatement.substring(0, 6) + "|" + this.machineStatement.substring(6, 12) + "|" +
+               this.machineStatement.substring(12, 17) + "|" + this.machineStatement.substring(17, 22) + "|" +
+               this.machineStatement.substring(22, 27) + "|" + this.machineStatement.substring(27, 32);
       }
       return result;
    } // toString()
