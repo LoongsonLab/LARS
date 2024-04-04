@@ -576,9 +576,9 @@ public class InstructionSet {
       //////////// Branch ////////////////////////
 
       instructionList.add(
-            new BasicInstruction("beq $t1,$t2,-10000",
+            new BasicInstruction("beq $t1,$t2,lable",
                   "Branch if equal : Branch to statement at label's address if $t1 and $t2 are equal",
-                  BasicInstructionFormat.TWO_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "010110 cccccccccccccccc  aaaaa bbbbb",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -591,9 +591,9 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bne $t1,$t2,-10000",
+            new BasicInstruction("bne $t1,$t2,lable",
                   "Branch if not equal : Branch to statement at label's address if $t1 and $t2 are not equal",
-                  BasicInstructionFormat.TWO_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "010111 cccccccccccccccc   aaaaa bbbbb",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -606,9 +606,9 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("blt $t1,$t2,-10000",
+            new BasicInstruction("blt $t1,$t2,lable",
                   "Branch if less to $t2 : Branch to statement at label's address if $t1 is less than $t2",
-                  BasicInstructionFormat.TWO_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "011000 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -621,9 +621,9 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bge $t1,$t2,-10000",
+            new BasicInstruction("bge $t1,$t2,lable",
                   "Branch if greater : Branch to statement at label's address if $t1 is greater than $t2",
-                  BasicInstructionFormat.TWO_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "011001 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -636,9 +636,9 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bltu $t1,$t2,-10000",
+            new BasicInstruction("bltu $t1,$t2,lable",
                   "Branch if less to unsigned $t2  : Branch to statement at label's address if $t1 is less than $t2",
-                  BasicInstructionFormat.TWO_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "011010 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -651,9 +651,9 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bgeu $t1,$t2,-10000",
+            new BasicInstruction("bgeu $t1,$t2,lable",
                   "Branch if greater  : Branch to statement at label's address if $t1 is greater than $t2",
-                  BasicInstructionFormat.TWO_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "011011 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -666,7 +666,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("b -100",
+            new BasicInstruction("b lable",
                   "Branch unconditionally   : Branch to statement at label's address",
                   BasicInstructionFormat.I26_TYPE,
                   "010100 aaaaa aaaaa aaaaa aaaaa aaaaaa",
@@ -679,7 +679,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("bl -100",
+            new BasicInstruction("bl lable",
                   "Branch if greater  : Branch to statement at label's address if $t1 is greater than $t2",
                   BasicInstructionFormat.I26_TYPE,
                   "010101  aaaaa aaaaa   aaaaa aaaaaa aaaaa ",
@@ -694,7 +694,7 @@ public class InstructionSet {
                   }));
 
       instructionList.add(
-            new BasicInstruction("jirl $t1,$t2,target",
+            new BasicInstruction("jirl $t1,$t2,lable",
                   "Jumps to the address of the immediate number plus register and link: Set $t1 to Program Counter (return address) then jump to statement at the address of the immediate number plus register ",
                   BasicInstructionFormat.TWO_R_I16_TYPE,
                   "010011 ccccc ccccc ccccc c bbbbb aaaaa ",
@@ -703,7 +703,7 @@ public class InstructionSet {
                         int[] operands = statement.getOperands();
 
                         RegisterFile.updateRegister(operands[0], RegisterFile.getProgramCounter() + 4);
-                        processJump(operands[1] + (operands[2] << 2));
+                        processJump(RegisterFile.getValue( operands[1]) + (operands[2] << 2));
 
                      }
                   }));
