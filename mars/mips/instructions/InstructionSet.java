@@ -708,11 +708,27 @@ public class InstructionSet {
                      }
                   }));
 
-      instructionList.add(
+       instructionList.add(
+               new BasicInstruction("break 100",
+                       "Break execution with code : Terminate program execution with specified exception code",
+                       BasicInstructionFormat.THREE_R_TYPE,
+                       "000000 0000 1010100 aaaaa aaaaa aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {  // At this time I don't have exception processing or trap handlers
+                               // so will just halt execution with a message.
+                               int[] operands = statement.getOperands();
+                               throw new ProcessingException(statement, "break instruction executed; code = "+
+                                       operands[0]+".", Exceptions.BREAKPOINT_EXCEPTION);
+                           }
+                       }));
+
+       instructionList.add(
             new BasicInstruction("syscall $t1",
                   "Issue a system call: Execute the system call specified by value in $a0",
                   BasicInstructionFormat.THREE_R_TYPE,
-                  "0000000000 1010100   aaaaa  aaaaa aaaaa ",
+                  "000000 0000 1010110   aaaaa  aaaaa aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         // a7
