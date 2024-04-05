@@ -120,7 +120,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("addi.w $t1,$t2,-1000",
                   "Addition without overflow : set $t1 to ($t2 add  $t3) no overflow",
-                  BasicInstructionFormat.TOW_R_I12_TYPE,
+                  BasicInstructionFormat.TWO_R_I12_TYPE,
                   "0000001001 cccccccccccc bbbbb aaaaa",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -186,7 +186,7 @@ public class InstructionSet {
        instructionList.add(
                new BasicInstruction("slti $t1,$t2,-1000",
                        "Set less than immediate : If $t2 is less than sign-extended 12-bit immediate, then set $t1 to 1 else set $t1 to 0",
-                       BasicInstructionFormat.TOW_R_I12_TYPE,
+                       BasicInstructionFormat.TWO_R_I12_TYPE,
                        "0000001000 cccccccccccc bbbbb aaaaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -202,7 +202,7 @@ public class InstructionSet {
        instructionList.add(
                new BasicInstruction("sltui $t1,$t2,-1000",
                        "Set less than immediate unsigned : If $t2 is less than  sign-extended 12-bit immediate using unsigned comparison, then set $t1 to 1 else set $t1 to 0",
-                       BasicInstructionFormat.TOW_R_I12_TYPE,
+                       BasicInstructionFormat.TWO_R_I12_TYPE,
                        "0000001001 cccccccccccc bbbbb aaaaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -303,7 +303,7 @@ public class InstructionSet {
        instructionList.add(
                new BasicInstruction("andi $t1,$t2,1000",
                        "Bitwise AND immediate : Set $t1 to bitwise AND of $t2 and zero-extended 12-bit immediate",
-                       BasicInstructionFormat.TOW_R_I12_TYPE,
+                       BasicInstructionFormat.TWO_R_I12_TYPE,
                        "0000001101 cccccccccccc bbbbb aaaaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -319,7 +319,7 @@ public class InstructionSet {
        instructionList.add(
                new BasicInstruction("ori $t1,$t2,1000",
                        "Bitwise OR immediate : Set $t1 to bitwise OR of $t2 and zero-extended 12-bit immediate",
-                       BasicInstructionFormat.TOW_R_I12_TYPE,
+                       BasicInstructionFormat.TWO_R_I12_TYPE,
                        "0000001110 cccccccccccc bbbbb aaaaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -335,7 +335,7 @@ public class InstructionSet {
        instructionList.add(
                new BasicInstruction("xori $t1,$t2,1000",
                        "Bitwise XOR immediate : Set $t1 to bitwise XOR of $t2 and zero-extended 12-bit immediate",
-                       BasicInstructionFormat.TOW_R_I12_TYPE,
+                       BasicInstructionFormat.TWO_R_I12_TYPE,
                        "0000001111 cccccccccccc bbbbb aaaaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -578,7 +578,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("beq $t1,$t2,-10000",
                   "Branch if equal : Branch to statement at label's address if $t1 and $t2 are equal",
-                  BasicInstructionFormat.TOW_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_TYPE,
                   "010110 cccccccccccccccc  aaaaa bbbbb",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -593,7 +593,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("bne $t1,$t2,-10000",
                   "Branch if not equal : Branch to statement at label's address if $t1 and $t2 are not equal",
-                  BasicInstructionFormat.TOW_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_TYPE,
                   "010111 cccccccccccccccc   aaaaa bbbbb",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -608,7 +608,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("blt $t1,$t2,-10000",
                   "Branch if less : Branch to statement at label's address if $t1 is less than $t2",
-                  BasicInstructionFormat.TOW_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_TYPE,
                   "011000 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -623,7 +623,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("bge $t1,$t2,-10000",
                   "Branch if greater : Branch to statement at label's address if $t1 is greater than $t2",
-                  BasicInstructionFormat.TOW_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_TYPE,
                   "011001 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -638,7 +638,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("bltu $t1,$t2,-10000",
                   "Branch if less or equal to $t2  : Branch to statement at label's address if $t1 is less than $t2",
-                  BasicInstructionFormat.TOW_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_TYPE,
                   "011010 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -653,7 +653,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("bgeu $t1,$t2,-10000",
                   "Branch if greater  : Branch to statement at label's address if $t1 is greater than $t2",
-                  BasicInstructionFormat.TOW_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_TYPE,
                   "011011 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -696,7 +696,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("jirl $t1,$t2,target",
                   "Jumps to the address of the immediate number plus register and link: Set $t1 to Program Counter (return address) then jump to statement at the address of the immediate number plus register ",
-                  BasicInstructionFormat.TOW_R_I16_TYPE,
+                  BasicInstructionFormat.TWO_R_I16_TYPE,
                   "010011 ccccc ccccc ccccc c bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -708,11 +708,27 @@ public class InstructionSet {
                      }
                   }));
 
-      instructionList.add(
+       instructionList.add(
+               new BasicInstruction("break 100",
+                       "Break execution with code : Terminate program execution with specified exception code",
+                       BasicInstructionFormat.THREE_R_TYPE,
+                       "000000 0000 1010100 aaaaa aaaaa aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {  // At this time I don't have exception processing or trap handlers
+                               // so will just halt execution with a message.
+                               int[] operands = statement.getOperands();
+                               throw new ProcessingException(statement, "break instruction executed; code = "+
+                                       operands[0]+".", Exceptions.BREAKPOINT_EXCEPTION);
+                           }
+                       }));
+
+       instructionList.add(
             new BasicInstruction("syscall $t1",
                   "Issue a system call: Execute the system call specified by value in $a0",
                   BasicInstructionFormat.THREE_R_TYPE,
-                  "0000000000 1010100   aaaaa  aaaaa aaaaa ",
+                  "000000 0000 1010110 aaaaa aaaaa aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         // a7
@@ -730,7 +746,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("ld.b $t1,$t2,-1000",
                   "Load a Byte : set $t1 to the first byte of contents of effective memory word address",
-                  BasicInstructionFormat.TOW_R_I12_TYPE,
+                  BasicInstructionFormat.TWO_R_I12_TYPE,
                   " 0010100000   ccccc ccccc cc  bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -749,7 +765,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("ld.h $t1,$t2,-1000",
                   "Load a Byte : set $t1 to the first half word of contents of effective memory word address",
-                  BasicInstructionFormat.TOW_R_I12_TYPE,
+                  BasicInstructionFormat.TWO_R_I12_TYPE,
                   " 0010100001   ccccc ccccc cc  bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -768,7 +784,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("ld.w $t1,$t2,-1000",
                   "Load a Byte : set $t1 to  contents of effective memory word address",
-                  BasicInstructionFormat.TOW_R_I12_TYPE,
+                  BasicInstructionFormat.TWO_R_I12_TYPE,
                   " 0010100010   ccccc ccccc cc  bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -787,7 +803,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("ld.bu $t1,$t2,-1000",
                   "Load a Byte : set $t1 to the first byte of contents of effective memory word address",
-                  BasicInstructionFormat.TOW_R_I12_TYPE,
+                  BasicInstructionFormat.TWO_R_I12_TYPE,
                   " 0010101000   ccccc ccccc cc  bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -806,7 +822,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("ld.hu $t1,$t2,-1000",
                   "Load a Byte : set $t1 to the first half word of contents of effective memory word address",
-                  BasicInstructionFormat.TOW_R_I12_TYPE,
+                  BasicInstructionFormat.TWO_R_I12_TYPE,
                   " 0010101001   ccccc ccccc cc  bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -825,7 +841,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("st.b $t1,$t2,-1000",
                   "Store word : Store contents of $t1 into effective memory word address",
-                  BasicInstructionFormat.TOW_R_I12_TYPE,
+                  BasicInstructionFormat.TWO_R_I12_TYPE,
                   " 0010100100   ccccc ccccc cc  bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -844,7 +860,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("st.h $t1,$t2,-1000",
                   "Store word : Store contents of $t1 into effective memory word address",
-                  BasicInstructionFormat.TOW_R_I12_TYPE,
+                  BasicInstructionFormat.TWO_R_I12_TYPE,
                   " 0010100101   ccccc ccccc cc  bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
@@ -862,7 +878,7 @@ public class InstructionSet {
       instructionList.add(
             new BasicInstruction("st.w $t1,$t2,-1000",
                   "Store word : Store contents of $t1 into effective memory word address",
-                  BasicInstructionFormat.TOW_R_I12_TYPE,
+                  BasicInstructionFormat.TWO_R_I12_TYPE,
                   " 0010100110   ccccc ccccc cc  bbbbb aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
