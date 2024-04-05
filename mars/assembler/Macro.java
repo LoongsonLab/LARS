@@ -48,7 +48,7 @@ public class Macro {
 
 /**
  * first and last line number of macro definition. first line starts with
- * .macro directive and last line is .end_macro directive.
+ * .macro directive and last line is .endm directive.
  */
    private int fromLine, toLine;
    private int origFromLine, origToLine;

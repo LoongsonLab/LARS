@@ -250,7 +250,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
             if (inMacroSegment) {
                errors.add(new ErrorMessage(fileCurrentlyBeingAssembled,
                   fileCurrentlyBeingAssembled.getLocalMacroPool().getCurrent().getFromLine(),
-                  0, "Macro started but not ended (no .end_macro directive)"));
+                  0, "Macro started but not ended (no .endm directive)"));
             }
          // move ".globl" symbols from local symtab to global
             this.transferGlobals();
@@ -385,7 +385,10 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                break;
             statement = (ProgramStatement) this.machineList.get(i);
             statement.buildMachineStatementFromBasicStatement(errors);
+
+
             if (Globals.debug)
+               // System.out.println(statement);
                System.out.println(statement);
             try {
                Globals.memory.setStatement(statement.getAddress(), statement);
@@ -558,7 +561,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
             return null;
          }
       
-      // The directives with lists (.byte, .double, .float, .half, .word, .ascii, .asciiz)
+      // The directives with lists (.byte, .double, .float, .half, .word, .ascii, .asciz)
       // should be able to extend the list over several lines. Since this method assembles
       // only one source line, state information must be stored from one invocation to
       // the next, to sense the context of this continuation line. That state information
@@ -705,7 +708,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                + "\" directive is invalid or not implemented in MARS"));
             return;
          }
-         else if (direct == Directives.EQV) { /* EQV added by DPS 11 July 2012 */
+         else if (direct == Directives.EQU) { /* EQU added by DPS 11 July 2012 */
             // Do nothing.  This was vetted and processed during tokenizing.
          } 
          else if (direct == Directives.MACRO) {
@@ -742,15 +745,15 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                pool.getCurrent().addArg(arg.getValue());
             }
          } 
-         else if (direct == Directives.END_MACRO) {
+         else if (direct == Directives.ENDM) {
             if (tokens.size() > 1) {
                errors.add(new ErrorMessage(token.getSourceMIPSprogram(), token.getSourceLine(),
-                  token.getStartPos(), "invalid text after .END_MACRO"));
+                  token.getStartPos(), "invalid text after .ENDM"));
                return;
             }
             if (!inMacroSegment) {
                errors.add(new ErrorMessage(token.getSourceMIPSprogram(), token.getSourceLine(),
-                  token.getStartPos(), ".END_MACRO without .MACRO"));
+                  token.getStartPos(), ".ENDM without .MACRO"));
                return;
             }
             inMacroSegment = false;
@@ -786,7 +789,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                storeNumeric(tokens, direct, errors);
             }
          } 
-         else if (direct == Directives.ASCII || direct == Directives.ASCIIZ) {
+         else if (direct == Directives.ASCII || direct == Directives.ASCIZ) {
             this.dataDirective = direct;
             if (passesDataSegmentCheck(token)) {
                storeStrings(tokens, direct, errors);
@@ -933,7 +936,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                storeNumeric(tokens, direct, errors);
             }
          } 
-         else if (direct == Directives.ASCII || direct == Directives.ASCIIZ) {
+         else if (direct == Directives.ASCII || direct == Directives.ASCIZ) {
             if (passesDataSegmentCheck(tokens.get(0))) {
                storeStrings(tokens, direct, errors);
             }
@@ -1185,7 +1188,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
       } // storeRealNumber
    
    // //////////////////////////////////////////////////////////////////////////////////
-   // Use directive argument to distinguish between ASCII and ASCIIZ. The
+   // Use directive argument to distinguish between ASCII and ASCIZ. The
    // latter stores a terminating null byte. Can handle a list of one or more
    // strings on a single line.
       private void storeStrings(TokenList tokens, Directives direct, ErrorList errors) {
@@ -1255,7 +1258,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
                      }
                   this.dataAddress.increment(DataTypes.CHAR_SIZE);
                }
-               if (direct == Directives.ASCIIZ) {
+               if (direct == Directives.ASCIZ) {
                   try {
                      Globals.memory.set(this.dataAddress.get(), 0, DataTypes.CHAR_SIZE);
                   } 

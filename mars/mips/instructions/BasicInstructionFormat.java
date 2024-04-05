@@ -33,7 +33,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  * TWO_R_TYPE 0000000000000000000000 jjjjj ddddd
  * THREE_R_TYPE 00000000000000000    kkkkk jjjjj ddddd
  * FOUR_R_TYPE 000000000000 aaaaa kkkkk jjjjj ddddd
- * TWO_R_I8_TYPE
+ * TWO_R_I8_TYPE 
  * TWO_R_I12_TYPE
  * TWO_R_I14_TYPE
  * TWO_R_I16_TYPE
@@ -48,6 +48,10 @@ public class BasicInstructionFormat {
     public static final BasicInstructionFormat TWO_R_I12_TYPE= new BasicInstructionFormat();
     public static final BasicInstructionFormat TWO_R_I14_TYPE= new BasicInstructionFormat();
     public static final BasicInstructionFormat TWO_R_I16_TYPE= new BasicInstructionFormat();
+
+    public static final BasicInstructionFormat TWO_R_I16_BRANCH_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat JUMP_TYPE= new BasicInstructionFormat();
+
     public static final BasicInstructionFormat ONE_R_I21_TYPE= new BasicInstructionFormat();
     public static final BasicInstructionFormat ONE_R_I20_TYPE= new BasicInstructionFormat();
     public static final BasicInstructionFormat I26_TYPE= new BasicInstructionFormat();

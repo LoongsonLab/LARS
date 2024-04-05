@@ -1,0 +1,1 @@
+li $v0,0x7fffeffc

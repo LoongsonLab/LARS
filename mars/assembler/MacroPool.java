@@ -36,7 +36,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  * Will be used in first pass of assembling MIPS source code. When reached
  * <code>.macro</code> directive, parser calls
  * {@link MacroPool#BeginMacro(String, int)} and skips source code lines until
- * reaches <code>.end_macro</code> directive. then calls
+ * reaches <code>.endm</code> directive. then calls
  * {@link MacroPool#CommitMacro(int)} and the macro information stored in a
  * {@link Macro} instance will be added to {@link #macroList}. <br>
  * Each {@link MIPSprogram} will have one {@link MacroPool}<br>
@@ -97,12 +97,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }	   
    
    /**
-    * This method will be called by parser when reached <code>.end_macro</code>
+    * This method will be called by parser when reached <code>.endm</code>
     * directive. <br>
     * Adds/Replaces {@link #current} macro into the {@link #macroList}.
     * 
     * @param endToken
-    *            Token containing <code>.end_macro</code> directive in source code
+    *            Token containing <code>.endm</code> directive in source code
     */
    
        public void commitMacro(Token endToken) {
