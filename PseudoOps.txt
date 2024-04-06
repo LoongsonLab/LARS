@@ -137,9 +137,10 @@ li $t1,100000000	lu12i.w $1,VHTL2	ori RG1, $1, VLT2U	#Load Immediate : Set $t1 t
 
 la $t1,($t2)    addi.w RG1, RG3, 0
 la $t1,-1000	addi.w RG1, $0, VLT2	#Load Address : Set $t1 to 12-bit immediate (sign-extended) 
-la $t1,1000	    ori RG1, $0, VL2U	#Load Address : Set $t1 to 16-bit immediate (zero-extended) 
+la $t1,1000	    ori RG1, $0, VL2U	#Load Address : Set $t1 to 16-bit immediate (zero-extended)
 la $t1,100000000		lu12i.w $1,VHTL2   ori RG1, $1, VLT2U	#Load Address : Set $t1 to 32-bit immediate
 
+#lui12i.w 将低20位挪到前面 如果这里取高20位的话就先挪到后面再挪到前面
 la $t1,1000($t2)	ori $1, $0, VLT2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 16-bit immediate)
 la $t1,100000($t2)	lui $1, VHL2	ori $1, $1, VL2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 32-bit immediate)
 la $t1,label	lui $1, LHL	ori RG1, $1, LL2U	COMPACT	addi RG1, $0, LL2	#Load Address : Set $t1 to label's address
@@ -152,30 +153,32 @@ ld.w $t1,($t2)	ld.w RG1,RG3,0	#Load Word : Set $t1 to contents of effective memo
 ld.w $t1,-100	ld.w RG1, $0,VL2	#Load Word : Set $t1 to contents of effective memory word address
 ld.w $t1,100	ori $1, $0, VL2U	ld.w RG1, $1,0	#Load Word : Set $t1 to contents of effective memory word address
 
+####Branch branch pseudo-ops####
 
-jr $t1	jirl RG1,$0,0   #jirl $rd,$zero,0
-ret(jr,$ra) jirl $1,$0,0  #jirl $rd,$ra,0
-bgt $t1,$t2,100000	blt RG1,RG2,LL3
-bgt $t1,$t2,label	blt RG1,RG2,label
+jr $t1	jirl $0,RG1,0   #jirl $zero,$rd,0
+ret(jr,$ra) jirl $0,$1,0  #jirl $ra,$zero,0
 
-bgtu $t1,$t2,100000	bltu RG1,RG2,LL3
-bgtu $t1,$t2,label	bltu RG1,RG2,label
+bgt $t1,$t2,-1000	blt RG2,RG1,VHEL3
+bgt $t1,$t2,label	blt RG2,RG1,LAB
 
-ble $t1, $t2,100000	bge RG1,RG2,LL3
-ble $t1, $t2,label	bge RG1,RG2,label
+bgtu $t1,$t2,1000	bltu RG2,RG1,VHEL3
+bgtu $t1,$t2,label	bltu RG2,RG1,LAB
 
-bleu $t1, $t2,100000	bgeu RG1,RG2,LL3
-bleu $t1, $t2,label	bgeu RG1,RG2,label
+ble $t1, $t2,-1000	bge RG2,RG1,VHEL3
+ble $t1, $t2,label	bge RG2,RG1,LAB
 
-bltz $t1,100000	blt RG1,$0,LL2
-bltz $t1,label	blt RG1,$0,label
+bleu $t1, $t2,1000	bgeu RG2,RG1,VHEL3
+bleu $t1, $t2,label	bgeu RG2,RG1,LAB
 
-bgtz $t1,100000	blt $0,RG1,LL2
-bgtz $t1,label	blt $0,RG1,label
+bltz $t1,1000	blt RG1,$0,VHEL3
+bltz $t1,label	blt RG1,$0,LAB
 
-blez $t1,100000	bge $0,RG1,LL2
-blez $t1,label	bge $0,RG1,label
+bgtz $t1,1000	blt $0,RG1,VHEL3
+bgtz $t1,label	blt $0,RG1,LAB
 
-bgez $t1,100000	bge RG1,$0,LL2
-bgez $t1,label	bge RG1,$0,label
+blez $t1,1000	bge $0,RG1,VHEL3
+blez $t1,label	bge $0,RG1,LAB
+
+bgez $t1,100000	bge RG1,$0,VHEL3
+bgez $t1,label	bge RG1,$0,LAB
 
