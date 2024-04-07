@@ -70,16 +70,19 @@ public class RegisterFile {
          new Register("$s6", 29, 0), new Register("$s7", 30, 0),
          new Register("$s8", 31, 0),
 
-         new Register("_ERROR_CONDITION_", -1, 0), 
+         new Register("_ERROR_CONDITION_", -1, 0),
          new Register("$v0", 33, 0),
          new Register("$v1", 34, 0),
-
 
    };
 
    private static Register programCounter = new Register("pc", 32, Memory.textBaseAddress);
-   // private static Register v0 = new Register("$v0", 33, 0);// this is an internal register with arbitrary number
-   // private static Register v1 = new Register("$v1", 34, 0);// this is an internal register with arbitrary number
+   private static Register stableCounterHigh = new Register("StableCounter", 35, 0);
+   private static Register stableCounterLow = new Register("StableCounter", 36, 0);
+   // private static Register v0 = new Register("$v0", 33, 0);// this is an
+   // internal register with arbitrary number
+   // private static Register v1 = new Register("$v1", 34, 0);// this is an
+   // internal register with arbitrary number
 
    /**
     * Method for displaying the register values for debugging.
@@ -124,7 +127,16 @@ public class RegisterFile {
          old = (Globals.getSettings().getBackSteppingEnabled())
                ? Globals.program.getBackStepper().addRegisterFileRestore(num, regFile[5].setValue(val))
                : regFile[5].setValue(val);
+      } else if (num == 35) {// updates the $v1 register
+         old = (Globals.getSettings().getBackSteppingEnabled())
+               ? Globals.program.getBackStepper().addRegisterFileRestore(num,  stableCounterHigh.setValue(val))
+               : stableCounterHigh.setValue(val);
+      } else if (num == 36) {// updates the $v1 register
+         old = (Globals.getSettings().getBackSteppingEnabled())
+               ? Globals.program.getBackStepper().addRegisterFileRestore(num, stableCounterLow.setValue(val))
+               : stableCounterLow.setValue(val);
       }
+
       return old;
    }
 
@@ -226,10 +238,10 @@ public class RegisterFile {
                }
             }
             // if (Rname.equals(regFile[33].getName())) {
-            //    reg = regFile[4];
+            // reg = regFile[4];
             // }
             // else if (Rname.equals(regFile[34].getName())) {
-            //    reg = regFile[5];
+            // reg = regFile[5];
             // }
 
          }
@@ -310,6 +322,14 @@ public class RegisterFile {
       return programCounter;
    }
 
+   public static Register getStableCounterHighRegister() {
+      return stableCounterHigh;
+   }
+
+   public static Register getStableCounterLowRegister() {
+      return stableCounterLow;
+   }
+
    /**
     * For returning the program counter's initial (reset) value.
     * 
@@ -335,8 +355,8 @@ public class RegisterFile {
       }
       initializeProgramCounter(Globals.getSettings().getStartAtMain());// replaces "programCounter.resetValue()", DPS
                                                                        // 3/3/09
-      // hi.resetValue();
-      // lo.resetValue();
+      stableCounterHigh.resetValue();
+      stableCounterLow.resetValue();
    }
 
    /**

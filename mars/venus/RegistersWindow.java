@@ -108,10 +108,16 @@ public class RegistersWindow extends JPanel implements Observer {
       tableData[32][1] = "";// new Integer(32);
       tableData[32][2] = NumberDisplayBaseChooser.formatUnsignedInteger(RegisterFile.getProgramCounter(), valueBase);
 
-      // tableData[33][0]= "hi";
-      // tableData[33][1]= "";//new Integer(33);
-      // tableData[33][2]=
-      // NumberDisplayBaseChooser.formatNumber(RegisterFile.getValue(33),valueBase);
+      tableData[33][0]= "StableCountHigh";
+      tableData[33][1]= "";//new Integer(33);
+      tableData[33][2]=
+      NumberDisplayBaseChooser.formatNumber(RegisterFile.getStableCounterHighRegister().getValue(),valueBase);
+
+      tableData[34][0]= "StableCountLow";
+      tableData[34][1]= "";//new Integer(33);
+      tableData[34][2]=
+      NumberDisplayBaseChooser.formatNumber(RegisterFile.getStableCounterLowRegister().getValue(),valueBase);
+
 
       // tableData[34][0]= "lo";
       // tableData[34][1]= "";//new Integer(34);
@@ -168,8 +174,8 @@ public class RegistersWindow extends JPanel implements Observer {
          updateRegisterValue(registers[i].getNumber(), registers[i].getValue(), base);
       }
       updateRegisterUnsignedValue(32, RegisterFile.getProgramCounter(), base);
-      // updateRegisterValue(33, RegisterFile.getValue(33), base);
-      // updateRegisterValue(34, RegisterFile.getValue(34), base);
+      updateRegisterValue(33, RegisterFile.getStableCounterHighRegister().getValue(), base);
+      updateRegisterValue(34, RegisterFile.getStableCounterLowRegister().getValue(), base);
    }
 
    /**

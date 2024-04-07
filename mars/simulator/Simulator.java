@@ -1,7 +1,8 @@
    package mars.simulator;
    import mars.*;
    import mars.venus.*;
-   import mars.util.*;
+import mars.venus.editors.jeditsyntax.InputHandler.end;
+import mars.util.*;
    import mars.mips.hardware.*;
    import mars.mips.instructions.*;
    import java.util.*;
@@ -257,7 +258,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          	// with a consequence that some simulations are interruptable using PAUSE/STOP and others
          	// are not (because one or the other or both is not yet enabled).
 
-
             Thread.currentThread().setPriority(Thread.NORM_PRIORITY-1);
             Thread.yield();  // let the main thread run a bit to finish updating the GUI
          	
@@ -325,10 +325,23 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          	// *********************************************************************
          	
             int pc = 0;  // added: 7/26/06 (explanation above)
-         
+            
+            long now=0;//timer
+            
+               long startTime = System.currentTimeMillis();
+               long endTime = System.currentTimeMillis();
             while (statement != null) {
+
                pc = RegisterFile.getProgramCounter(); // added: 7/26/06 (explanation above)
                RegisterFile.incrementPC();           	
+               endTime=System.currentTimeMillis();               
+               now+=endTime-startTime;
+               startTime=System.currentTimeMillis();               
+               RegisterFile.updateRegister(36, (int)(now));
+               RegisterFile.updateRegister(35, (int)(now>>32));
+
+
+
             	// Perform the MIPS instruction in synchronized block.  If external threads agree
             	// to access MIPS memory and registers only through synchronized blocks on same 
             	// lock variable, then full (albeit heavy-handed) protection of MIPS memory and 
@@ -462,6 +475,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      Simulator.getInstance().notifyObserversOfExecutionStop(maxSteps, pc);
                      return  new Boolean(done);
                   }
+
+               
             }
             // DPS July 2007.  This "if" statement is needed for correct program
          	// termination if delayed branching on and last statement in

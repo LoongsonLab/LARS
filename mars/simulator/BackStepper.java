@@ -140,6 +140,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   RegisterFile.setProgramCounter(step.pc);
                }
                try {
+
                   switch (step.action) {
                      case MEMORY_RESTORE_RAW_WORD : 
                         Globals.memory.setRawWord(step.param1, step.param2);

@@ -877,6 +877,32 @@ public class InstructionSet {
                      }
                   }));
 
+      instructionList.add(
+            new BasicInstruction("rdcntvh.w $t1",
+                  " Read Timer value : Set $t1 the higher 32 bit to StableCounter",
+                  BasicInstructionFormat.THREE_R_TYPE,
+                  "000000000000000001100100000aaaaa",
+                  new SimulationCode() {
+                     public void simulate(ProgramStatement statement) throws ProcessingException {
+                        int[] operands = statement.getOperands();
+                        RegisterFile.updateRegister(operands[0], RegisterFile.getStableCounterHighRegister().getValue());
+                           
+                     }
+                  }));
+      instructionList.add(
+            new BasicInstruction("rdcntvl.w $t1",
+                  " Read Timer value : Set $t1 to the lower 32 bits of StableCounter",
+                  BasicInstructionFormat.THREE_R_TYPE,
+                  "000000000000000001100000000aaaaa",
+                  new SimulationCode() {
+                     public void simulate(ProgramStatement statement) throws ProcessingException {
+                        int[] operands = statement.getOperands();
+                        RegisterFile.updateRegister(operands[0], RegisterFile.getStableCounterLowRegister().getValue());
+                           
+                     }
+                  }));
+
+
 
       addPseudoInstructions();
 

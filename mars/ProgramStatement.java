@@ -437,20 +437,28 @@ public class ProgramStatement {
       // a crude attempt at string formatting. Where's C when you need it?
       String blanks = "                               ";
       String result = "[" + this.textAddress + "]";
+
+      
       if (this.basicAssemblyStatement != null) {
          int firstSpace = this.basicAssemblyStatement.indexOf(" ");
+
          result += blanks.substring(0, 16 - result.length()) + this.basicAssemblyStatement.substring(0, firstSpace);
-         result += blanks.substring(0, 24 - result.length()) + this.basicAssemblyStatement.substring(firstSpace + 1);
+         result += blanks.substring(0, 28 - result.length()) + this.basicAssemblyStatement.substring(firstSpace + 1);
+
          ;
       } else {
          result += blanks.substring(0, 16 - result.length()) + "0x" + Integer.toString(this.binaryStatement, 16);
       }
       result += blanks.substring(0, 40 - result.length()) + ";  "; // this.source;
+
+
       if (operands != null) {
          for (int i = 0; i < this.numOperands; i++)
             // result += operands[i] + " ";
             result += Integer.toString(operands[i], 16) + " ";
       }
+
+
       if (this.machineStatement != null) {
          result += "[" + Binary.binaryStringToHexString(this.machineStatement) + "]";
          result += "  " + this.machineStatement.substring(0, 6) + "|" + this.machineStatement.substring(6, 12) + "|" +
