@@ -453,7 +453,6 @@ public class ExtendedInstruction extends Instruction {
             }
             instruction = substitute(instruction, "VHTL" + op, String.valueOf(val >> 12));
          }
-
          // substitute upper 16 bits of 32 bit value
          if (instruction.indexOf("VHL" + op) >= 0) {
             // value has to be second operand token.

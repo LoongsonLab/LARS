@@ -3,7 +3,7 @@
 # Developed by Pete Sanderson (psanderson@otterbein.edu)
 # and Kenneth Vollmar (kenvollmar@missouristate.edu)
 #
-# Permission is hereby granted, free of charge, to any person obtaining 
+# Permission is hereby RGanted, free of charge, to any person obtaining
 # a copy of this software and associated documentation files (the 
 # "Software"), to deal in the Software without restriction, including 
 # without limitation the rights to use, copy, modify, merge, publish, 
@@ -91,13 +91,13 @@
 #######################  arithmetic and branch pseudo-ops #####################
 
 
-# Here are some "convenience" arithmetic pseduo-ops.  But do they encourage sloppy programming?
+# Here are some "convenience" arithmetic pseduo-ops.  But do they encourage sloppy proRGamming?
 
 # feel free to add more convenience arithmetic pseduo-ops.
 
 # convenience logical operations can be added too,
 
-# Note: most of the expansions in this group were rewritten for Release 3.4.1 to remove internal branching.
+# Note: most of the expansions in this RGoup were rewritten for Release 3.4.1 to remove internal branching.
 
 
 #########################  load/store pseudo-ops start here  ##########################
@@ -122,23 +122,25 @@
 #       overflow due to the addition but the other will not (because there is no addition),
 #       I'll code the expansion to treat the at-risk calculated offset as 32-bits (it will generate
 #       the lui and addu, which is unnecessary in almost every case but is always correct)
-#       and the second as 16-bits.  I'll group all instructions for this addressing mode together.
+#       and the second as 16-bits.  I'll RGoup all instructions for this addressing mode together.
 # ulw $t1,-100($t2)	lwl RG1, VL2P3(RG4)	lwr RG1, VL2(RG4)   -- used by SPIM but not me.
 # usw $t1,-100($t2)	swl RG1, VL2P3(RG4)	swr RG1, VL2(RG4)   -- used by SPIM but not me.
 
 
 move $t1,$t2	add.w RG1, $0, RG2	#MOVE : Set $t1 to contents of $t2
 
-nop andi $0,$0,$0
+nop	    andi $0,$0,$0
 
 li $t1,-1000	addi.w RG1, $0, VL2	#Load Immediate : Set $t1 to 12-bit immediate (sign-extended)
 li $t1,1000	ori RG1, $0, VL2U	#Load Immediate : Set $t1 to unsigned 12-bit immediate (zero-extended)
 li $t1,100000000	lu12i.w $1,VHTL2	ori RG1, $1, VLT2U	#Load Immediate : Set $t1 to 32-bit immediate
 
-la $t1,($t2)   addi.w RG1, RG3, 0	
+la $t1,($t2)    addi.w RG1, RG3, 0
 la $t1,-1000	addi.w RG1, $0, VLT2	#Load Address : Set $t1 to 12-bit immediate (sign-extended) 
-la $t1,1000	    ori RG1, $0, VL2U	#Load Address : Set $t1 to 16-bit immediate (zero-extended) 
+la $t1,1000	    ori RG1, $0, VL2U	#Load Address : Set $t1 to 16-bit immediate (zero-extended)
 la $t1,100000000		lu12i.w $1,VHTL2   ori RG1, $1, VLT2U	#Load Address : Set $t1 to 32-bit immediate
+
+#lui12i.w 将低20位挪到前面 如果这里取高20位的话就先挪到后面再挪到前面
 la $t1,1000($t2)	ori $1, $0, VLT2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 16-bit immediate)
 la $t1,100000($t2)	lui $1, VHL2	ori $1, $1, VL2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 32-bit immediate)
 la $t1,label	lui $1, LHL	ori RG1, $1, LL2U	COMPACT	addi RG1, $0, LL2	#Load Address : Set $t1 to label's address
@@ -146,3 +148,40 @@ la $t1,label($t2)	lui $1, LHL	ori $1, $1, LL2U	add RG1, RG4, $1	COMPACT	addi RG1
 la $t1,label+100000	lui $1, LHPN	ori RG1, $1, LLPU	#Load Address : Set $t1 to sum (of label's address and 32-bit immediate)
 la $t1,label+100000($t2)	lui $1, LHPN	ori $1, $1, LLPU	add RG1, RG6, $1	#Load Address : Set $t1 to sum (of label's address, 32-bit immediate, and $t2)
 
+
+ld.w $t1,($t2)	ld.w RG1,RG3,0	#Load Word : Set $t1 to contents of effective memory word address
+ld.w $t1,-100	ld.w RG1, $0,VL2	#Load Word : Set $t1 to contents of effective memory word address
+ld.w $t1,100	ori $1, $0, VL2U	ld.w RG1, $1,0	#Load Word : Set $t1 to contents of effective memory word address
+
+####Branch branch pseudo-ops####
+
+jr $t1	jirl $0,RG1,0   #jirl $zero,$rd,0
+ret(jr,$ra) jirl $0,$1,0  #jirl $ra,$zero,0
+
+bgt $t1,$t2,-1000	blt RG2,RG1,LAB
+bgt $t1,$t2,label	blt RG2,RG1,LAB
+
+bgtu $t1,$t2,1000	bltu RG2,RG1,LAB
+bgtu $t1,$t2,label	bltu RG2,RG1,LAB
+
+ble $t1, $t2,-1000	bge RG2,RG1,LAB
+ble $t1, $t2,label	bge RG2,RG1,LAB
+
+bleu $t1, $t2,1000	bgeu RG2,RG1,LAB
+bleu $t1, $t2,label	bgeu RG2,RG1,LAB
+
+bltz $t1,1000	blt RG1,$0,LAB
+bltz $t1,label	blt RG1,$0,LAB
+
+bgtz $t1,1000	blt $0,RG1,LAB
+bgtz $t1,label	blt $0,RG1,LAB
+
+blez $t1,1000	bge $0,RG1,LAB
+blez $t1,label	bge $0,RG1,LAB
+
+bgez $t1,100000	bge RG1,$0,LAB
+bgez $t1,label	bge RG1,$0,LAB
+
+#####Load immediate#####
+
+li.w $t1,100000	lu12i.w $1,VHTL2	ori RG1, $1, VLT2	#Load a 32-bit immediate
