@@ -453,18 +453,6 @@ public class ExtendedInstruction extends Instruction {
             }
             instruction = substitute(instruction, "VHTL" + op, String.valueOf(val >> 12));
          }
-         // substitute upper 18 bits of 32 bit value
-         if (instruction.indexOf("VHEL" + op) >= 0) {
-            // value has to be second operand token.
-            String value = theTokenList.get(op).getValue(); // has to be token 2 position
-            int val = 0;
-            try {
-               val = Binary.stringToInt(value); // KENV 1/6/05
-            } catch (NumberFormatException e) {
-               // this won't happen...
-            }
-            instruction = substitute(instruction, "VHEL" + op, String.valueOf(val >> 14));
-         }
          // substitute upper 16 bits of 32 bit value
          if (instruction.indexOf("VHL" + op) >= 0) {
             // value has to be second operand token.

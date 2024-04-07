@@ -158,27 +158,30 @@ ld.w $t1,100	ori $1, $0, VL2U	ld.w RG1, $1,0	#Load Word : Set $t1 to contents of
 jr $t1	jirl $0,RG1,0   #jirl $zero,$rd,0
 ret(jr,$ra) jirl $0,$1,0  #jirl $ra,$zero,0
 
-bgt $t1,$t2,-1000	blt RG2,RG1,VHEL3
+bgt $t1,$t2,-1000	blt RG2,RG1,LAB
 bgt $t1,$t2,label	blt RG2,RG1,LAB
 
-bgtu $t1,$t2,1000	bltu RG2,RG1,VHEL3
+bgtu $t1,$t2,1000	bltu RG2,RG1,LAB
 bgtu $t1,$t2,label	bltu RG2,RG1,LAB
 
-ble $t1, $t2,-1000	bge RG2,RG1,VHEL3
+ble $t1, $t2,-1000	bge RG2,RG1,LAB
 ble $t1, $t2,label	bge RG2,RG1,LAB
 
-bleu $t1, $t2,1000	bgeu RG2,RG1,VHEL3
+bleu $t1, $t2,1000	bgeu RG2,RG1,LAB
 bleu $t1, $t2,label	bgeu RG2,RG1,LAB
 
-bltz $t1,1000	blt RG1,$0,VHEL3
+bltz $t1,1000	blt RG1,$0,LAB
 bltz $t1,label	blt RG1,$0,LAB
 
-bgtz $t1,1000	blt $0,RG1,VHEL3
+bgtz $t1,1000	blt $0,RG1,LAB
 bgtz $t1,label	blt $0,RG1,LAB
 
-blez $t1,1000	bge $0,RG1,VHEL3
+blez $t1,1000	bge $0,RG1,LAB
 blez $t1,label	bge $0,RG1,LAB
 
-bgez $t1,100000	bge RG1,$0,VHEL3
+bgez $t1,100000	bge RG1,$0,LAB
 bgez $t1,label	bge RG1,$0,LAB
 
+#####Load immediate#####
+
+li.w $t1,100000	lu12i.w $1,VHTL2	ori RG1, $1, VLT2	#Load a 32-bit immediate
