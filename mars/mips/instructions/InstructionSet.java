@@ -680,15 +680,14 @@ public class InstructionSet {
 
       instructionList.add(
             new BasicInstruction("bl label",
-                  "Branch if greater  : Branch to statement at label's address if $t1 is greater than $t2",
+                  "Branch unconditionally   : Branch to statement at label's address and save next instruction address to $ra",
                   BasicInstructionFormat.I26_TYPE,
                   "010101  aaaaa aaaaa   aaaaa aaaaaa aaaaa ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
-
+                        RegisterFile.updateRegister(1, RegisterFile.getProgramCounter());
                         processBranch(operands[0]);
-                        RegisterFile.updateRegister(1, RegisterFile.getProgramCounter() + 4);
 
                      }
                   }));
@@ -1093,9 +1092,9 @@ public class InstructionSet {
    private void findAndSimulateSyscall(int number, ProgramStatement statement)
          throws ProcessingException {
       Syscall service = syscallLoader.findSyscall(number);
-      if (Globals.debug) {
+/*      if (Globals.debug) {
          System.out.println(service.getName() + "  begin:");
-      }
+      }*/
 
       if (service != null) {
 
