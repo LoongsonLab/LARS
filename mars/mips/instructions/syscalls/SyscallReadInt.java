@@ -62,7 +62,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                  "invalid integer input (syscall "+this.getNumber()+")",
 					  Exceptions.SYSCALL_EXCEPTION);
             }
-         RegisterFile.updateRegister(11, value);
+         RegisterFile.updateRegister(4, value);
       }
    
    }
