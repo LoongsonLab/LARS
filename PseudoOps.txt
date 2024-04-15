@@ -28,65 +28,65 @@
 # File containing definitions of Lars pseudo-ops
 
 # File format:
-#   Each line contains specification for one pseudo-op, including optional description.
-#   First item is source statement syntax, specified in same "example" parser format used for regular instructions.
-#   Source statement specification ends with a tab.  It is followed by a tab-separated list of basic instruction
-#   templates to complete and substitute for the pseudo-op.
-#   Format for specifying syntax of templates is different from specifying syntax of source statement:
-#      (n=0,1,2,3,...) is token position in source statement (operator is token 0, parentheses are tokens but commas aren't)
-#      RGn means substitute register found in n'th token of source statement
-#      NRn means substitute next higher register than the one in n'th token of source code
-#      OPn means substitute n'th token of source code as is
-#      LLn means substitute low order 16-bits from label address in source token n.
-#      LLnU means substitute low order 16-bits (unsigned) from label address in source token n.
-#      LLnPm (m=1,2,3,4) means substitute low order 16-bits from label address in source token n, after adding m.
-#      LHn means substitute high order 16-bits from label address in source token n. Must add 1 if address bit 15 is 1. 
-#      LHnPm (m=1,2,3,4) means substitute high order 16-bits from label address in source token n, after adding m. Must then add 1 if bit 15 is 1. 
-#      VLn means substitute low order 16-bits from 32-bit value in source token n.
-#      VLnU means substitute low order 16-bits (unsigned) from 32-bit value in source token n.
-#      VLnPm (m=1,2,3,4) means substitute low order 16-bits from 32-bit value in source token n, after adding m to value.
-#      VLnPmU (m=1,2,3,4) means substitute low order 16-bits(unsigned) from 32-bit value in source token n, after adding m to value.
-#      VHLn means substitute high order 16-bits from 32-bit value in source token n.  Use this if later combined with low order 16-bits using "ori $1,$1,VLnU". See logical and branch operations.
-#      VHn means substitute high order 16-bits from 32-bit value in source token n, then add 1 if value's bit 15 is 1.  Use this only if later instruction uses VLn($1) to calculate 32-bit address.  See loads and stores.
-#      VHLnPm (m=1,2,3,4) means substitute high order 16-bits from 32-bit value in source token n, after adding m.  See VHLn.
-#      VHnPm (m=1,2,3,4) means substitute high order 16-bits from 32-bit value in source token n, after adding m. Must then add 1 if bit 15 is 1. See VHn.
-#      LLP is similar to LLn, but is needed for "label+100000" address offset. Immediate is added before taking low order 16. 
-#      LLPU is similar to LLn, but is needed for "label+100000" address offset. Immediate is added before taking low order 16 (unsigned). 
-#      LLPPm (m=1,2,3,4) is similar to LLP except m is added along with immediate before taking low order 16. 
-#      LHPA is similar to LHn, but is needed for "label+100000" address offset. Immediate is added before taking high order 16.
-#      LHPN is similar to LHPA, used only by "la" instruction. Address resolved by "ori" so do not add 1 if bit 15 is 1.
-#      LHPAPm (m=1,2,3,4) is similar to LHPA except value m is added along with immediate before taking high order 16.
-#      LHL means substitute high order 16-bits from label address in token 2 of "la" (load address) source statement.
-#      LAB means substitute textual label from last token of source statement.  Used for various branches.
-#      S32 means substitute the result of subtracting the constant value in last token from 32.  Used by "ror", "rol".
-#      DBNOP means Delayed Branching NOP - generate a "nop" instruction but only if delayed branching is enabled.  Added in 3.4.1 release.
-#      BROFFnm means substitute n if delayed branching is NOT enabled otherwise substitute m.  n and m are single digit numbers indicating constant branch offset (in words).  Added in 3.4.1 release.
-#      COMPACT is a marker to separate the default template from a second template optimized for 16-bit addresses.  See loads and stores having (data) label operands.
-#   Everything else is copied as is into the generated statement (you must use register numbers not mnemonics)
-#   The list of basic instruction templates is optionally followed a description of the instruction for help purposes.
-#   To add optional description, append a tab then the '#' character followed immediately (no spaces) by the description.
+# Each line contains a specification for a pseudo-operation, including an optional description.
+# The first item is the source statement syntax, specified in the same "example" parser format as the regular directive.
+# Source statement specification ends with a tab. This is followed by a tab-separated list of basic instructions
+# The template to complete and replace the pseudo operation.
+# The format of the specified template syntax is different from that of the specified source statement:
+# （n=0,1,2,3,... ) is the position of the tag in the source statement (the operator is tag 0, the parentheses are tags, but commas are not)
+# RGn represents the replacement register found in the nth tag of the source statement
+# NRn stands for replacing the next higher register in the nth tag of the source code
+# OPn represents the nth token that replaces the source code as-is
+# LLn represents the substitution of the low-order 16-bit from the tag address in the source token n.
+# LLnU represents the substitution of a low-order 16-bit (unsigned) from the tag address in the source token n.
+# LLnPm (m=1,2,3,4) means that the lower 16 bits of the label address in the source tag n are replaced after m is added.
+# LHn represents the substitution of the higher-order 16-bit from the tag address in the source token n. If address bit 15 is 1, you must add 1.
+# LHnPm (m=1,2,3,4) means that after m is added, the higher-order 16-bit is replaced from the label address in the source tag n. If bit 15 is 1, you must add 1.
+# VLn represents the replacement of the lower order 16 bits from the 32-bit value in the source token n.
+# VLnU represents the substitution of a low-order 16-bit (unsigned) from a 32-bit value in the source token n.
+# VLnPm (m=1,2,3,4) represents the replacement of the lower order 16 bits from the 32-bit value in the source token n after m is added to the value.
+# VLnPmU (m=1,2,3,4) means that the low-order 16-bit (unsigned) is replaced from the 32-bit value of the source tag n after m is added to the value.
+# VHLn represents the replacement of a higher-order 16-bit value from a 32-bit value in the source token n. Use this option if you later use "ori $1,$1,VLnU" with a low-order 16-bit. See Logical operations and branch operations.
+# VHn represents the replacement of the higher-order 16-bit value from the 32-bit value in the source tag n, adding 1 if the value has bit 15 to 1. Use this option only if the subsequent instruction uses VLn($1) to calculate a 32-bit address. View mounts and storage.
+# VHLnPm (m=1,2,3,4) means that the higher-order 16-bit is replaced from the 32-bit value in the source token n after m is added. See VHLn.
+# VHnPm (m=1,2,3,4) means that the higher-order 16-bit value is replaced from the 32-bit value in the source tag n after m is added. If bit 15 is 1, you must add 1. See VHn.
+# LLP is similar to LLn, but needs to be used for a "label+100000" address offset. Add immediately before taking the lower order 16.
+# LLPU is similar to LLn, but requires a "label+100000" address offset. Add Immediate before getting the lower order 16 (unsigned).
+# LLPPm (m=1,2,3,4) is similar to LLP, except that m is added immediately before taking the lower order 16.
+# LHPA is similar to LHn, but needs to be used for "label+100000" address offset. Add Immediate before getting higher tier 16.
+# LHPN is similar to LHPA and is only used by the "la" directive. The address is resolved by "ori", so if bit 15 is 1, don't add 1.
+# LHPAPm (m=1,2,3,4) is similar to LHPA, except that the value m is added immediately before the higher order 16.
+# LHL represents the higher-order 16-bit tag address in token 2 that replaces the "la" (loading address) source statement.
+# LAB represents the text label that replaces the last tag of the source statement. Used for various branches.
+# S32 means substituting the result of subtracting the constant value from 32 in the last marker. Used by "ror", "rol".
+# DBNOP stands for Deferred Branch NOP - Generates a "nop" directive, but only if Deferred Branching is enabled. Added in version 3.4.1.
+# BROFFnm means replace n if deferred branching is not enabled, and m if not. n and m are the single digits (in literal) representing the constant branch offset. Added in version 3.4.1.
+# COMPACT is a marker that separates the default template from the second template optimized for 16-bit addresses. View loads and stores with (data) label operands.
+# Everything else is copied as-is into the generated statement (register numbers must be used, not mnemonics)
+# The list of basic command templates is optionally followed by the instruction description to provide assistance.
+# To add an optional description, attach a tab, followed by the '#' character (no spaces) description.
 #
-#  See documentation for ExtendedInstruction.makeTemplateSubstitutions() for more details.
+# See the ExtendedInstruction.makeTemplateSubstitutions() documentation for details.
 #
-#  Matching for a given instruction mnemonic is first-fit not best-fit.  If an instruction has both 16 and 32-bit
-#  immediate operand options, they should be listed in that order (16-bit version first).  Otherwise the 16-bit
-#  version will never be matched since the 32-bit version fits small immediate values first.
+# Matching a given instruction mnemonic is the one that fits first, not the one that fits best. If the instruction has both 16-bit and 32-bit
+# Direct operands options, they should be listed in that order (16-bit version first). Otherwise, 16 bits
+# Versions will never match because the 32-bit version is suitable for small instant values in the first place.
 #
-#  The pseudo-op specification must start in the first column.  If first column is blank, the line will be skipped!
+# Pseudo-practice specifications must start with the first column. If the first column is empty, the line will be skipped!
 #
-#  When specifying the example instruction (first item on line), the conventions I follow are:
-#  - for a register operand, specify a numbered register (e.g. $t1 or $f1) to represent any register in the set. 
-#    The numerical value is not significant.  This is NOT the case when writing the templates that follow!
-#    In the templates, numbered registers are parsed as is (use only $0 and $1, which are $zero and $at).
-#  - for an immediate operand, specify a positive value indicative of the expected range.  I use 10 to represent
-#    a 5 bit value, 100 to represent a 16-bit value, and 100000 to represent a 32-bit value.
-#  - for a label operand, I use the string "label" (without the quotes). 
-#  The idea is to give the parser an example that will be parsed into the desired token sequence.  Syntax checking
-#  is done by comparing the source token sequence to list of token sequences generated from the examples.
-#  IMPORTANT NOTE:  The use of $t1,$t2, etc in the instruction sample means that any CPU register reference
-#                   can be used in that position.  It is simply a placeholder.  By contrast, when
-#                   $1 is used in the template specification, $1 ($at) is literally placed into the generated
-#                   instruction!  If you want the generated code to echo the source register, use RG1,RG2, etc.
+# When specifying the example directive (the first item to go live), the convention I followed was:
+# - For register operands, specify a numbered register, such as $t 1 or $f 1, to represent any register in the set.
+# The value is not important. This was not the case when writing the following template!
+# In the template, the numbered registers are parsed as-is (using only $0 and $1, $zero and $at, respectively).
+# - For direct operands, specify a positive value that indicates the expected range. I use 10 to denote it
+# 5-bit value, 100 for 16-bit value and 100000 for 32-bit value.
+# - For label operands, I use the string "label" (without quotes).
+# The idea is to give the parser an example that will be parsed into the desired sequence of tokens. Grammar checking
+# This is done by comparing the source token sequence with the list of token sequences generated from the sample.
+# Important: The use of $t 1, $t 2, etc., in the instruction example means any CPU register references
+# Can be used in this location. It's just a placeholder. In contrast, when
+# $1 is used in the template specification, and $1 ($at) is literally put into the generated
+# Instructions! If you want to generate code echo source registers, use RG1, RG2, and so on.
 
 #######################  arithmetic and branch pseudo-ops #####################
 
@@ -132,10 +132,10 @@ move $t1,$t2	add.w RG1, $0, RG2	#MOVE : Set $t1 to contents of $t2
 nop	    andi $0,$0,$0
 
 li $t1,-1000	addi.w RG1, $0, VL2	#Load Immediate : Set $t1 to 12-bit immediate (sign-extended)
-li $t1,1000	ori RG1, $0, VL2U	#Load Immediate : Set $t1 to unsigned 12-bit immediate (zero-extended)
-li $t1,100000000	lu12i.w $1,VHTL2	ori RG1, $1, VLT2U	#Load Immediate : Set $t1 to 32-bit immediate
+li $t1,1000 ori RG1, $0, VL2U	#Load Immediate : Set $t1 to unsigned 12-bit immediate (zero-extended)
+li $t1,100000000   	lu12i.w $1,VHTL2	ori RG1, $1, VLT2U	#Load Immediate : Set $t1 to 32-bit immediate
 
-la $t1,($t2)    addi.w RG1, RG3, 0
+la $t1,($t2)    addi.w RG1, RG3, 0  #Load Address : Set $t1 to contents of $t2
 la $t1,-1000	addi.w RG1, $0, VLT2	#Load Address : Set $t1 to 12-bit immediate (sign-extended) 
 la $t1,1000	    ori RG1, $0, VL2U	#Load Address : Set $t1 to 16-bit immediate (zero-extended)
 la $t1,100000000		lu12i.w $1,VHTL2   ori RG1, $1, VLT2U	#Load Address : Set $t1 to 32-bit immediate
@@ -143,11 +143,11 @@ la $t1,label	lu12i.w $1,VHTL2	ori RG1, $1, VLT2U	COMPACT	addi RG1, $0, LL2	#Load
 
 
 #lui12i.w 将低20位挪到前面 如果这里取高20位的话就先挪到后面再挪到前面
-la $t1,1000($t2)	ori $1, $0, VLT2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 16-bit immediate)
-la $t1,100000($t2)	lui $1, VHL2	ori $1, $1, VL2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 32-bit immediate)
-la $t1,label($t2)	lui $1, LHL	ori $1, $1, LL2U	add RG1, RG4, $1	COMPACT	addi RG1, RG4, LL2	#Load Address : Set $t1 to sum (of $t2 and label's address)
-la $t1,label+100000	lui $1, LHPN	ori RG1, $1, LLPU	#Load Address : Set $t1 to sum (of label's address and 32-bit immediate)
-la $t1,label+100000($t2)	lui $1, LHPN	ori $1, $1, LLPU	add RG1, RG6, $1	#Load Address : Set $t1 to sum (of label's address, 32-bit immediate, and $t2)
+la $t1,1000($t2)	ori $1, $0, VLT2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 12-bit immediate)
+la $t1,100000000($t2)	lu12i.w $1, VHTL2	ori $1, $1, VLT2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 32-bit immediate)
+la $t1,label($t2)	lu12i.w $1, LHL	ori $1, $1, LL2U	add RG1, RG4, $1	COMPACT	addi.w RG1, RG4, LL2	#Load Address : Set $t1 to sum (of $t2 and label's address)
+la $t1,label+100000000 lu12i.w $1, LHPN	ori RG1, $1, LLPU	#Load Address : Set $t1 to sum (of label's address and 32-bit immediate)
+la $t1,label+100000($t2)	lu12i.w $1, LHPN	ori $1, $1, LLPU	add RG1, RG6, $1	#Load Address : Set $t1 to sum (of label's address, 32-bit immediate, and $t2)
 
 
 ld.w $t1,($t2)	ld.w RG1,RG3,0	#Load Word : Set $t1 to contents of effective memory word address
