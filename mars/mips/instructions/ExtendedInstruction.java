@@ -291,7 +291,7 @@ public class ExtendedInstruction extends Instruction {
             int extra = Binary.bitValue(addr, 15);
             instruction = substitute(instruction, "LH" + op + "P" + add, String.valueOf((addr >> 16) + extra));
          }
-         // substitute upper 16 bits of label address
+         // substitute upper 20 bits of label address
          // NOTE: form LHnPm will not match here since it is discovered and substituted
          // above.
          if (instruction.indexOf("LH" + op) >= 0) {
@@ -305,8 +305,8 @@ public class ExtendedInstruction extends Instruction {
             }
             // If bit 15 is 1, that means lower 16 bits will become a negative offset! To
             // compensate if that is the case, we need to add 1 to the high 16 bits.
-            int extra = Binary.bitValue(addr, 15);
-            instruction = substitute(instruction, "LH" + op, String.valueOf((addr >> 16) + extra));
+            int extra = Binary.bitValue(addr, 11);
+            instruction = substitute(instruction, "LH" + op, String.valueOf((addr >> 12) + extra));
          }
          // substitute lower 16 bits of label address, after adding single digit that
          // follows P
@@ -323,7 +323,7 @@ public class ExtendedInstruction extends Instruction {
             instruction = substitute(instruction, "LL" + op + "P" + add, String.valueOf(addr << 16 >> 16));// addr &
                                                                                                            // 0xffff));
          }
-         // substitute lower 16 bits of label address.
+         // substitute lower 12 bits of label address.
          // NOTE: form LLnPm will not match here since it is discovered and substituted
          // above.
          if ((index = instruction.indexOf("LL" + op)) >= 0) {
@@ -336,9 +336,9 @@ public class ExtendedInstruction extends Instruction {
                // this won't happen...
             }
             if ((instruction.length() > index + 3) && (instruction.charAt(index + 3) == 'U')) {
-               instruction = substitute(instruction, "LL" + op + "U", String.valueOf(addr & 0xffff));
+               instruction = substitute(instruction, "LL" + op + "U", String.valueOf(addr & 0xfff));
             } else {
-               instruction = substitute(instruction, "LL" + op, String.valueOf(addr << 16 >> 16));// addr & 0xffff));
+               instruction = substitute(instruction, "LL" + op, String.valueOf(addr << 20 >> 20));// addr & 0xfff));
             }
          }
          // Substitute upper 16 bits of value after adding 1,2,3,4, (any single digit)
@@ -372,7 +372,7 @@ public class ExtendedInstruction extends Instruction {
             int extra = Binary.bitValue(val, 15);
             instruction = substitute(instruction, "VH" + op + "P" + add, String.valueOf((val >> 16) + extra));
          }
-         // substitute upper 16 bits of value, adjusted if necessary (see "extra" below)
+         // substitute upper 20 bits of value, adjusted if necessary (see "extra" below)
          // NOTE: if VHnPm appears it will not match here; already substituted by code
          // above
          if (instruction.indexOf("VH" + op) >= 0) {
@@ -385,8 +385,8 @@ public class ExtendedInstruction extends Instruction {
             }
             // If bit 15 is 1, that means lower 16 bits will become a negative offset! To
             // compensate if that is the case, we need to add 1 to the high 16 bits.
-            int extra = Binary.bitValue(val, 15);
-            instruction = substitute(instruction, "VH" + op, String.valueOf((val >> 16) + extra));
+            int extra = Binary.bitValue(val, 11);
+            instruction = substitute(instruction, "VH" + op, String.valueOf((val >> 12) + extra));
          }
          // substitute lower 16 bits of value after adding specified amount (1,2,3,4)
          if ((index = instruction.indexOf("VL" + op + "P")) >= 0) {
@@ -405,7 +405,7 @@ public class ExtendedInstruction extends Instruction {
                                                                                                              // 0xffff));
             }
          }
-         // substitute lower 16 bits of value. NOTE: VLnPm already substituted by above
+         // substitute lower 12 bits of value. NOTE: VLnPm already substituted by above
          // code.
          if ((index = instruction.indexOf("VL" + op)) >= 0) {
             String value = theTokenList.get(op).getValue();
@@ -416,9 +416,9 @@ public class ExtendedInstruction extends Instruction {
                // this won't happen...
             }
             if ((instruction.length() > index + 3) && (instruction.charAt(index + 3) == 'U')) {
-               instruction = substitute(instruction, "VL" + op + "U", String.valueOf(val & 0xffff));
+               instruction = substitute(instruction, "VL" + op + "U", String.valueOf(val & 0xfff));
             } else {
-               instruction = substitute(instruction, "VL" + op, String.valueOf(val << 16 >> 16));// val & 0xffff));
+               instruction = substitute(instruction, "VL" + op, String.valueOf(val << 20 >> 20));// val & 0xfff));
             }
          }
 
@@ -467,7 +467,7 @@ public class ExtendedInstruction extends Instruction {
          }
       }
 
-      // substitute upper 16 bits of label address for "la"
+      // substitute upper 20 bits of label address for "la"
       if (instruction.indexOf("LHL") >= 0) {
          // Label has already been translated to address by symtab lookup
          String label = theTokenList.get(2).getValue(); // has to be token 2 position
@@ -477,7 +477,7 @@ public class ExtendedInstruction extends Instruction {
          } catch (NumberFormatException e) {
             // this won't happen...
          }
-         instruction = substitute(instruction, "LHL", String.valueOf(addr >> 16));
+         instruction = substitute(instruction, "LHL", String.valueOf(addr >> 12));
       }
 
       // substitute upper 16 bits of label address after adding the digit that follows
@@ -539,7 +539,7 @@ public class ExtendedInstruction extends Instruction {
          } catch (NumberFormatException e) {
             // this won't happen...
          }
-         instruction = substitute(instruction, "LHPN", String.valueOf(addr >> 16));
+         instruction = substitute(instruction, "LHPN", String.valueOf(addr >> 12));
       }
       // substitute lower 16 bits of label address after adding immediate value e.g.
       // here+44($s0)
@@ -575,9 +575,9 @@ public class ExtendedInstruction extends Instruction {
             // this won't happen...
          }
          if ((instruction.length() > index + 3) && (instruction.charAt(index + 3) == 'U')) {
-            instruction = substitute(instruction, "LLPU", String.valueOf(addr & 0xffff));
+            instruction = substitute(instruction, "LLPU", String.valueOf(addr & 0xfff));
          } else {
-            instruction = substitute(instruction, "LLP", String.valueOf(addr << 16 >> 16));// addr & 0xffff));
+            instruction = substitute(instruction, "LLP", String.valueOf(addr << 20 >> 20));// addr & 0xfff));
          }
       }
       // 23-Jan-2008 DPS. Substitute correct constant branch offset depending on
