@@ -286,7 +286,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    /**
-    * Assembles the MIPS source program. All files comprising the program must have 
+    * Assembles the MIPS source program. All files comprising the program must have
     * already been tokenized.  Assembler warnings are not considered errors.
     * @param MIPSprogramsToAssemble ArrayList of MIPSprogram objects, each representing a tokenized source file.
     * @param extendedAssemblerEnabled A boolean value - true means extended (pseudo) instructions
@@ -301,7 +301,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	  
    /**
-    * Assembles the MIPS source program. All files comprising the program must have 
+    * Assembles the MIPS source program. All files comprising the program must have
     * already been tokenized.
     * @param MIPSprogramsToAssemble ArrayList of MIPSprogram objects, each representing a tokenized source file.
     * @param extendedAssemblerEnabled A boolean value - true means extended (pseudo) instructions

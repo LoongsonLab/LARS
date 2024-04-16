@@ -332,7 +332,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                 new ActionListener() {
                    public void actionPerformed(ActionEvent e) {
                   	// This may also affect what address range we should be registered as an Observer
-                  	// for.  The default (inherited) address range is the MIPS static data segment 
+                  	// for.  The default (inherited) address range is the MIPS static data segment
                   	// starting at 0x10010000. To change this requires override of
                   	// AbstractMarsToolAndApplication.addAsObserver().  The no-argument version of 
                   	// that method is called automatically  when "Connect" button is clicked for MarsTool 
