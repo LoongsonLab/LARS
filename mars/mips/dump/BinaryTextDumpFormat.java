@@ -56,7 +56,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    *  using PrintStream's println() method.
    *  Adapted by Pete Sanderson from code written by Greg Gibeling.
    *
-   *  @param  file  File in which to store MIPS memory contents.  
+   *  @param  file  File in which to store MIPS memory contents.
    *  @param firstAddress first (lowest) memory address to dump.  In bytes but
    *  must be on word boundary.
    *  @param lastAddress last (highest) memory address to dump.  In bytes but

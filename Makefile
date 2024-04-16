@@ -12,7 +12,7 @@ CLASS_FILES := $(patsubst %.java,%.class,$(JAVA_FILES))
 	# echo $(CLASS_FILES)
 	
 Mars.jar: all
-	jar cmf mainclass.txt Mars.jar PseudoOps.txt Config.properties Syscall.properties Settings.properties mainclass.txt MipsXRayOpcode.xml registerDatapath.xml controlDatapath.xml ALUcontrolDatapath.xml  Mars.java Mars.class images mars 
+	jar cmf mainclass.txt Mars.jar PseudoOps.txt Config.properties Syscall.properties Settings.properties mainclass.txt MipsXRayOpcode.xml registerDatapath.xml controlDatapath.xml ALUcontrolDatapath.xml  Mars.java Mars.class images mars
 
 
 all: $(CLASS_FILES)

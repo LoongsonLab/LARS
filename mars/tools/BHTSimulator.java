@@ -303,7 +303,7 @@ public class BHTSimulator extends AbstractMarsToolAndApplication implements Acti
 	/**
 	 * Extracts the target address of the branch.
 	 * 
-	 * In MIPS the target address is encoded as 16-bit value. 
+	 * In MIPS the target address is encoded as 16-bit value.
 	 * The target address is encoded relative to the address of the instruction after the branch instruction
 	 * 
 	 * @param stmt the branch instruction

@@ -27,7 +27,7 @@ placement of the text cursor (which is not displayed) allows you to, among other
   upper 24 bits of the Data Transmitter word.  Place the X-position in bits 20-31 and the Y-position in bits 8-19.
   Position (0,0) is the upper-left corner of the display.
   </li>
-  <li>You can resize the display window to desired dimensions prior to running your MIPS program.  
+  <li>You can resize the display window to desired dimensions prior to running your MIPS program.
   Dimensions are dynamically displayed in the upper border.  Note that the tool now contains a splitter between 
   the display window and the keyboard window.  Once the program is running, changes to the display size
   does not affect cursor positioning.</li>
@@ -36,7 +36,7 @@ placement of the text cursor (which is not displayed) allows you to, among other
  The Help window contains a lot of information so you
  will find it useful to be able to refer to it while working on your program.
 </li>
-<li>Installed the MIPS X-ray Tool developed by Marcio Roberto and colleagues at the Federal Center of 
+<li>Installed the MIPS X-ray Tool developed by Marcio Roberto and colleagues at the Federal Center of
 Technological Education of Minas Gerais in Brazil. This tool animates a display of the MIPS datapath.
 The animation occurs while stepping through program execution.  Search the Internet for "MIPS X-ray"
 to find relevant publications and other information.
@@ -91,7 +91,7 @@ an example.
 <ul>
 <li>
 A macro facility has been developed by Mr. Mohammad Sekhavat.  It is documented
-in the MIPS help tab Macros.  
+in the MIPS help tab Macros.
 </li>
 <li>
 A text substitution facility similar to #define has been developed using
@@ -107,7 +107,7 @@ included wherever needed.
 <li>Two new command mode options are now available: ic (Instruction Count) to
 display a count of statements executed upon program termination, and me
 (Messages to Error) to send MARS messages to System.err instead of System.out.
-Allows you to separate MARS messages from MIPS output using redirection, 
+Allows you to separate MARS messages from MIPS output using redirection,
 if desired.  Redirect a stream in DOS with "1>" or "2>" for out and err, 
 respectively. To redirect both, use "> filename 2>&amp;1"
 </li>
@@ -270,7 +270,7 @@ the exception handler setting does not prevent the same error from occuring on t
 
 <li><i>New Text Editor:</i> Mars features an entirely new integrated text editor.  It creates a new tab for each file
 as it is opened.  The editor now features language-aware 
-color highlighting of many MIPS assembly language elements with customizable 
+color highlighting of many MIPS assembly language elements with customizable
 colors and styles.  It also features automatic context-sensitive popup instruction 
 guides.  There are two levels: one with help and autocompletion of instruction names
 and a second with help information for operands.  These and other new editor 
@@ -284,7 +284,7 @@ the assembler, so any syntax highlighting quirks will not affect assembly.
 
 <li><i>Improved Instruction Help:</i> All the instruction examples in the help tabs (and new popup instruction guides)
 now use realistic register names, e.g. $t1, $t2, instead of $1, $2.  The instruction format
-key displayed above the MIPS help tabs has been expanded to include explanations of the 
+key displayed above the MIPS help tabs has been expanded to include explanations of the
 various addressing modes for load and store instructions and pseudo-instructions.  
 Descriptions have been added to every example instruction and pseudo-instruction.
 </li>
@@ -302,7 +302,7 @@ area instead of through a popup input dialog.  Thanks to Ricardo Pascual for pro
 If you prefer the popup dialogs, there is a setting to restore them.
 </li>
 
-<li>The floor, ceil, trunc and round operations now all produce the MIPS default result 2^31-1 if the value is 
+<li>The floor, ceil, trunc and round operations now all produce the MIPS default result 2^31-1 if the value is
 infinity, NaN or out of 32-bit range.  For consistency, the sqrt operations now produce the result NaN if the operand is negative
 (instead of raising an exception).  These cases are all consistent with FCSR (FPU Control and Status Register)
 Invalid Operation flag being off.  The ideal solution would be to simulate the FCSR register itself so all 
@@ -380,7 +380,7 @@ patch to implement it.
 of Gustavus Adolphus College for supplying them.
 </li>
 
-<li>Correction to an assembler bug that flagged misidentified invalid MIPS instructions 
+<li>Correction to an assembler bug that flagged misidentified invalid MIPS instructions
 as directives.
 </li>
 
@@ -673,7 +673,7 @@ it easier to set breakpoints based on text labels, or to find the value stored a
 <li>If you re-order the columns in the Text Segment window by dragging a column header, 
 the new ordering will be remembered and applied from that time forward, even from one MARS session to the next.  The Text Segment
 window is where source code, basic code, binary code, code addresses, and breakpoints are displayed.
-<li>If a MIPS program terminates by "running off the bottom" of the program, MARS terminates, as 
+<li>If a MIPS program terminates by "running off the bottom" of the program, MARS terminates, as
 before, without an exception, but now will display a more descriptive termination message in the
 Messages window.  Previously, the termination message was the same as that generated after executing an Exit syscall.
 <li>A new system call (syscall) to obtain the system time is now available.  It is service

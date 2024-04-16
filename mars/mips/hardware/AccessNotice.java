@@ -81,7 +81,7 @@ public abstract class AccessNotice {
 	 * @return true if this access originated from executing MIPS program, false otherwise
 	 */
 	 // Thread to execute the MIPS program is instantiated in SwingWorker.java.
-	 // There it is given the name "MIPS" to replace the default "Thread-x". 
+	 // There it is given the name "MIPS" to replace the default "Thread-x".
 	public boolean accessIsFromMIPS() {
 	   return thread.getName().startsWith("MIPS");
 	}	

@@ -60,35 +60,46 @@ public class InstructionCounter extends AbstractMarsToolAndApplication {
     private static String name    = "Instruction Counter";
     private static String version = "Version 1.0 (Felipe Lessa)";
     private static String heading = "Counting the number of instructions executed";
-    
+
+
+
     /**
      * Number of instructions executed until now.
      */
     protected int counter = 0;
     private JTextField counterField;
-    
-    /**
-     * Number of instructions of type R.
-     */
-    protected int counterR = 0;
-	private JTextField counterRField;
-	private JProgressBar progressbarR;
-    
-    /**
-     * Number of instructions of type I.
-     */
-    protected int counterI = 0;
-	private JTextField counterIField;
-	private JProgressBar progressbarI;
-    
-    /**
-     * Number of instructions of type J.
-     */
-    protected int counterJ = 0;
-	private JTextField counterJField;
-	private JProgressBar progressbarJ;
-    
-    
+
+	/**
+	 * Number of instructions of type
+	 */
+	class InstructionTypeCounter{
+		protected int counterType=0;
+		//private int type;
+		private String typeName;
+		private JTextField counterTypeField;
+		private JProgressBar progressBarType;
+
+		InstructionTypeCounter(String typeName){
+			this.typeName=typeName;
+		}
+	}
+
+	private InstructionTypeCounter[] istc=new InstructionTypeCounter[]{
+			new InstructionTypeCounter("TWO_R_TYPE"),
+			new InstructionTypeCounter("THREE_R_TYPE"),
+			new InstructionTypeCounter("FOUR_R_TYPE"),
+			new InstructionTypeCounter("TWO_R_I8_TYPE"),
+			new InstructionTypeCounter("TWO_R_I12_TYPE"),
+			new InstructionTypeCounter("TWO_R_I14_TYPE"),
+			new InstructionTypeCounter("TWO_R_I16_TYPE"),
+			new InstructionTypeCounter("JUMP_TYPE"),
+			new InstructionTypeCounter("ONE_R_I21_TYPE"),
+			new InstructionTypeCounter("ONE_R_I20_TYPE"),
+			new InstructionTypeCounter("I26_TYPE"),
+			new InstructionTypeCounter("SYSCALL"),
+	};
+
+
     /**
      * The last address we saw. We ignore it because the only way for a
      * program to execute twice the same instruction is to enter an infinite
@@ -116,7 +127,9 @@ public class InstructionCounter extends AbstractMarsToolAndApplication {
 	public String getName() {
 		return name;
 	}
-	
+
+
+
 //	@Override
 	protected JComponent buildMainDisplayArea() {
 		// Create everything
@@ -124,21 +137,14 @@ public class InstructionCounter extends AbstractMarsToolAndApplication {
 
 		counterField = new JTextField("0", 10);
 		counterField.setEditable(false);
-		
-		counterRField = new JTextField("0", 10);
-		counterRField.setEditable(false);
-		progressbarR = new JProgressBar(JProgressBar.HORIZONTAL);
-		progressbarR.setStringPainted(true);
-		
-		counterIField = new JTextField("0", 10);
-		counterIField.setEditable(false);
-		progressbarI = new JProgressBar(JProgressBar.HORIZONTAL);
-		progressbarI.setStringPainted(true);
-		
-		counterJField = new JTextField("0", 10);
-		counterJField.setEditable(false);
-		progressbarJ = new JProgressBar(JProgressBar.HORIZONTAL);
-		progressbarJ.setStringPainted(true);
+
+		for (int i = 0; i < 12; i++) {
+			istc[i].counterTypeField=new JTextField("0",10);
+			istc[i].counterTypeField.setEditable(false);
+			istc[i].progressBarType=new JProgressBar(JProgressBar.HORIZONTAL);
+			istc[i].progressBarType.setStringPainted(true);
+		}
+
 		
 		// Add them to the panel
 		
@@ -152,14 +158,12 @@ public class InstructionCounter extends AbstractMarsToolAndApplication {
 		panel.add(counterField, c);
 
 		c.insets = new Insets(0, 0, 0, 0);
-		c.gridy++;
-		panel.add(counterRField, c);
-		
-		c.gridy++;
-		panel.add(counterIField, c);
-		
-		c.gridy++;
-		panel.add(counterJField, c);
+
+		for (int i = 0; i < 12; i++) {
+			c.gridy++;
+			panel.add(istc[i].counterTypeField,c);
+		}
+
 		
 		// Labels
 		c.anchor = GridBagConstraints.LINE_END;
@@ -172,26 +176,22 @@ public class InstructionCounter extends AbstractMarsToolAndApplication {
 		c.insets = new Insets(0, 0, 0, 0);
 		c.gridx = 2;
 		c.gridwidth = 1;
-		c.gridy++;
-		panel.add(new JLabel("R-type: "), c);
-		
-		c.gridy++;
-		panel.add(new JLabel("I-type: "), c);
-		
-		c.gridy++;
-		panel.add(new JLabel("J-type: "), c);
+
+		for (int i = 0; i < 12; i++) {
+			c.gridy++;
+			panel.add(new JLabel(istc[i].typeName+":"),c);
+		}
 		
 		// Progress bars
 		c.insets = new Insets(3, 3, 3, 3);
 		c.gridx = 4;
 		c.gridy = 2;
-		panel.add(progressbarR, c);
-		
-		c.gridy++;
-		panel.add(progressbarI, c);
-		
-		c.gridy++;
-		panel.add(progressbarJ, c);
+
+		for (int i = 0; i < 12; i++) {
+			panel.add(istc[i].progressBarType,c);
+			c.gridy++;
+		}
+
 		
 		return panel;
 	}
@@ -214,6 +214,31 @@ public class InstructionCounter extends AbstractMarsToolAndApplication {
 			ProgramStatement stmt = Memory.getInstance().getStatement(a);
 			BasicInstruction instr = (BasicInstruction) stmt.getInstruction();
 			BasicInstructionFormat format = instr.getInstructionFormat();
+
+			if(format==BasicInstructionFormat.TWO_R_TYPE)
+				istc[0].counterType++;
+			else if(format==BasicInstructionFormat.THREE_R_TYPE)
+				istc[1].counterType++;
+			else if(format==BasicInstructionFormat.FOUR_R_TYPE)
+				istc[2].counterType++;
+			else if(format==BasicInstructionFormat.TWO_R_I8_TYPE)
+				istc[3].counterType++;
+			else if(format==BasicInstructionFormat.TWO_R_I12_TYPE)
+				istc[4].counterType++;
+			else if(format==BasicInstructionFormat.TWO_R_I14_TYPE)
+				istc[5].counterType++;
+			else if(format==BasicInstructionFormat.TWO_R_I16_TYPE||format==BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE)
+				istc[6].counterType++;
+			else if(format==BasicInstructionFormat.JUMP_TYPE)
+				istc[7].counterType++;
+			else if(format==BasicInstructionFormat.ONE_R_I20_TYPE)
+				istc[8].counterType++;
+			else if(format==BasicInstructionFormat.ONE_R_I21_TYPE)
+				istc[9].counterType++;
+			else if(format==BasicInstructionFormat.I26_TYPE)
+				istc[10].counterType++;
+			else if(format==BasicInstructionFormat.SYSCALL)
+				istc[11].counterType++;
 			// if (format == BasicInstructionFormat.R_FORMAT)
 			// 	counterR++;
 			// else if (format == BasicInstructionFormat.I_FORMAT
@@ -230,13 +255,20 @@ public class InstructionCounter extends AbstractMarsToolAndApplication {
 	
 //	@Override
 	protected void initializePreGUI() {
-		counter = counterR = counterI = counterJ = 0;
+		counter =0;
+		for (int i = 0; i < 12; i++) {
+			istc[i].counterType=0;
+		}
+
 		lastAddress = -1;
 	}
 	
 // @Override
 	protected void reset() {
-		counter = counterR = counterI = counterJ = 0;
+		counter=0;
+		for (int i = 0; i < 12; i++) {
+			istc[i].counterType=0;
+		}
 		lastAddress = -1;		
 		updateDisplay();
 	}
@@ -244,27 +276,24 @@ public class InstructionCounter extends AbstractMarsToolAndApplication {
 //	@Override
 	protected void updateDisplay() {
 		counterField.setText(String.valueOf(counter));
-		
-		counterRField.setText(String.valueOf(counterR));
-		progressbarR.setMaximum(counter);
-		progressbarR.setValue(counterR);
-		
-		counterIField.setText(String.valueOf(counterI));
-		progressbarI.setMaximum(counter);
-		progressbarI.setValue(counterI);
-		
-		counterJField.setText(String.valueOf(counterJ));
-		progressbarJ.setMaximum(counter);
-		progressbarJ.setValue(counterJ);
+
+		for (int i = 0; i < 12; i++) {
+			istc[i].counterTypeField.setText(String.valueOf(istc[i].counterType));
+			istc[i].progressBarType.setMaximum((counter));
+			istc[i].progressBarType.setValue(istc[i].counterType);
+		}
+
+
 		
 		if (counter == 0) {
-			progressbarR.setString("0%");
-			progressbarI.setString("0%");
-			progressbarJ.setString("0%");
+
+			for (int i = 0; i < 12; i++) {
+				istc[i].progressBarType.setString("0%");
+			}
 		} else {
-			progressbarR.setString((counterR * 100)/counter + "%");
-			progressbarI.setString((counterI * 100)/counter + "%");
-			progressbarJ.setString((counterJ * 100)/counter + "%");
+			for (int i = 0; i < 12; i++) {
+				istc[i].progressBarType.setString(((istc[i].counterType * 100)/counter+ "%"));
+			}
 		}
 	}
 }

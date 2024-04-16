@@ -104,7 +104,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    *  Write MIPS memory contents according to the
    *  specification for this format. 
    *
-   *  @param  file  File in which to store MIPS memory contents.  
+   *  @param  file  File in which to store MIPS memory contents.
    *  @param firstAddress first (lowest) memory address to dump.  In bytes but
    *  must be on word boundary.
    *  @param lastAddress last (highest) memory address to dump.  In bytes but

@@ -122,9 +122,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 * the user-defined main display of the user interface is identical for both stand-alone
    	 * and MARS Tools menu use, but the control buttons are different because the stand-alone
    	 * must include a mechansim for controlling the opening, assembling, and executing of
-   	 * an underlying MIPS program.  The generic controls include: a button that triggers a 
+   	 * an underlying MIPS program.  The generic controls include: a button that triggers a
    	 * file open dialog, a text field to display status messages, the run-speed slider 
-   	 * to control execution rate when running a MIPS program, a button that assembles and 
+   	 * to control execution rate when running a MIPS program, a button that assembles and
    	 * runs the current MIPS program, a reset button, and an exit button.
    	 * This method calls 3 methods that can be defined/overriden in the subclass: initializePreGUI()
    	 * for any special initialization that must be completed before building the user 
@@ -459,14 +459,14 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 * Called when receiving notice of access to MIPS memory or registers.  Default
    	 * implementation of method required by Observer interface.  This method will filter out
    	 * notices originating from the MARS GUI or from direct user editing of memory or register
-   	 * displays.  Only notices arising from MIPS program access are allowed in.  
+   	 * displays.  Only notices arising from MIPS program access are allowed in.
    	 * It then calls two methods to be overridden by the subclass (since they do 
    	 * nothing by default): processMIPSUpdate() then updateDisplay().
-   	 * @param resource the attached MIPS resource 
+   	 * @param resource the attached MIPS resource
    	 * @param accessNotice AccessNotice information provided by the resource
    	 */
        public void update(Observable resource, Object accessNotice) {
-         if (((AccessNotice)accessNotice).accessIsFromMIPS()) { 
+         if (((AccessNotice)accessNotice).accessIsFromMIPS()) {
             processMIPSUpdate(resource, (AccessNotice)accessNotice);
             updateDisplay();
          }
@@ -573,7 +573,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 * true by default after clicking the "Assemble and Run" button until until
    	 * program execution has terminated either normally or by clicking the "Stop"
    	 * button.  The phrase "or could be" was added above because depending on how
-   	 * the tool/app operates, it may be possible to run the MIPS program without 
+   	 * the tool/app operates, it may be possible to run the MIPS program without
    	 * first registering as an Observer -- i.e. addAsObserver() is overridden and 
    	 * takes no action.
    	 * @return true if tool/app is (or could be) currently active as an Observer.
@@ -690,7 +690,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          	
     	 /////////////////////////////////////////////////////////////////////////////////   	  	
    	 // called when the Assemble and Run button is pressed.  Used only by stand-alone app.
-       private class CreateAssembleRunMIPSprogram implements Runnable { 
+       private class CreateAssembleRunMIPSprogram implements Runnable {
           public void run() {
             String noSupportForExceptionHandler = null;  // no auto-loaded exception handlers.
            // boolean extendedAssemblerEnabled = true;     // In this context, no reason to constrain.

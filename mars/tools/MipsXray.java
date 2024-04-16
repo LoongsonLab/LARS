@@ -559,7 +559,7 @@ class DatapathAnimation extends JPanel
 		 importXmlStringData("/MipsXRayOpcode.xml",opcodeEquivalenceTable, "equivalence",  "bits", "mnemonic");
 		 importXmlStringData("/MipsXRayOpcode.xml", functionEquivalenceTable, "function_equivalence",  "bits", "mnemonic");
 		 importXmlStringData("/MipsXRayOpcode.xml", registerEquivalenceTable, "register_equivalence",  "bits", "mnemonic");
-	 	 importXmlDatapathMap("/MipsXRayOpcode.xml", "datapath_map"); 
+	 	 importXmlDatapathMap("/MipsXRayOpcode.xml", "datapath_map");
 	 }
 	 
 	 //import the list of opcodes of mips set of instructions

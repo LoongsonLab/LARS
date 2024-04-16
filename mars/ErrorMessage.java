@@ -166,7 +166,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
        public ErrorMessage(ProgramStatement statement, String message) {
          this.isWarning = ERROR;
-         this.filename = (statement.getSourceMIPSprogram() == null) 
+         this.filename = (statement.getSourceMIPSprogram() == null)
 			                 ? "" : statement.getSourceMIPSprogram().getFilename();
          this.position = 0;
          this.message = message;

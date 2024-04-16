@@ -205,7 +205,7 @@ import mars.venus.editors.jeditsyntax.InputHandler.prev_line;
          for (int fileIndex = 0; fileIndex < tokenizedProgramFiles.size(); fileIndex++) {
             if (errors.errorLimitExceeded())
                break;
-            this.fileCurrentlyBeingAssembled = (MIPSprogram) tokenizedProgramFiles.get(fileIndex); 
+            this.fileCurrentlyBeingAssembled = (MIPSprogram) tokenizedProgramFiles.get(fileIndex);
          // List of labels declared ".globl". new list for each file assembled
             this.globalDeclarationList = new TokenList();
          // Parser begins by default in text segment until directed otherwise.

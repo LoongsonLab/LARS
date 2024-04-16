@@ -131,9 +131,14 @@ move $t1,$t2	add.w RG1, $0, RG2	#MOVE : Set $t1 to contents of $t2
 
 nop	    andi $0,$0,$0
 
+#####-Load immediate pseudo-op#####
+
 li $t1,-1000	addi.w RG1, $0, VL2	#Load Immediate : Set $t1 to 12-bit immediate (sign-extended)
 li $t1,1000	ori RG1, $0, VL2U	#Load Immediate : Set $t1 to unsigned 12-bit immediate (zero-extended)
 li $t1,100000000	lu12i.w $1,VHTL2	ori RG1, $1, VLT2U	#Load Immediate : Set $t1 to 32-bit immediate
+
+#####-Load Address pseudo-op#####
+
 
 la $t1,($t2)    addi.w RG1, RG3, 0
 la $t1,-1000	addi.w RG1, $0, VLT2	#Load Address : Set $t1 to 12-bit immediate (sign-extended) 
@@ -141,23 +146,21 @@ la $t1,1000	    ori RG1, $0, VL2U	#Load Address : Set $t1 to 16-bit immediate (z
 la $t1,100000000		lu12i.w $1,VHTL2   ori RG1, $1, VLT2U	#Load Address : Set $t1 to 32-bit immediate
 la $t1,label	lu12i.w $1,VHTL2	ori RG1, $1, VLT2U	COMPACT	addi RG1, $0, LL2	#Load Address : Set $t1 to label's address
 
-
-#lui12i.w 将低20位挪到前面 如果这里取高20位的话就先挪到后面再挪到前面
 la $t1,1000($t2)	ori $1, $0, VLT2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 16-bit immediate)
 la $t1,100000($t2)	lui $1, VHL2	ori $1, $1, VL2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 32-bit immediate)
 la $t1,label($t2)	lui $1, LHL	ori $1, $1, LL2U	add RG1, RG4, $1	COMPACT	addi RG1, RG4, LL2	#Load Address : Set $t1 to sum (of $t2 and label's address)
 la $t1,label+100000	lui $1, LHPN	ori RG1, $1, LLPU	#Load Address : Set $t1 to sum (of label's address and 32-bit immediate)
 la $t1,label+100000($t2)	lui $1, LHPN	ori $1, $1, LLPU	add RG1, RG6, $1	#Load Address : Set $t1 to sum (of label's address, 32-bit immediate, and $t2)
 
-
+#####-Load word from memory pseudo-op#####
 ld.w $t1,($t2)	ld.w RG1,RG3,0	#Load Word : Set $t1 to contents of effective memory word address
 ld.w $t1,-100	ld.w RG1, $0,VL2	#Load Word : Set $t1 to contents of effective memory word address
 ld.w $t1,100	ori $1, $0, VL2U	ld.w RG1, $1,0	#Load Word : Set $t1 to contents of effective memory word address
 
-####Branch branch pseudo-ops####
+#####Branch branch pseudo-ops#####
 
-jr $t1	jirl $0,RG1,0   #jirl $zero,$rd,0
-ret(jr,$ra) jirl $0,$1,0  #jirl $ra,$zero,0
+jr $t1	jirl $0,RG1,0	#jirl $zero,$rd,0
+ret(jr,$ra)	jirl $0,$1,0	#jirl $ra,$zero,0
 
 bgt $t1,$t2,1000	blt RG2,RG1,VL3
 bgt $t1,$t2,label	blt RG2,RG1,LAB
@@ -185,4 +188,4 @@ bgez $t1,label	bge RG1,$0,LAB
 
 #####Load immediate#####
 
-li.w $t1,100000	lu12i.w $1,VHTL2	ori RG1, $1, VLT2	#Load a 32-bit immediate
+li.w $t1,100000	lu12i.w RG1,VHTL2	ori RG1, RG1, VLT2	#Load a 32-bit immediate
