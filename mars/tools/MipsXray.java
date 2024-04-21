@@ -163,7 +163,7 @@ public class MipsXray extends AbstractMarsToolAndApplication{
    	    GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
    	    gc = ge.getDefaultScreenDevice().getDefaultConfiguration();
    	    try {
-   			  BufferedImage im =  ImageIO.read( 
+   			  BufferedImage im =  ImageIO.read(
    					  getClass().getResource(Globals.imagesPath+"datapath.png") );
    	
    		       int transparency = im.getColorModel().getTransparency();
@@ -256,7 +256,7 @@ public class MipsXray extends AbstractMarsToolAndApplication{
    			instr = (BasicInstruction) stmt.getInstruction();
    			instructionBinary = stmt.getMachineStatement();
    			BasicInstructionFormat format = instr.getInstructionFormat();
-   			
+			System.out.println(instructionBinary);
    			painel.removeAll();
    			datapathAnimation = new DatapathAnimation(instructionBinary);
    			this.createActionObjects();
@@ -361,6 +361,7 @@ class Vertex {
    				direction = movingRight;
    			
    		}
+
    		else{
    			if( init < end)
    				direction = movingUpside;
@@ -554,6 +555,18 @@ class DatapathAnimation extends JPanel
 
 	 } // end of ImagesTests()
 
+
+	//机器码 和 指令名称对应的的位置
+
+	//先读取指令 -> 读取32位字码 -> 根据字码获取字符 ->从哈希表中获取
+	//哈希表从xml文件中进行建立
+	//那就ok拉
+
+	//更改的话 就从划分开始改
+	//对不同的指令有着不一样的划分
+	//判断动画的过程？ 看动画模拟是怎么实现的？
+
+
 	 //set the binnary opcode value of the basic instructions of MIPS instruction set
 	 public void loadHashMapValues(){
 		 importXmlStringData("/MipsXRayOpcode.xml",opcodeEquivalenceTable, "equivalence",  "bits", "mnemonic");
@@ -601,9 +614,12 @@ class DatapathAnimation extends JPanel
 				Element datapath_mapItem;
 				NodeList index_vertex,  name, init, end,color, other_axis, isMovingXaxis, targetVertex, sourceVertex, isText ;
 					NodeList datapath_mapList = root.getElementsByTagName(elementTree);
+				//此处将datapath_map都读进去了
 				for(int i = 0; i < datapath_mapList.getLength(); i++){ //extract the vertex of the xml input and encapsulate into the vertex object
 					datapath_mapItem =  (Element)datapath_mapList.item(i);
 					index_vertex = datapath_mapItem.getElementsByTagName("num_vertex");
+					//这里实际上就是将里面都写入了
+
 					name = datapath_mapItem.getElementsByTagName("name");
 					init = datapath_mapItem.getElementsByTagName("init");
 					end = datapath_mapItem.getElementsByTagName("end");
@@ -639,9 +655,19 @@ class DatapathAnimation extends JPanel
 					isText = datapath_mapItem.getElementsByTagName("is_text");
 					
 					for(int j= 0; j < index_vertex.getLength(); j++){
-						Vertex vert = new Vertex(Integer.parseInt(index_vertex.item(j).getTextContent()), Integer.parseInt(init.item(j).getTextContent()),
-								Integer.parseInt(end.item(j).getTextContent()), name.item(j).getTextContent(), Integer.parseInt(other_axis.item(j).getTextContent()),
-								Boolean.parseBoolean(isMovingXaxis.item(j).getTextContent()), color.item(j).getTextContent(), targetVertex.item(j).getTextContent(), Boolean.parseBoolean(isText.item(j).getTextContent()));
+	/*					System.out.println("TEST:"+index_vertex.item(j).getTextContent());
+						System.out.println("TEST1:"+name.item(j).getTextContent());*/
+
+						Vertex vert = new Vertex(
+								Integer.parseInt(index_vertex.item(j).getTextContent()),
+								Integer.parseInt(init.item(j).getTextContent()),
+								Integer.parseInt(end.item(j).getTextContent()),
+								name.item(j).getTextContent(),
+								Integer.parseInt(other_axis.item(j).getTextContent()),
+								Boolean.parseBoolean(isMovingXaxis.item(j).getTextContent()),
+								color.item(j).getTextContent(),
+								targetVertex.item(j).getTextContent(),
+								Boolean.parseBoolean(isText.item(j).getTextContent()));
 						vertexList.add(vert);
 					}
 				}
@@ -675,7 +701,8 @@ class DatapathAnimation extends JPanel
 	 
 	 //Set up the information showed in the screen of the current instruction.
 	 public void setUpInstructionInfo( Graphics2D g2d){
-		 
+		 //根据前6位去读取
+		 //
 		 FontRenderContext frc = g2d.getFontRenderContext();
 		 Font font = new Font("Digital-7", Font.PLAIN, 15);
 		 Font fontTitle = new Font("Verdana", Font.PLAIN, 10);
@@ -752,7 +779,8 @@ class DatapathAnimation extends JPanel
 			 textVariable.draw(g2d, 25, 480);
 			 
 			 //instruction name
-			 textVariable = new TextLayout(functionEquivalenceTable.get(instructionCode.substring(26,32)), font, frc);
+			 //？
+			 textVariable = new TextLayout(functionEquivalenceTable.get(instructionCode.substring(26,32))+" ", font, frc);
 			 g2d.setColor(Color.BLACK);
 			 textVariable.draw(g2d, 25, 500); 
 			 
@@ -1367,6 +1395,7 @@ class DatapathAnimation extends JPanel
 		 Vertex vert;
 		 for(int i = 0; i < vertexTraversed.size(); i++){
 			 vert = vertexTraversed.get(i);
+			 //System.out.println(vert.getName());
 			 if(vert.isMovingXaxis == true){
 				 if(vert.getDirection() == vert.movingLeft){
 					 printTrackLtoR(vert);
