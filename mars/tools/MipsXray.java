@@ -1912,9 +1912,6 @@ class DatapathAnimation extends JPanel
 					 break;
 				 }
 			 }
-			 //如果是1000000的状态
-			 if(lowbit==0)
-				 lowbit=code.length();
 
 			 StringBuilder sb=new StringBuilder(code);
 			 for (int i = lowbit-1; i >=0; i--) {
