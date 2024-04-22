@@ -36,18 +36,7 @@ import java.util.Observable;
 import java.util.Vector;
 
 import javax.imageio.ImageIO;
-import javax.swing.Action;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JToolBar;
-import javax.swing.KeyStroke;
-import javax.swing.SwingUtilities;
-import javax.swing.Timer;
-import javax.swing.UIManager;
+import javax.swing.*;
 //import java.util.Timer;
 import javax.swing.event.InternalFrameEvent;
 import javax.xml.parsers.DocumentBuilder;
@@ -79,11 +68,12 @@ public class MipsXray extends AbstractMarsToolAndApplication{
 	protected int lastAddress = -1; //address of instruction in memory
 	protected JLabel label; 
 	private Container painel = this.getContentPane();
+
 	private DatapathAnimation datapathAnimation;   //class panel that runs datapath animation.
 
     private GraphicsConfiguration gc;
     private BufferedImage datapath;
-    private String instructionBinary; 
+    private String instructionBinary;
     
     //Components to add menu bar in the plugin window.
     private JButton  Assemble,  Step, runBackStep;
@@ -163,8 +153,8 @@ public class MipsXray extends AbstractMarsToolAndApplication{
    	    GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
    	    gc = ge.getDefaultScreenDevice().getDefaultConfiguration();
    	    try {
-   			  BufferedImage im =  ImageIO.read( 
-   					  getClass().getResource(Globals.imagesPath+"datapath.png") );
+   			  BufferedImage im =  ImageIO.read(
+   					  getClass().getResource(Globals.imagesPath+"DatapathLA.png") );
    	
    		       int transparency = im.getColorModel().getTransparency();
    		       datapath =  gc.createCompatibleImage( im.getWidth(), im.getHeight(),
@@ -177,14 +167,14 @@ public class MipsXray extends AbstractMarsToolAndApplication{
    	     } 
    	     catch(IOException e) {
    	       System.out.println("Load Image error for " +
-   	    		   getClass().getResource(Globals.imagesPath+"datapath.png") + ":\n" + e); 
+   	    		   getClass().getResource(Globals.imagesPath+"DatapathLA.png") + ":\n" + e);
    	       		   e.printStackTrace();
    	     }
    	     System.setProperty("sun.java2d.translaccel", "true"); 
-            ImageIcon icon = new ImageIcon(getClass().getResource(Globals.imagesPath+"datapath.png"));
+            ImageIcon icon = new ImageIcon(getClass().getResource(Globals.imagesPath+"DatapathLA.png"));
             Image im = icon.getImage();
             icon = new ImageIcon(im);
-            
+
             JLabel label = new JLabel(icon);                
             painel.add(label, BorderLayout.WEST);
             painel.add(toolbar, BorderLayout.NORTH);
@@ -256,9 +246,8 @@ public class MipsXray extends AbstractMarsToolAndApplication{
    			instr = (BasicInstruction) stmt.getInstruction();
    			instructionBinary = stmt.getMachineStatement();
    			BasicInstructionFormat format = instr.getInstructionFormat();
-   			
    			painel.removeAll();
-   			datapathAnimation = new DatapathAnimation(instructionBinary);
+   			datapathAnimation = new DatapathAnimation(instructionBinary,instr);
    			this.createActionObjects();
    			toolbar= this.setUpToolBar();
    			painel.add(toolbar, BorderLayout.NORTH);
@@ -361,6 +350,7 @@ class Vertex {
    				direction = movingRight;
    			
    		}
+
    		else{
    			if( init < end)
    				direction = movingUpside;
@@ -464,8 +454,8 @@ class DatapathAnimation extends JPanel
 
 	 //config variables
 	 private int PERIOD = 5;    // velocity of frames in ms
-	 private static final int PWIDTH = 1000;     // size of this panel
-	 private static final int PHEIGHT = 574;
+	 private static final int PWIDTH = 1102;     // size of this panel
+	 private static final int PHEIGHT = 1162;
 	 private GraphicsConfiguration gc;
 	 private GraphicsDevice gd;   	// for reporting accl. memory usage
 	 private int accelMemory;   
@@ -492,7 +482,7 @@ class DatapathAnimation extends JPanel
 	 private HashMap<String, String> registerEquivalenceTable;
 
 	 private String instructionCode;
-	 
+	 private BasicInstruction instruction;
 	 private int countRegLabel;
 	 private int countALULabel;
 	 private int countPCLabel;
@@ -520,7 +510,7 @@ class DatapathAnimation extends JPanel
 		 //	System.out.println("olha, capturado x=" + a.getLocation().getX() + " y = " + a.getLocation().getY());
 	    }
 	 
-	 public DatapathAnimation(String instructionBinary)
+	 public DatapathAnimation(String instructionBinary,BasicInstruction instr)
 	 {
 		 df = new DecimalFormat("0.0");  // 1 dp
 		 GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
@@ -538,12 +528,13 @@ class DatapathAnimation extends JPanel
 		 counter = 0;
 		 justStarted = true;
 		 instructionCode = instructionBinary;
+		 instruction=instr;
 		 
 		 //declaration of labels definition.
 		 opcodeEquivalenceTable = new  HashMap<String, String>();
 		 functionEquivalenceTable = new  HashMap<String, String>();
 		 registerEquivalenceTable = new  HashMap<String, String>();
-		 
+
 		 countRegLabel = 400;
 		 countALULabel = 380;
 		 countPCLabel = 380;
@@ -554,12 +545,24 @@ class DatapathAnimation extends JPanel
 
 	 } // end of ImagesTests()
 
+
+	//机器码 和 指令名称对应的的位置
+
+	//先读取指令 -> 读取32位字码 -> 根据字码获取字符 ->从哈希表中获取
+	//哈希表从xml文件中进行建立
+	//那就ok拉
+
+	//更改的话 就从划分开始改
+	//对不同的指令有着不一样的划分
+	//判断动画的过程？ 看动画模拟是怎么实现的？
+
+
 	 //set the binnary opcode value of the basic instructions of MIPS instruction set
 	 public void loadHashMapValues(){
 		 importXmlStringData("/MipsXRayOpcode.xml",opcodeEquivalenceTable, "equivalence",  "bits", "mnemonic");
 		 importXmlStringData("/MipsXRayOpcode.xml", functionEquivalenceTable, "function_equivalence",  "bits", "mnemonic");
-		 importXmlStringData("/MipsXRayOpcode.xml", registerEquivalenceTable, "register_equivalence",  "bits", "mnemonic");
-	 	 importXmlDatapathMap("/MipsXRayOpcode.xml", "datapath_map");
+		 importXmlStringData("/LoongArchXRayOpcode.xml", registerEquivalenceTable, "register_equivalence",  "bits", "mnemonic");
+	 	 importXmlDatapathMap("/LoongArchXRayOpcode.xml", "datapath_map");
 	 }
 	 
 	 //import the list of opcodes of mips set of instructions
@@ -588,101 +591,637 @@ class DatapathAnimation extends JPanel
 					e.printStackTrace();
 				}
 	 }
-	 
-	 //import the parameters of the animation on datapath
+
+	 //LoongArch
 	 public void importXmlDatapathMap(String xmlName, String elementTree){
 		 DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-			dbf.setNamespaceAware(false);
-			DocumentBuilder docBuilder;
-			try {
-				docBuilder = dbf.newDocumentBuilder();
-				Document doc = docBuilder.parse(getClass().getResource(xmlName).toString());
-				Element root = doc.getDocumentElement();
-				Element datapath_mapItem;
-				NodeList index_vertex,  name, init, end,color, other_axis, isMovingXaxis, targetVertex, sourceVertex, isText ;
-					NodeList datapath_mapList = root.getElementsByTagName(elementTree);
-				for(int i = 0; i < datapath_mapList.getLength(); i++){ //extract the vertex of the xml input and encapsulate into the vertex object
-					datapath_mapItem =  (Element)datapath_mapList.item(i);
-					index_vertex = datapath_mapItem.getElementsByTagName("num_vertex");
-					name = datapath_mapItem.getElementsByTagName("name");
-					init = datapath_mapItem.getElementsByTagName("init");
-					end = datapath_mapItem.getElementsByTagName("end");
-					//definition of colors line 
-					if(instructionCode.substring(0,6).equals("000000")){//R-type instructions
-						color = datapath_mapItem.getElementsByTagName("color_Rtype"); 
-						//System.out.println("rtype");
-					}
-					else if(instructionCode.substring(0,6).matches("00001[0-1]")){ //J-type instructions
-						color = datapath_mapItem.getElementsByTagName("color_Jtype"); 
-						//System.out.println("jtype");
-					}
-					else if(instructionCode.substring(0,6).matches("100[0-1][0-1][0-1]")){ //LOAD type instructions
-						color = datapath_mapItem.getElementsByTagName("color_LOADtype");
-						//System.out.println("load type");
-					}
-					else if(instructionCode.substring(0,6).matches("101[0-1][0-1][0-1]")){ //LOAD type instructions
-						color = datapath_mapItem.getElementsByTagName("color_STOREtype");
-						//System.out.println("store type");
-					}
-					else if(instructionCode.substring(0,6).matches("0001[0-1][0-1]")){ //BRANCH type instructions
-						color = datapath_mapItem.getElementsByTagName("color_BRANCHtype");
-						//System.out.println("branch type");
-					}
-					else{ //BRANCH type instructions
-						color = datapath_mapItem.getElementsByTagName("color_Itype");
-						//System.out.println("immediate type");
-					}
-					
-					other_axis = datapath_mapItem.getElementsByTagName("other_axis");
-					isMovingXaxis = datapath_mapItem.getElementsByTagName("isMovingXaxis");
-					targetVertex = datapath_mapItem.getElementsByTagName("target_vertex");
-					isText = datapath_mapItem.getElementsByTagName("is_text");
-					
-					for(int j= 0; j < index_vertex.getLength(); j++){
-						Vertex vert = new Vertex(Integer.parseInt(index_vertex.item(j).getTextContent()), Integer.parseInt(init.item(j).getTextContent()),
-								Integer.parseInt(end.item(j).getTextContent()), name.item(j).getTextContent(), Integer.parseInt(other_axis.item(j).getTextContent()),
-								Boolean.parseBoolean(isMovingXaxis.item(j).getTextContent()), color.item(j).getTextContent(), targetVertex.item(j).getTextContent(), Boolean.parseBoolean(isText.item(j).getTextContent()));
-						vertexList.add(vert);
-					}
-				}
-				//loading matrix of control of vertex.
-				outputGraph = new Vector<Vector<Vertex>>();
-				vertexTraversed = new ArrayList<Vertex>();
-				int size = vertexList.size();
-				Vertex vertex;
-				ArrayList<Integer> targetList;
-				for(int i = 0; i < vertexList.size(); i++){
-					vertex = vertexList.get(i);
-					targetList = vertex.getTargetVertex();
-					Vector<Vertex> vertexOfTargets = new Vector<Vertex>();
-					for(int k = 0; k < targetList.size(); k++){
-						vertexOfTargets.add(vertexList.get(targetList.get(k)));
-					}
-					outputGraph.add(vertexOfTargets); 	
-				}
-				for(int i=0; i< outputGraph.size(); i++){
-					Vector<Vertex> vert = outputGraph.get(i);
-				}
-				
-				vertexList.get(0).setActive(true);
-				vertexTraversed.add(vertexList.get(0));
-			}
-			 catch (Exception e) {
-					e.printStackTrace();
-				}
-			
-	 } 
-	 
-	 //Set up the information showed in the screen of the current instruction.
+		 dbf.setNamespaceAware(false);
+		 DocumentBuilder docBuilder;
+		 try {
+			 docBuilder = dbf.newDocumentBuilder();
+			 Document doc = docBuilder.parse(getClass().getResource(xmlName).toString());
+			 Element root = doc.getDocumentElement();
+			 Element datapath_mapItem;
+			 NodeList index_vertex,  name, init, end,color = null, other_axis, isMovingXaxis, targetVertex, sourceVertex, isText ;
+			 NodeList datapath_mapList = root.getElementsByTagName(elementTree);
+			 //此处将datapath_map都读进去了
+			 for(int i = 0; i < datapath_mapList.getLength(); i++){ //extract the vertex of the xml input and encapsulate into the vertex object
+				 datapath_mapItem =  (Element)datapath_mapList.item(i);
+				 index_vertex = datapath_mapItem.getElementsByTagName("num_vertex");
+				 //这里实际上就是将里面都写入了
+
+				 name = datapath_mapItem.getElementsByTagName("name");
+				 init = datapath_mapItem.getElementsByTagName("init");
+				 end = datapath_mapItem.getElementsByTagName("end");
+				 //definition of colors line
+				 /**
+				  * 加入判断 如果verNum在某个范围就让他控制颜色根据那20种来即可
+				  *
+				  */
+
+				 /**
+				  * R type
+				  * 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0->0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 1 1
+				  *
+				  * I12 type
+				  *
+				  * 运算类
+				  * 0 0 0 0 0 0 1 0 0 0->0 0 0 0 0 0 1 1 1 1
+				  *
+				  *
+				  * LOAD
+				  *	0 0 1 0 1 0 0 0 0 0->0 0 1 0 1 0 0 0 1 0
+				  *
+				  *	0 0 1 0 1 0 1 0 0 0->0 0 1 0 1 0 1 0 0 1
+				  *
+				  * STORE
+				  *0010100100->0 0 1 0 1 0 0 1 1 0
+				  *
+				  *
+				  *
+				  * J type
+				  * 0 1 0 1 0 0 -> 0 1 0 1 0 1
+				  *
+				  * B type
+				  * 0 1 0 0 1 1
+				  * 0 1 0 1 1 0->0 1 1 0 1 1
+				  */
+				 var format= instruction.getInstructionFormat();
+				 if(format==(BasicInstructionFormat.TWO_R_TYPE)||
+				 	format==(BasicInstructionFormat.THREE_R_TYPE)||
+					format==(BasicInstructionFormat.FOUR_R_TYPE)){
+					color=datapath_mapItem.getElementsByTagName("color_Rtype");
+					 //System.out.println("rType");
+				 }
+				 else if(format==(BasicInstructionFormat.TWO_R_I12_TYPE)){
+					 if(instructionCode.substring(0,10).matches("000000[0-1][0-1][0-1][0-1]")){
+						 color=datapath_mapItem.getElementsByTagName("color_Itype");
+					 }
+					 else if (instructionCode.substring(0,10).matches("0010100000")||
+							  instructionCode.substring(0,10).matches("0010100001")||
+							  instructionCode.substring(0,10).matches("0010100010")||
+							  instructionCode.substring(0,10).matches("001010100[0-1]")) {
+						 color=datapath_mapItem.getElementsByTagName("color_LOADtype");
+					 }
+					 else if(instructionCode.substring(0,10).matches("0010100100")||
+							 instructionCode.substring(0,10).matches("0010100101")||
+							 instructionCode.substring(0,10).matches("0010100110")){
+						 color=datapath_mapItem.getElementsByTagName("color_STOREtype");
+					 }
+				 }
+				 else if(format==(BasicInstructionFormat.JUMP_TYPE)){
+					 color=datapath_mapItem.getElementsByTagName("color_Jtype");
+				 }
+				 else{
+					 color=datapath_mapItem.getElementsByTagName("color_BRANCHtype");
+				 }
+
+				 other_axis = datapath_mapItem.getElementsByTagName("other_axis");
+				 isMovingXaxis = datapath_mapItem.getElementsByTagName("isMovingXaxis");
+				 targetVertex = datapath_mapItem.getElementsByTagName("target_vertex");
+				 isText = datapath_mapItem.getElementsByTagName("is_text");
+
+				 for(int j= 0; j < index_vertex.getLength(); j++){
+
+					 Vertex vert = new Vertex(
+							 Integer.parseInt(index_vertex.item(j).getTextContent()),
+							 Integer.parseInt(init.item(j).getTextContent()),
+							 Integer.parseInt(end.item(j).getTextContent()),
+							 name.item(j).getTextContent(),
+							 Integer.parseInt(other_axis.item(j).getTextContent()),
+							 Boolean.parseBoolean(isMovingXaxis.item(j).getTextContent()),
+							 color.item(j).getTextContent(),
+							 targetVertex.item(j).getTextContent(),
+							 Boolean.parseBoolean(isText.item(j).getTextContent()));
+					 vertexList.add(vert);
+				 }
+			 }
+			 //loading matrix of control of vertex.
+			 outputGraph = new Vector<Vector<Vertex>>();
+			 vertexTraversed = new ArrayList<Vertex>();
+			 int size = vertexList.size();
+			 Vertex vertex;
+			 ArrayList<Integer> targetList;
+			 for(int i = 0; i < vertexList.size(); i++){
+				 vertex = vertexList.get(i);
+				 targetList = vertex.getTargetVertex();
+				 Vector<Vertex> vertexOfTargets = new Vector<Vertex>();
+				 for(int k = 0; k < targetList.size(); k++){
+					 vertexOfTargets.add(vertexList.get(targetList.get(k)));
+				 }
+				 outputGraph.add(vertexOfTargets);
+			 }
+			 for(int i=0; i< outputGraph.size(); i++){
+				 Vector<Vertex> vert = outputGraph.get(i);
+			 }
+			 vertexList.get(0).setActive(true);
+			 vertexTraversed.add(vertexList.get(0));
+		 }
+		 catch (Exception e) {
+			 e.printStackTrace();
+		 }
+
+	 }
+
+	//Set up the information showed in the screen of the current instruction.
 	 public void setUpInstructionInfo( Graphics2D g2d){
-		 
+		 //根据前6位去读取
+		 //
 		 FontRenderContext frc = g2d.getFontRenderContext();
 		 Font font = new Font("Digital-7", Font.PLAIN, 15);
 		 Font fontTitle = new Font("Verdana", Font.PLAIN, 10);
 				 
 		 TextLayout textVariable;
-		 if(instructionCode.substring(0,6).equals("000000")){  //R-type instructions description on screen definition.		 
-			 textVariable = new TextLayout("REGISTER TYPE INSTRUCTION", new Font("Arial", Font.BOLD, 25), frc);
+		 var format=instruction.getInstructionFormat();
+		 /**
+		  * 3R- 后15位 31-15=16 0->17 17->22 22->27 27->32
+		  */
+
+
+		 //获取指令助记符
+		 String instrName=instruction.getExampleFormat().split(" ")[0];
+		 if(format==BasicInstructionFormat.THREE_R_TYPE){
+
+
+			 textVariable = new TextLayout("REGISTER TYPE INSTRUCTION", new Font("Arial", Font.BOLD, 15), frc);
+			 g2d.setColor(Color.black);
+			 textVariable.draw(g2d, 20, 50);
+			 //opcode label
+			 textVariable = new TextLayout("opcode", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 160);
+
+			 //initialize of opcode
+			 textVariable = new TextLayout(instructionCode.substring(0,17), font, frc);
+			 g2d.setColor(Color.magenta);
+			 textVariable.draw(g2d, 25, 190);
+
+			 //rs label
+			 textVariable = new TextLayout("rk", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 220);
+
+			 //initialize of rs
+			 textVariable = new TextLayout(instructionCode.substring(17,22), font, frc);
+			 g2d.setColor(Color.green);
+			 textVariable.draw(g2d, 25, 250);
+
+			 //rt label
+			 textVariable = new TextLayout("rj", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 85, 220);
+
+			 //initialize of rt
+			 textVariable = new TextLayout(instructionCode.substring(22,27), font, frc);
+			 g2d.setColor(Color.blue);
+			 textVariable.draw(g2d, 85, 250);
+
+			 // rd label
+			 textVariable = new TextLayout("rd", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 145, 220);
+
+			 //initialize of rd
+			 textVariable = new TextLayout(instructionCode.substring(27,32), font, frc);
+			 g2d.setColor(Color.cyan);
+			 textVariable.draw(g2d, 145, 250);
+
+
+			 //instruction mnemonic
+			 textVariable = new TextLayout("Instruction", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 110);
+
+			 //instruction name
+			 textVariable = new TextLayout(instrName+"    ", font, frc);
+			 g2d.setColor(Color.BLACK);
+			 textVariable.draw(g2d, 25, 130);
+
+			 //register in RS
+			 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(17,22)), font, frc);
+			 g2d.setColor(Color.BLACK);
+			 textVariable.draw(g2d, 75, 130);
+
+			 //register in RT
+			 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(22,27)), font, frc);
+			 g2d.setColor(Color.BLACK);
+			 textVariable.draw(g2d, 115, 130);
+
+			 //register in RD
+			 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(27,32)), font, frc);
+			 g2d.setColor(Color.BLACK);
+			 textVariable.draw(g2d, 155, 130);
+		 }
+
+		 else if(format==BasicInstructionFormat.TWO_R_I12_TYPE){
+			 //2R-I12 运算指令
+			 if(instructionCode.substring(0,10).matches("000000[0-1][0-1][0-1][0-1]")){
+
+				 textVariable = new TextLayout("IMMEDIATE TYPE INSTRUCTION", new Font("Arial", Font.BOLD, 15), frc);
+				 g2d.setColor(Color.black);
+				 textVariable.draw(g2d, 20, 50);
+				 //opcode label
+				 textVariable = new TextLayout("opcode", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 25, 160);
+
+				 //initialize of opcode
+				 textVariable = new TextLayout(instructionCode.substring(0,10), font, frc);
+				 g2d.setColor(Color.magenta);
+				 textVariable.draw(g2d, 25, 190);
+
+				 //immediate label
+				 textVariable = new TextLayout("immediate", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 25, 220);
+
+				 //initialize of rs
+				 textVariable = new TextLayout(instructionCode.substring(10,22), font, frc);
+				 g2d.setColor(Color.green);
+				 textVariable.draw(g2d, 25, 250);
+
+				 //rj label
+				 textVariable = new TextLayout("rj", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 85, 220);
+
+				 //initialize of rt
+				 textVariable = new TextLayout(instructionCode.substring(22,27), font, frc);
+				 g2d.setColor(Color.blue);
+				 textVariable.draw(g2d, 85, 250);
+
+				 // rd label
+				 textVariable = new TextLayout("rd", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 145, 220);
+
+				 //initialize of rd
+				 textVariable = new TextLayout(instructionCode.substring(27,32), font, frc);
+				 g2d.setColor(Color.cyan);
+				 textVariable.draw(g2d, 145, 250);
+
+
+				 //instruction mnemonic
+				 textVariable = new TextLayout("Instruction", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 25, 110);
+
+				 //instruction name
+				 textVariable = new TextLayout(instrName+" ", font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 25, 130);
+
+				 //register in IMM
+				 textVariable = new TextLayout(parseBinToInt(instructionCode.substring(10,22)), font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 75, 130);
+
+				 //register in RJ
+				 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(22,27)), font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 115, 130);
+
+				 //register in RD
+				 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(27,32)), font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 155, 130);
+			 }
+			
+			 //Load instruction
+
+			 else if(instructionCode.substring(0,10).matches("0010100000")||
+					 instructionCode.substring(0,10).matches("0010100001")||
+					 instructionCode.substring(0,10).matches("0010100010")||
+					 instructionCode.substring(0,10).matches("001010100[0-1]")) {
+
+				 textVariable = new TextLayout("LOAD INSTRUCTION", new Font("Arial", Font.BOLD,15), frc);
+				 g2d.setColor(Color.black);
+				 textVariable.draw(g2d, 20, 50);
+				 //opcode label
+				 textVariable = new TextLayout("opcode", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 25, 160);
+
+				 //initialize of opcode
+				 textVariable = new TextLayout(instructionCode.substring(0,10), font, frc);
+				 g2d.setColor(Color.magenta);
+				 textVariable.draw(g2d, 25, 190);
+
+				 //immediate label
+				 textVariable = new TextLayout("immediate", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 25, 220);
+
+				 //initialize of rs
+				 textVariable = new TextLayout(instructionCode.substring(10,22), font, frc);
+				 g2d.setColor(Color.green);
+				 textVariable.draw(g2d, 25, 250);
+
+				 //rj label
+				 textVariable = new TextLayout("rj", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 85, 220);
+
+				 //initialize of rt
+				 textVariable = new TextLayout(instructionCode.substring(22,27), font, frc);
+				 g2d.setColor(Color.blue);
+				 textVariable.draw(g2d, 85, 250);
+
+				 // rd label
+				 textVariable = new TextLayout("rd", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 145, 220);
+
+				 //initialize of rd
+				 textVariable = new TextLayout(instructionCode.substring(27,32), font, frc);
+				 g2d.setColor(Color.cyan);
+				 textVariable.draw(g2d, 145, 250);
+
+
+				 //instruction mnemonic
+				 textVariable = new TextLayout("Instruction", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 25, 110);
+
+				 //instruction name
+				 textVariable = new TextLayout(instrName+" ", font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 25, 130);
+
+
+				 //register in RD
+				 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(27,32)), font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 75, 500);
+
+				 //Load Target Memory
+				 textVariable = new TextLayout("M[ "+ registerEquivalenceTable.get(instructionCode.substring(22,27)) + " + " + parseBinToInt(instructionCode.substring(10,22))+  " ]", font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 105, 500);
+
+
+			 }
+
+			//STORE INSTRUCTION
+			 else if(instructionCode.substring(0,10).matches("0010100100")||
+					 instructionCode.substring(0,10).matches("0010100101")||
+					 instructionCode.substring(0,10).matches("0010100110")){
+
+				 textVariable = new TextLayout("STORE INSTRUCTION", new Font("Arial", Font.BOLD,15), frc);
+				 g2d.setColor(Color.black);
+				 textVariable.draw(g2d, 20, 50);
+				 //opcode label
+				 textVariable = new TextLayout("opcode", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 25, 160);
+
+				 //initialize of opcode
+				 textVariable = new TextLayout(instructionCode.substring(0,10), font, frc);
+				 g2d.setColor(Color.magenta);
+				 textVariable.draw(g2d, 25, 190);
+
+				 //immediate label
+				 textVariable = new TextLayout("immediate", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 25, 220);
+
+				 //initialize of imm
+				 textVariable = new TextLayout(instructionCode.substring(10,22), font, frc);
+				 g2d.setColor(Color.green);
+				 textVariable.draw(g2d, 25, 250);
+
+				 //rj label
+				 textVariable = new TextLayout("rj", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 85, 220);
+
+				 //initialize of rt
+				 textVariable = new TextLayout(instructionCode.substring(22,27), font, frc);
+				 g2d.setColor(Color.blue);
+				 textVariable.draw(g2d, 85, 250);
+
+				 // rd label
+				 textVariable = new TextLayout("rd", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 145, 220);
+
+				 //initialize of rd
+				 textVariable = new TextLayout(instructionCode.substring(27,32), font, frc);
+				 g2d.setColor(Color.cyan);
+				 textVariable.draw(g2d, 145, 250);
+
+
+				 //instruction mnemonic
+				 textVariable = new TextLayout("Instruction", fontTitle, frc);
+				 g2d.setColor(Color.red);
+				 textVariable.draw(g2d, 25, 110);
+
+				 //instruction name
+				 textVariable = new TextLayout(instrName+" ", font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 25, 130);
+
+
+				 //register in RD
+				 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(27,32)), font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 75, 130);
+
+				 //Store Target Memory
+				 textVariable = new TextLayout("M[ "+ registerEquivalenceTable.get(instructionCode.substring(22,27)) + " + " + parseBinToInt(instructionCode.substring(10,22))+  " ]", font, frc);
+				 g2d.setColor(Color.BLACK);
+				 textVariable.draw(g2d, 115, 130);
+
+
+			 }
+		 }
+		 //jump instruction
+		 else if(format==BasicInstructionFormat.JUMP_TYPE){
+			 textVariable = new TextLayout("JUMP TYPE INSTRUCTION", new Font("Verdana", Font.BOLD,15), frc); //description of instruction code type for jump.
+			 g2d.setColor(Color.black);
+			 textVariable.draw(g2d, 20, 50);
+
+			 // label opcode
+			 textVariable = new TextLayout("opcode", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 160);
+
+			 //initialize of opcode
+			 textVariable = new TextLayout(instructionCode.substring(0,6), font, frc);
+			 g2d.setColor(Color.magenta);
+			 textVariable.draw(g2d, 25, 190);
+
+			 //immediate label
+			 textVariable = new TextLayout("offset", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 220);
+
+			 //initialize of rj
+			 textVariable = new TextLayout(instructionCode.substring(6,22), font, frc);
+			 g2d.setColor(Color.green);
+			 textVariable.draw(g2d, 25, 250);
+
+			 //rj label
+			 textVariable = new TextLayout("rj", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 85, 220);
+
+			 //initialize of rd
+			 textVariable = new TextLayout(instructionCode.substring(22,27), font, frc);
+			 g2d.setColor(Color.blue);
+			 textVariable.draw(g2d, 85, 250);
+
+			 // rd label
+			 textVariable = new TextLayout("rd", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 145, 220);
+
+			 //initialize of rd
+			 textVariable = new TextLayout(instructionCode.substring(27,32), font, frc);
+			 g2d.setColor(Color.cyan);
+			 textVariable.draw(g2d, 145, 250);
+
+
+			 //instruction mnemonic
+			 textVariable = new TextLayout("Instruction", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 110);
+
+			 //instruction name
+			 textVariable = new TextLayout(instrName+" ", font, frc);
+			 g2d.setColor(Color.BLACK);
+			 textVariable.draw(g2d, 25, 130);
+
+			 //register in IMM
+			 textVariable = new TextLayout(parseBinToInt(instructionCode.substring(6,22)), font, frc);
+			 g2d.setColor(Color.BLACK);
+			 textVariable.draw(g2d, 75, 130);
+
+			 //register in RJ
+			 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(22,27)), font, frc);
+			 g2d.setColor(Color.BLACK);
+			 textVariable.draw(g2d, 115, 130);
+
+			 //register in RD
+			 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(27,32)), font, frc);
+			 g2d.setColor(Color.BLACK);
+			 textVariable.draw(g2d, 155, 130);
+		 }
+
+		 //直接跳转指令B BL
+		 else if(instructionCode.substring(0,6).matches("01010[0-1]")){
+			 textVariable = new TextLayout("BRANCH UNCONDITIONAL TYPE INSTRUCTION", new Font("Verdana", Font.BOLD,15), frc); //description of instruction code type for jump.
+			 g2d.setColor(Color.black);
+			 textVariable.draw(g2d, 20, 50);
+
+			 // label opcode
+			 textVariable = new TextLayout("opcode", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 160);
+
+			 //initialize of opcode
+			 textVariable = new TextLayout(instructionCode.substring(0,6), font, frc);
+			 g2d.setColor(Color.magenta);
+			 textVariable.draw(g2d, 25, 190);
+
+			 //label address
+			 textVariable = new TextLayout("offset", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 220);
+
+			 //initialize of adress
+			 textVariable = new TextLayout(instructionCode.substring(6,32), font, frc);
+			 g2d.setColor(Color.orange);
+			 textVariable.draw(g2d, 25, 250);
+
+			 textVariable = new TextLayout("Instruction", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 110);
+
+			 //instruction mnemonic
+			 textVariable= new TextLayout(instrName+" ", font, frc);
+			 g2d.setColor(Color.cyan);
+			 textVariable.draw(g2d, 25, 130);
+
+			 //instruction immediate
+			 textVariable = new TextLayout("LABEL", font, frc);
+			 g2d.setColor(Color.cyan);
+			 textVariable.draw(g2d, 75, 130);
+		 }
+
+		 //有条件跳转指令
+		 else if(format==BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE){
+			 textVariable = new TextLayout("BRANCH TYPE INSTRUCTION",new Font("Verdana", Font.BOLD,15), frc);
+			 g2d.setColor(Color.black);
+			 textVariable.draw(g2d, 20, 50);
+
+			 //label opcode
+			 textVariable = new TextLayout("opcode", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 160);
+
+			 //initialize of opcode
+			 textVariable = new TextLayout(instructionCode.substring(0,6), font, frc);
+			 g2d.setColor(Color.magenta);
+			 textVariable.draw(g2d, 25, 190);
+
+			 //rj label
+			 textVariable = new TextLayout("Immediate", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 220);
+
+			 //initialize of rs
+			 textVariable = new TextLayout(instructionCode.substring(22,27), font, frc);
+			 g2d.setColor(Color.green);
+			 textVariable.draw(g2d, 25, 250);
+
+			 //rt label
+			 textVariable = new TextLayout("rj", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 85, 220);
+
+			 //initialize of rt
+			 textVariable = new TextLayout(instructionCode.substring(27,31), font, frc);
+			 g2d.setColor(Color.blue);
+			 textVariable.draw(g2d, 85, 250);
+
+			 // rd label
+			 textVariable = new TextLayout("rd", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 145, 220);
+
+
+			 //initialize of immediate
+			 textVariable= new TextLayout(instructionCode.substring(6,22), font, frc);
+			 g2d.setColor(Color.cyan);
+			 textVariable.draw(g2d, 145, 250);
+
+			 //instruction mnemonic
+			 textVariable = new TextLayout("Instruction", fontTitle, frc);
+			 g2d.setColor(Color.red);
+			 textVariable.draw(g2d, 25, 110);
+
+			 textVariable = new TextLayout(instrName+" ", font, frc);
+			 g2d.setColor(Color.black);
+			 textVariable.draw(g2d, 25, 130);
+
+			 textVariable = new TextLayout(parseBinToInt(instructionCode.substring(6,22)), font, frc);
+			 g2d.setColor(Color.black);
+			 textVariable.draw(g2d, 25, 130);
+
+			 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(22,27)), font, frc);
+			 g2d.setColor(Color.black);
+			 textVariable.draw(g2d, 75, 130);
+
+			 textVariable = new TextLayout(registerEquivalenceTable.get(instructionCode.substring(27,32)), font, frc);
+			 g2d.setColor(Color.black);
+			 textVariable.draw(g2d, 155, 130);
+
+
+		 }
+
+/*		 if(instructionCode.substring(0,6).equals("000000")){  //R-type instructions description on screen definition.
+			 textVariable = new TextLayout("REGISTER TYPE INSTRUCTION", new Font("Arial", Font.BOLD,15), frc);
 			 g2d.setColor(Color.black);
 			 textVariable.draw(g2d, 280, 30);
 			 //opcode label
@@ -703,7 +1242,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of rs 
 			 textVariable = new TextLayout(instructionCode.substring(6,11), font, frc);
 			 g2d.setColor(Color.green);
-			 textVariable.draw(g2d, 90, 550);	
+			 textVariable.draw(g2d, 90, 550);
 			 
 			 //rt label
 			 textVariable = new TextLayout("rt", fontTitle, frc);
@@ -723,7 +1262,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of rd
 			 textVariable = new TextLayout(instructionCode.substring(16,21), font, frc);
 			 g2d.setColor(Color.cyan);
-			 textVariable.draw(g2d, 210, 550); 
+			 textVariable.draw(g2d, 210, 550);
 			 
 			 //shamt label
 			 textVariable = new TextLayout("shamt", fontTitle, frc);
@@ -733,7 +1272,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of shamt 
 			 textVariable = new TextLayout(instructionCode.substring(21,26), font, frc);
 			 g2d.setColor(Color.black);
-			 textVariable.draw(g2d, 270, 550); 
+			 textVariable.draw(g2d, 270, 550);
 			 
 			 //function label
 			 textVariable = new TextLayout("function", fontTitle, frc);
@@ -743,7 +1282,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of function
 			 textVariable = new TextLayout(instructionCode.substring(26,32), font, frc);
 			 g2d.setColor(orange1);
-			 textVariable.draw(g2d, 330, 550); 
+			 textVariable.draw(g2d, 330, 550);
 
 			 
 			 //instruction mnemonic
@@ -752,7 +1291,8 @@ class DatapathAnimation extends JPanel
 			 textVariable.draw(g2d, 25, 480);
 			 
 			 //instruction name
-			 textVariable = new TextLayout(functionEquivalenceTable.get(instructionCode.substring(26,32)), font, frc);
+			 //？
+			 textVariable = new TextLayout(functionEquivalenceTable.get(instructionCode.substring(26,32))+" ", font, frc);
 			 g2d.setColor(Color.BLACK);
 			 textVariable.draw(g2d, 25, 500); 
 			 
@@ -773,7 +1313,7 @@ class DatapathAnimation extends JPanel
 		 }
 		  
 		 else if(instructionCode.substring(0,6).matches("00001[0-1]")){ //jump intructions
-			 textVariable = new TextLayout("JUMP TYPE INSTRUCTION", new Font("Verdana", Font.BOLD, 25), frc); //description of instruction code type for jump.
+			 textVariable = new TextLayout("JUMP TYPE INSTRUCTION", new Font("Verdana", Font.BOLD,15), frc); //description of instruction code type for jump.
 			 g2d.setColor(Color.black);
 			 textVariable.draw(g2d, 280, 30);
 			 
@@ -799,7 +1339,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of adress
 			 textVariable = new TextLayout(instructionCode.substring(6,32), font, frc);
 			 g2d.setColor(Color.orange);
-			 textVariable.draw(g2d, 95, 550);	
+			 textVariable.draw(g2d, 95, 550);
 			 
 			 //instruction mnemonic
 			 textVariable= new TextLayout(opcodeEquivalenceTable.get(instructionCode.substring(0,6)), font, frc);
@@ -813,7 +1353,7 @@ class DatapathAnimation extends JPanel
 		 }
 		 
 		 else if(instructionCode.substring(0,6).matches("100[0-1][0-1][0-1]")){//load instruction
-			 textVariable = new TextLayout("LOAD TYPE INSTRUCTION", new Font("Verdana", Font.BOLD, 25), frc); //description of instruction code type for load.
+			 textVariable = new TextLayout("LOAD TYPE INSTRUCTION", new Font("Verdana", Font.BOLD,15), frc); //description of instruction code type for load.
 			 g2d.setColor(Color.black);
 			 textVariable.draw(g2d, 280, 30);
 			 //opcode label
@@ -834,7 +1374,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of rs 
 			 textVariable = new TextLayout(instructionCode.substring(6,11), font, frc);
 			 g2d.setColor(Color.green);
-			 textVariable.draw(g2d, 90, 550);	
+			 textVariable.draw(g2d, 90, 550);
 			 
 			 //rt label
 			 textVariable = new TextLayout("rt", fontTitle, frc);
@@ -854,7 +1394,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of rd
 			 textVariable = new TextLayout(instructionCode.substring(16,32), font, frc);
 			 g2d.setColor(orange1);
-			 textVariable.draw(g2d, 200, 550); 
+			 textVariable.draw(g2d, 200, 550);
 			 		 
 			 //instruction mnemonic
 			 textVariable = new TextLayout("Instruction", fontTitle, frc);
@@ -877,7 +1417,7 @@ class DatapathAnimation extends JPanel
 		 }
 		 
 		 else if(instructionCode.substring(0,6).matches("101[0-1][0-1][0-1]")){//store instruction
-			 textVariable = new TextLayout("STORE TYPE INSTRUCTION", new Font("Verdana", Font.BOLD, 25), frc);
+			 textVariable = new TextLayout("STORE TYPE INSTRUCTION", new Font("Verdana", Font.BOLD,15), frc);
 			 g2d.setColor(Color.black);
 			 textVariable.draw(g2d, 280, 30);
 			 //opcode label
@@ -898,7 +1438,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of rs 
 			 textVariable = new TextLayout(instructionCode.substring(6,11), font, frc);
 			 g2d.setColor(Color.green);
-			 textVariable.draw(g2d, 90, 550);	
+			 textVariable.draw(g2d, 90, 550);
 			 
 			 //rt label
 			 textVariable = new TextLayout("rt", fontTitle, frc);
@@ -918,7 +1458,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of rd
 			 textVariable = new TextLayout(instructionCode.substring(16,32), font, frc);
 			 g2d.setColor(orange1);
-			 textVariable.draw(g2d, 200, 550);  
+			 textVariable.draw(g2d, 200, 550);
 			 
 			 //instruction mnemonic
 			 textVariable= new TextLayout("Instruction", fontTitle, frc);
@@ -944,7 +1484,7 @@ class DatapathAnimation extends JPanel
 		 }
 		 
 		 else if(instructionCode.substring(0,6).matches("0001[0-1][0-1]")){ //branch instruction
-			 textVariable = new TextLayout("BRANCH TYPE INSTRUCTION",new Font("Verdana", Font.BOLD, 25), frc);
+			 textVariable = new TextLayout("BRANCH TYPE INSTRUCTION",new Font("Verdana", Font.BOLD,15), frc);
 			 g2d.setColor(Color.black);
 			 textVariable.draw(g2d, 250, 30);
 			 
@@ -970,7 +1510,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of rs 
 			 textVariable = new TextLayout(instructionCode.substring(6,11), font, frc);
 			 g2d.setColor(Color.green);
-			 textVariable.draw(g2d, 90, 550);	
+			 textVariable.draw(g2d, 90, 550);
 			 
 			 //rt label
 			 textVariable = new TextLayout("rt", fontTitle, frc);
@@ -991,7 +1531,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of immediate
 			 textVariable= new TextLayout(instructionCode.substring(16,32), font, frc);
 			 g2d.setColor(Color.cyan);
-			 textVariable.draw(g2d, 200, 550); 
+			 textVariable.draw(g2d, 200, 550);
 	 
 			//instruction mnemonic
 			 textVariable = new TextLayout("Instruction", fontTitle, frc);
@@ -1015,7 +1555,7 @@ class DatapathAnimation extends JPanel
 			 textVariable.draw(g2d, 155, 500); 
 		 }
 		 else{ //imediate instructions
-			 textVariable = new TextLayout("IMMEDIATE TYPE INSTRUCTION",new Font("Verdana", Font.BOLD, 25), frc);
+			 textVariable = new TextLayout("IMMEDIATE TYPE INSTRUCTION",new Font("Verdana", Font.BOLD,15), frc);
 			 g2d.setColor(Color.black);
 			 textVariable.draw(g2d, 250, 30);
 			 
@@ -1037,7 +1577,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of rs 
 			 textVariable = new TextLayout(instructionCode.substring(6,11), font, frc);
 			 g2d.setColor(Color.green);
-			 textVariable.draw(g2d, 90, 550);	
+			 textVariable.draw(g2d, 90, 550);
 			 
 			 //rt label
 			 textVariable = new TextLayout("rt", fontTitle, frc);
@@ -1057,7 +1597,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of immediate
 			 textVariable= new TextLayout(instructionCode.substring(16,32), font, frc);
 			 g2d.setColor(Color.cyan);
-			 textVariable.draw(g2d, 200, 550); 
+			 textVariable.draw(g2d, 200, 550);
 	 
 			//instruction mnemonic
 			 textVariable = new TextLayout("Instruction", fontTitle, frc);
@@ -1078,24 +1618,24 @@ class DatapathAnimation extends JPanel
 			 textVariable = new TextLayout(parseBinToInt(instructionCode.substring(16,32)), font, frc);
 			 g2d.setColor(Color.black);
 			 textVariable.draw(g2d, 155, 500); 
-		 }
+		 }*/
 		 
 		 //Type of control signal labels
 		 textVariable = new TextLayout("Control Signals", fontTitle, frc);
 		 g2d.setColor(Color.red);
-		 textVariable.draw(g2d, 25, 440);
+		 textVariable.draw(g2d, 25, 70);
 		 
 		 textVariable = new TextLayout("Active", font, frc);
 		 g2d.setColor(Color.red);
-		 textVariable.draw(g2d, 25, 455);
+		 textVariable.draw(g2d, 25, 85);
 		 
 		 textVariable = new TextLayout("Inactive", font, frc);
 		 g2d.setColor(Color.gray);
-		 textVariable.draw(g2d, 75, 455);	
+		 textVariable.draw(g2d, 75, 85);
 		 
-		 textVariable = new TextLayout("To see details of control units and register bank click inside the functional block", font, frc);
+/*		 textVariable = new TextLayout("To see details of control units and register bank click inside the functional block", font, frc);
 		 g2d.setColor(Color.black);
-		 textVariable.draw(g2d, 400, 550);	
+		 textVariable.draw(g2d, 400, 180);	*/
 	 }
 	 //end of instruction subtitle...
 	 
@@ -1112,19 +1652,22 @@ class DatapathAnimation extends JPanel
 	 private void initImages(){
 		 try {
 			 BufferedImage im =  ImageIO.read( 
-					 getClass().getResource(Globals.imagesPath+"datapath.png") );
-
+					 //getClass().getResource(Globals.imagesPath+"datapath.png") );
+					 getClass().getResource(Globals.imagesPath+"DatapathLA.png") );
 			 int transparency = im.getColorModel().getTransparency();
 			 datapath =  gc.createCompatibleImage(
 					 im.getWidth(), im.getHeight(),
 					 transparency );
 			 g2d = datapath.createGraphics();
+
+
 			 g2d.drawImage(im,0,0,null);
 			 g2d.dispose();
 		 } 
 		 catch(IOException e) {
 			 System.out.println("Load Image error for " +
-					 getClass().getResource(Globals.imagesPath+"datapath.png") + ":\n" + e); 
+					 //getClass().getResource(Globals.imagesPath+"datapath.png") + ":\n" + e);
+					 getClass().getResource(Globals.imagesPath+"DatapathLA.png") + ":\n" + e);
 		 }
 	 } 
 
@@ -1350,12 +1893,45 @@ class DatapathAnimation extends JPanel
 	 public String parseBinToInt(String code){
 		 int value = 0;
 
-		 for(int i =code.length()-1; i >= 0; i--){
-			 if("1".equals(code.substring(i,i+1))){
-				 value = value + (int)Math.pow(2,code.length()-i-1);
+		 //if the number is positive
+		 if(code.charAt(0)=='0'){
+			 for(int i =code.length()-1; i >= 0; i--){
+				 if("1".equals(code.substring(i,i+1))){
+					 value = value + (int)Math.pow(2,code.length()-i-1);
+				 }
 			 }
 		 }
-		 
+		 //if the number is negative
+
+		 else {
+			 //lowbit 前按位取反
+			 int lowbit=-1;
+			 for (int i = code.length()-1; i >=0 ; i--) {
+				 if(code.charAt(i)=='1'){
+					 lowbit=i;
+					 break;
+				 }
+			 }
+			 //如果是1000000的状态
+			 if(lowbit==0)
+				 lowbit=code.length();
+
+			 StringBuilder sb=new StringBuilder(code);
+			 for (int i = lowbit-1; i >=0; i--) {
+				 if(code.charAt(i)=='0')
+					 sb.setCharAt(i,'1');
+				 else
+					 sb.setCharAt(i,'0');
+			 }
+			 code=sb.toString();
+
+			 for(int i =code.length()-1; i >= 0; i--){
+				 if("1".equals(code.substring(i,i+1))){
+					 value = value + (int)Math.pow(2,code.length()-i-1);
+				 }
+			 }
+			 value=-value;
+		 }
 		 return Integer.toString(value);
 	 }
 	 
@@ -1367,6 +1943,7 @@ class DatapathAnimation extends JPanel
 		 Vertex vert;
 		 for(int i = 0; i < vertexTraversed.size(); i++){
 			 vert = vertexTraversed.get(i);
+			 //System.out.println(vert.getName());
 			 if(vert.isMovingXaxis == true){
 				 if(vert.getDirection() == vert.movingLeft){
 					 printTrackLtoR(vert);

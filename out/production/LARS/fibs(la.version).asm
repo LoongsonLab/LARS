@@ -1,15 +1,17 @@
 .data
-fibs: .word 0 : 12
+#fib fib[12] =0
+fibs: .word 0:12
 size: .word 12
  .text
  #ld.w rd, rj, si12	GR[rd] = MEM[GR[rj]+sext32(si12)][31:0]
-
+ 
+ st.w $t1,8
  la $t0,fibs # 加载f0初始地址到t0
  la $t5,size # 加载fib长度到t5
- ld.w $t5, $t5,0 # 
+ ld.w $t5, ($t5) # ld.w $t5, $t5,0 # 
  li.w $t2, 1 #
- st.w $t2,$t0,0# Fibs[0] = 1
- st.w $t2,$t0,4# Fibs[1] = 1
+ st.w $t2,$t0,0# Fibs[0] = 1 a[10] a+10*4
+ st.w $t2,$t0,4# Fibs[1] = 1 fibs[3]
  addi.w $t1, $t5, -2 # $t1 = $t5(size) - 2 ਖ਼$t1֢ԅ counter
 loop: 
  ld.w $t3,$t0,0  # $t3 = Fibs[n] 

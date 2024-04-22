@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<!--对于LoongArch 首先理解他这个是怎么工作的
+	对于每一个指令码 要先判断指令的格式，再去拆分指令
+	最终显示出来-->
+
+
 <!DOCTYPE mipsXray_data [
 <!ELEMENT mipsXray_data (equivalence, function_equivalence, register_equivalence, datapath_map)>
 <!ELEMENT equivalence (bits+, mnemonic+)>
@@ -29,8 +34,8 @@
 
 <mipsXray_data>
 	<equivalence>
-		<bits>001000</bits> 	
-		<mnemonic>addi</mnemonic>
+		<bits>001000</bits>
+		<mnemonic>addi.w</mnemonic>
 		
 		<bits>001001</bits>
 		<mnemonic>addiu</mnemonic>
@@ -220,7 +225,9 @@
 		
 		<bits>111011</bits>
 		<mnemonic>-</mnemonic>
-											
+
+		<!--这里的function_equivalence是由于r-type的opcode都是000000，所以
+			需要function码来匹配到对应的指令-->
 		<bits>000000</bits>
 		<mnemonic>r-type</mnemonic>		
 	</equivalence>

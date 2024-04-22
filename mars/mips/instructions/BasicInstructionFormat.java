@@ -44,6 +44,7 @@ public class BasicInstructionFormat {
     public static final BasicInstructionFormat TWO_R_TYPE = new BasicInstructionFormat();
     public static final BasicInstructionFormat THREE_R_TYPE= new BasicInstructionFormat();
     public static final BasicInstructionFormat FOUR_R_TYPE= new BasicInstructionFormat();
+
     public static final BasicInstructionFormat TWO_R_I8_TYPE= new BasicInstructionFormat();
     public static final BasicInstructionFormat TWO_R_I12_TYPE= new BasicInstructionFormat();
     public static final BasicInstructionFormat TWO_R_I14_TYPE= new BasicInstructionFormat();

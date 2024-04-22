@@ -493,7 +493,7 @@ private int datapatTypeUsed;
 //set the initial state of the variables that controls the animation, and start the timer that triggers the animation. 
  public void startAnimation(String codeInstruction){
  	 instructionCode = codeInstruction;	 	
- 	new Timer(PERIOD, this).start();    // start timer
+ 	new Timer(1, this).start();    // start timer
  	this.repaint();
  }
  

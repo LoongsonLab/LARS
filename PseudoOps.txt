@@ -165,7 +165,7 @@ ld.w $t1,label+100000000($t2)	lu12i $1, LHPA	add.w $1, $1, RG6	ld.w RG1, $1, LLP
 st.w $t1,($t2)	st.w RG1, RG3,0	#Store Word : Store $t1 contents into effective memory word address
 st.w $t1,-1000	st.w RG1, $0, VL2	#Store Word : Store $t1 contents into effective memory word address
 st.w $t1,1000	ori $1, $0, VL2U	st.w RG1, $1, 0	#Store Word : Store $t1 contents into effective memory word address
-st.w $t1,100000000	lu12i $1, VH2	sw RG1, $1, VL2 #Store Word : Store $t1 contents into effective memory word address
+st.w $t1,100000000	lu12i.w $1, VH2	st.w RG1, $1, VL2	#Store Word : Store $t1 contents into effective memory word address
 st.w $t1,1000($t2)	ori $1, $0, VL2U	add.w $1, $1, RG4	st.w RG1, $1, 0	#Store Word : Store $t1 contents into effective memory word address
 st.w $t1,100000000($t2)	lu12i $1, VH2	add.w $1, $1, RG4	st.w RG1, $1, VL2	#Store Word : Store $t1 contents into effective memory word address
 st.w $t1,label	lu12i $1, LH2	sw RG1, $1, LL2	COMPACT	st.w RG1, $0, LL2	#Store Word : Store $t1 contents into memory word at label's address
