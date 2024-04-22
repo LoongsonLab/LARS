@@ -1117,7 +1117,7 @@
 		<color_BRANCHtype>100#100#100</color_BRANCHtype>
 		<other_axis>267</other_axis>
 		<isMovingXaxis>true</isMovingXaxis>
-		<target_vertex>53</target_vertex>
+		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
 		
 		<num_vertex>45</num_vertex>
@@ -1147,7 +1147,7 @@
 		<color_BRANCHtype>255#0#0</color_BRANCHtype>
 		<other_axis>209</other_axis>
 		<isMovingXaxis>true</isMovingXaxis>
-		<target_vertex>86</target_vertex>
+		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
 		
 		<num_vertex>47</num_vertex>
@@ -1162,7 +1162,7 @@
 		<color_BRANCHtype>100#100#100</color_BRANCHtype>
 		<other_axis>220</other_axis>
 		<isMovingXaxis>true</isMovingXaxis>
-		<target_vertex>62</target_vertex>
+		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
 	
 		<num_vertex>48</num_vertex>
@@ -1192,7 +1192,7 @@
 		<color_BRANCHtype>255#0#0</color_BRANCHtype>
 		<other_axis>450</other_axis>
 		<isMovingXaxis>false</isMovingXaxis>
-		<target_vertex>65#66</target_vertex>
+		<target_vertex>0</target_vertex>
 		<is_text>true</is_text>	
 		
 		<num_vertex>99</num_vertex>
@@ -1207,7 +1207,7 @@
 		<color_BRANCHtype>255#0#0</color_BRANCHtype>
 		<other_axis>620</other_axis>
 		<isMovingXaxis>false</isMovingXaxis>
-		<target_vertex>75#79</target_vertex>
+		<target_vertex>0</target_vertex>
 		<is_text>true</is_text>	
 		
 		<num_vertex>100</num_vertex>
@@ -1237,7 +1237,7 @@
 		<color_BRANCHtype>255#0#0</color_BRANCHtype>
 		<other_axis>450</other_axis>
 		<isMovingXaxis>false</isMovingXaxis>
-		<target_vertex>101</target_vertex>
+		<target_vertex>0</target_vertex>
 		<is_text>true</is_text>
 	</datapath_map>
 

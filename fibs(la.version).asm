@@ -4,7 +4,8 @@ fibs: .word 0:12
 size: .word 12
  .text
  #ld.w rd, rj, si12	GR[rd] = MEM[GR[rj]+sext32(si12)][31:0]
-
+ 
+ st.w $t1,8
  la $t0,fibs # 加载f0初始地址到t0
  la $t5,size # 加载fib长度到t5
  ld.w $t5, ($t5) # ld.w $t5, $t5,0 # 
