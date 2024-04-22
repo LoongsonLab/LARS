@@ -422,9 +422,38 @@ public class ExtendedInstruction extends Instruction {
             }
          }
 
+         // substitute lower 16 bits of value. NOTE: VLnPm already substituted by above
+         // code.
+         if ((index = instruction.indexOf("VLT" + op)) >= 0) {
+            String value = theTokenList.get(op).getValue();
+            int val = 0;
+            try {
+               val = Binary.stringToInt(value); // KENV 1/6/05
+            } catch (NumberFormatException e) {
+               // this won't happen...
+            }
 
 
+            if ((instruction.length() > index + 4) && (instruction.charAt(index + 4) == 'U')) {
+               instruction = substitute(instruction, "VLT" + op + "U", String.valueOf(val & 0xfff));
+            } else {
+               instruction = substitute(instruction, "VLT" + op, String.valueOf(val << 20 >> 20));// val & 0xffff));
+            }
+
+         }
          // substitute upper 20 bits of 32 bit value
+         if (instruction.indexOf("VHTL" + op) >= 0) {
+            // value has to be second operand token.
+            String value = theTokenList.get(op).getValue(); // has to be token 2 position
+            int val = 0;
+            try {
+               val = Binary.stringToInt(value); // KENV 1/6/05
+            } catch (NumberFormatException e) {
+               // this won't happen...
+            }
+            instruction = substitute(instruction, "VHTL" + op, String.valueOf(val >> 12));
+         }
+         // substitute upper 16 bits of 32 bit value
          if (instruction.indexOf("VHL" + op) >= 0) {
             // value has to be second operand token.
             String value = theTokenList.get(op).getValue(); // has to be token 2 position
@@ -434,7 +463,7 @@ public class ExtendedInstruction extends Instruction {
             } catch (NumberFormatException e) {
                // this won't happen...
             }
-            instruction = substitute(instruction, "VHL" + op, String.valueOf(val >> 12));
+            instruction = substitute(instruction, "VHL" + op, String.valueOf(val >> 16));
          }
       }
 
