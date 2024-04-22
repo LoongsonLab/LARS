@@ -133,33 +133,33 @@ nop	    andi $0,$0,$0
 
 li $t1,-1000	addi.w RG1, $0, VL2	#Load Immediate : Set $t1 to 12-bit immediate (sign-extended)
 li $t1,1000 ori RG1, $0, VL2U	#Load Immediate : Set $t1 to unsigned 12-bit immediate (zero-extended)
-li $t1,100000000   	lu12i.w $1,VHTL2	ori RG1, $1, VLT2U	#Load Immediate : Set $t1 to 32-bit immediate
+li $t1,100000000   	lu12i.w $1,VHL2	ori RG1, $1, VL2U	#Load Immediate : Set $t1 to 32-bit immediate
 
-la $t1,($t2)    addi.w RG1, RG3, 0  #Load Address : Set $t1 to contents of $t2
-la $t1,-1000	addi.w RG1, $0, VLT2	#Load Address : Set $t1 to 12-bit immediate (sign-extended) 
-la $t1,1000	    ori RG1, $0, VL2U	#Load Address : Set $t1 to 16-bit immediate (zero-extended)
-la $t1,100000000		lu12i.w $1,VHTL2   ori RG1, $1, VLT2U	#Load Address : Set $t1 to 32-bit immediate
-la $t1,label	lu12i.w $1,VHTL2	ori RG1, $1, VLT2U	COMPACT	addi RG1, $0, LL2	#Load Address : Set $t1 to label's address
+la $t1,($t2)	addi.w RG1, RG3, 0	#Load Address : Set $t1 to contents of $t2
+la $t1,-1000	addi.w RG1, $0, VL2	#Load Address : Set $t1 to 12-bit immediate (sign-extended)
+la $t1,1000	    ori RG1, $0, VL2U	#Load Address : Set $t1 to 12-bit immediate (zero-extended)
+la $t1,100000000	lu12i.w $1, VHL2	ori RG1, $1, VL2U	#Load Address : Set $t1 to 32-bit immediate
+la $t1,label	lu12i.w $1,VHL2	ori RG1, $1, VL2U	COMPACT	addi RG1, $0, LL2	#Load Address : Set $t1 to label's address
 
 
 #lui12i.w 将低20位挪到前面 如果这里取高20位的话就先挪到后面再挪到前面
-la $t1,1000($t2)	ori $1, $0, VLT2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 12-bit immediate)
-la $t1,100000000($t2)	lu12i.w $1, VHTL2	ori $1, $1, VLT2U	add RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 32-bit immediate)
-la $t1,label($t2)	lu12i.w $1, LHL	ori $1, $1, LL2U	add RG1, RG4, $1	COMPACT	addi.w RG1, RG4, LL2	#Load Address : Set $t1 to sum (of $t2 and label's address)
-la $t1,label+100000000 lu12i.w $1, LHPN	ori RG1, $1, LLPU	#Load Address : Set $t1 to sum (of label's address and 32-bit immediate)
-la $t1,label+100000000($t2)	lu12i.w $1, LHPN	ori $1, $1, LLPU	add RG1, RG6, $1	#Load Address : Set $t1 to sum (of label's address, 32-bit immediate, and $t2)
+la $t1,1000($t2)	ori $1, $0, VL2U	add.w RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 12-bit immediate)
+la $t1,100000000($t2)	lu12i.w $1, VHL2	ori $1, $1, VL2U	add.w RG1, RG4, $1	#Load Address : Set $t1 to sum (of $t2 and 32-bit immediate)
+la $t1,label($t2)	lu12i.w $1, LHL	ori $1, $1, LL2U	add.w RG1, RG4, $1	COMPACT	addi.w RG1, RG4, LL2	#Load Address : Set $t1 to sum (of $t2 and label's address)
+la $t1,label+100000000	lu12i.w $1, LHPN	ori RG1, $1, LLPU	#Load Address : Set $t1 to sum (of label's address and 32-bit immediate)
+la $t1,label+100000000($t2)	lu12i.w $1, LHPN	ori $1, $1, LLPU	add.w RG1, RG6, $1	#Load Address : Set $t1 to sum (of label's address, 32-bit immediate, and $t2)
 
 
-ld.w $t1,($t2)	ld.w RG1,RG3,0	#Load Word : Set $t1 to contents of effective memory word address
-ld.w $t1,-1000 ld.w RG1, $0,VL2	#Load Word : Set $t1 to contents of effective memory word address
-ld.w $t1,1000  ori $1, $0, VL2U ld.w RG1, $1,0	#Load Word : Set $t1 to contents of effective memory word address
-ld.w $t1,100000000	lu12i $1, VH2	ld.w RG1,$1,VL2 #Load Word : Set $t1 to contents of effective memory word address
-ld.w $t1,1000($t2)	ori $1, $0, VL2U	add.w $1, $1, RG4	ld.w RG1, $1, 0 #Load Word : Set $t1 to contents of effective memory word address
-ld.w $t1,100000000($t2)	lu12i $1, VH2	add.w $1, $1, RG4	ld.w RG1, $1, VL2	#Load Word : Set $t1 to contents of effective memory word address
-ld.w $t1,label	lu12i $1, LH2	ld.w RG1, $1, LL2	COMPACT	ld.w RG1, $0, LL2	#Load Word : Set $t1 to contents of memory word at label's address
-ld.w $t1,label($t2)	lu12i $1, LH2	add.w $1, $1, RG4	ld.w RG1, $1, LL2	COMPACT	ld.w RG1, RG4, LL2	#Load Word : Set $t1 to contents of effective memory word address
-ld.w $t1,label+100000000	lu12i $1, LHPA	ld.w RG1, $1, LLP	#Load Word : Set $t1 to contents of effective memory word address
-ld.w $t1,label+100000000($t2)	lu12i $1, LHPA	add.w $1, $1, RG6	ld.w RG1, $1, LLP	#Load Word : Set $t1 to contents of effective memory word address
+lw $t1,($t2)	ld.w RG1,RG3,0	#Load Word : Set $t1 to contents of effective memory word address
+lw $t1,-1000	ld.w RG1,$0,VL2	#Load Word : Set $t1 to contents of effective memory word address
+lw $t1,1000  ori $1, $0, VL2U ld.w RG1, $1,0	#Load Word : Set $t1 to contents of effective memory word address
+lw $t1,100000000	lu12i.w $1, VH2	ld.w RG1,$1,VL2	#Load Word : Set $t1 to contents of effective memory word address
+lw $t1,1000($t2)	ori $1, $0, VL2U	add.w $1, $1, RG4	ld.w RG1, $1,0	#Load Word : Set $t1 to contents of effective memory word address
+lw $t1,100000000($t2)	lu12i.w $1, VH2	add.w $1, $1, RG4	ld.w RG1, $1,VL2	#Load Word : Set $t1 to contents of effective memory word address
+lw $t1,label	lu12i.w $1, LH2	ld.w RG1, $1, LL2	COMPACT	ld.w RG1, $0, LL2	#Load Word : Set $t1 to contents of memory word at label's address
+lw $t1,label($t2)	lu12i.w $1, LH2	add.w $1, $1, RG4	ld.w RG1, $1, LL2	COMPACT	ld.w RG1, RG4, LL2	#Load Word : Set $t1 to contents of effective memory word address
+lw $t1,label+100000000	lu12i.w $1, LHPN	ld.w RG1, $1, LLPU	#Load Word : Set $t1 to contents of effective memory word address
+lw $t1,label+100000000($t2)	lu12i.w $1, LHPN	add.w $1, $1, RG6	ld.w RG1, $1, LLPU	#Load Word : Set $t1 to contents of effective memory word address
 
 
 st.w $t1,($t2)	st.w RG1, RG3,0	#Store Word : Store $t1 contents into effective memory word address
@@ -167,14 +167,14 @@ st.w $t1,-1000	st.w RG1, $0, VL2	#Store Word : Store $t1 contents into effective
 st.w $t1,1000	ori $1, $0, VL2U	st.w RG1, $1, 0	#Store Word : Store $t1 contents into effective memory word address
 st.w $t1,100000000	lu12i.w $1, VH2	st.w RG1, $1, VL2	#Store Word : Store $t1 contents into effective memory word address
 st.w $t1,1000($t2)	ori $1, $0, VL2U	add.w $1, $1, RG4	st.w RG1, $1, 0	#Store Word : Store $t1 contents into effective memory word address
-st.w $t1,100000000($t2)	lu12i $1, VH2	add.w $1, $1, RG4	st.w RG1, $1, VL2	#Store Word : Store $t1 contents into effective memory word address
-st.w $t1,label	lu12i $1, LH2	sw RG1, $1, LL2	COMPACT	st.w RG1, $0, LL2	#Store Word : Store $t1 contents into memory word at label's address
-st.w $t1,label($t2)	lu12i $1, LH2	add.w $1, $1, RG4	st.w RG1, $1, LL2	COMPACT	st.w RG1, RG4, LL2	#Store Word : Store $t1 contents into effective memory word address
-st.w $t1,label+100000000	lu12i $1, LHPA	st.w RG1, $1, LLP	#Store Word : Store $t1 contents into effective memory word address
-st.w $t1,label+100000000($t2)	lu12i $1, LHPA	add.w $1, $1, RG6	st.w RG1, $1, LLP	#Store Word : Store $t1 contents into effective memory word address
+st.w $t1,100000000($t2)	lu12i.w $1, VH2	add.w $1, $1, RG4	st.w RG1, $1, VL2	#Store Word : Store $t1 contents into effective memory word address
+st.w $t1,label	lu12i.w $1, LH2	st.w RG1, $1, LL2	COMPACT	st.w RG1, $0, LL2	#Store Word : Store $t1 contents into memory word at label's address
+st.w $t1,label($t2)	lu12i.w $1, LH2	add.w $1, $1, RG4	st.w RG1, $1, LL2	COMPACT	st.w RG1, RG4, LL2	#Store Word : Store $t1 contents into effective memory word address
+st.w $t1,label+100000000	lu12i.w $1, LHPN	st.w RG1, $1, LLPU	#Store Word : Store $t1 contents into effective memory word address
+st.w $t1,label+100000000($t2)	lu12i.w $1, LHPN	add.w $1, $1, RG6	st.w RG1, $1, LLPU	#Store Word : Store $t1 contents into effective memory word address
 ####Branch branch pseudo-ops####
 
-jr $t1	jirl $0,RG1,0   #jirl $zero,$rd,0
+jr $t1	jirl $0,RG1,0   #jirl $zero,$rd,01
 ret(jr,$ra) jirl $0,$1,0  #jirl $ra,$zero,0
 
 bgt $t1,$t2,1000	blt RG2,RG1,VL3
@@ -203,4 +203,4 @@ bgez $t1,label	bge RG1,$0,LAB
 
 #####Load immediate#####
 
-li.w $t1,100000	lu12i.w $1,VHTL2	ori RG1, $1, VLT2	#Load a 32-bit immediate
+li.w $t1,100000	lu12i.w $1,VHL2	ori RG1, $1, VL2	#Load a 32-bit immediate
