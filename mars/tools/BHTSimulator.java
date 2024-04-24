@@ -203,7 +203,7 @@ public class BHTSimulator extends AbstractMarsToolAndApplication implements Acti
 		
 		// add output to log
 		m_gui.getTaLog().append("instruction " + strStmt + " at address 0x" + Integer.toHexString(address) + ", maps to index " + idx + "\n");
-		m_gui.getTaLog().append("branches to address 0x" + BHTSimulator.extractBranchAddress(stmt) + "\n");		
+		m_gui.getTaLog().append("branches to address 0x" + Integer.toHexString(BHTSimulator.extractBranchAddress(stmt)) + "\n");
 		m_gui.getTaLog().append("prediction is: " + (m_bhtModel.getPredictionAtIdx(idx) ? "take" : "do not take") + "...\n");
 		m_gui.getTaLog().setCaretPosition(m_gui.getTaLog().getDocument().getLength());
 				
@@ -246,17 +246,9 @@ public class BHTSimulator extends AbstractMarsToolAndApplication implements Acti
 	protected static boolean isBranchInstruction(ProgramStatement stmt) {
 		
 		int opCode = stmt.getBinaryStatement() >>> (32-6);
-		int funct = stmt.getBinaryStatement() & 0x1F;
-				
-		if (opCode == 0x01) {
-			if (0x00 <= funct && funct <= 0x07) return true; //  bltz, bgez, bltzl, bgezl
-			if (0x10 <= funct && funct <= 0x13) return true; // bltzal, bgezal, bltzall, bgczall			
-		}
 
-		if (0x04 <= opCode && opCode <= 0x07) return true; // beq, bne, blez, bgtz
-		if (0x14 <= opCode && opCode <= 0x17) return true; // beql, bnel, blezl, bgtzl
-		
-		return false;
+
+		return opCode >= 0b010110 && opCode <= 0b011011;
 	}
 	
 	
@@ -268,32 +260,19 @@ public class BHTSimulator extends AbstractMarsToolAndApplication implements Acti
 	 */	
 	protected static boolean willBranch(ProgramStatement stmt) {
 		int opCode = stmt.getBinaryStatement() >>> (32-6);
-		int funct = stmt.getBinaryStatement() & 0x1F;
-		int rs = stmt.getBinaryStatement() >>> (32-6-5) & 0x1F;
-		int rt = stmt.getBinaryStatement() >>> (32-6-5-5) & 0x1F;
+		int rd = stmt.getBinaryStatement() & 0x1F;
+		int rj = stmt.getBinaryStatement() >>> (32-5) & 0x1F;
 		
-		int valRS = RegisterFile.getRegisters()[rs].getValue();
-		int valRT = RegisterFile.getRegisters()[rt].getValue();
-					
-		
-		if (opCode == 0x01) {
-			switch (funct) {			
-			case 0x00: return valRS < 0; // bltz
-			case 0x01: return valRS >= 0; // bgez
-			case 0x02: return valRS < 0; // bltzl
-			case 0x03: return valRS >= 0; // bgezl			
-			}
-		}
+		int valRD = RegisterFile.getRegisters()[rd].getValue();
+		int valRJ = RegisterFile.getRegisters()[rj].getValue();
+
 
 		switch (opCode) {
-		case 0x04: return valRS == valRT;
-		case 0x05: return valRS != valRT;
-		case 0x06: return valRS <= 0;
-		case 0x07: return valRS >= 0;
-		case 0x14: return valRS == valRT;
-		case 0x15: return valRS != valRT;
-		case 0x16: return valRS <= 0;
-		case 0x17: return valRS >= 0;
+			case 0b010110: return valRJ == valRD; //BEQ
+			case 0b010111: return valRJ != valRD; //BNE
+			case 0b011000, 0b011010: return valRJ < valRD; //BLT BLTU
+			case 0b011001, 0b011011: return valRJ >= valRD;//BGE BGEU
+
 		}
 		
 		return true;
@@ -310,8 +289,55 @@ public class BHTSimulator extends AbstractMarsToolAndApplication implements Acti
 	 * @return the address of the instruction that is executed if the branch is taken
 	 */
 	protected static int extractBranchAddress(ProgramStatement stmt) {
-		short offset = (short)(stmt.getBinaryStatement() & 0xFFFF); 						
-		return stmt.getAddress() + (offset<<2) + 4;				
+		//这里要考虑branch的offset是负数的情况
+
+
+		int offset =parseBinToInt(stmt.getMachineStatement().substring(6,22)) ;   //(short)(opCode & 0xFFFF);
+		System.out.println(offset);
+		System.out.println(stmt.getAddress());
+		return stmt.getAddress() + (offset*4) + 4;
+	}
+
+	public static int parseBinToInt(String code){
+		int value = 0;
+
+		//if the number is positive
+		if(code.charAt(0)=='0'){
+			for(int i =code.length()-1; i >= 0; i--){
+				if("1".equals(code.substring(i,i+1))){
+					value = value + (int)Math.pow(2,code.length()-i-1);
+				}
+			}
+		}
+		//if the number is negative
+
+		else {
+			//lowbit 前按位取反
+			int lowbit=-1;
+			for (int i = code.length()-1; i >=0 ; i--) {
+				if(code.charAt(i)=='1'){
+					lowbit=i;
+					break;
+				}
+			}
+
+			StringBuilder sb=new StringBuilder(code);
+			for (int i = lowbit-1; i >=0; i--) {
+				if(code.charAt(i)=='0')
+					sb.setCharAt(i,'1');
+				else
+					sb.setCharAt(i,'0');
+			}
+			code=sb.toString();
+
+			for(int i =code.length()-1; i >= 0; i--){
+				if("1".equals(code.substring(i,i+1))){
+					value = value + (int)Math.pow(2,code.length()-i-1);
+				}
+			}
+			value=-value;
+		}
+		return value;
 	}
 	
 	
