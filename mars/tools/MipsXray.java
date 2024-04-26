@@ -669,12 +669,28 @@ class DatapathAnimation extends JPanel
 						 color=datapath_mapItem.getElementsByTagName("color_STOREtype");
 					 }
 				 }
+				 else if(format==BasicInstructionFormat.ONE_R_I20_TYPE){
+					 color=datapath_mapItem.getElementsByTagName("color_ONE_R_I20_type");
+
+				 }
 				 else if(format==(BasicInstructionFormat.JUMP_TYPE)){
 					 color=datapath_mapItem.getElementsByTagName("color_Jtype");
 				 }
-				 else{
+				 else if(format==BasicInstructionFormat.I26_TYPE){
+					 if(instructionCode.substring(0,6).matches("010100"))
+						 color=datapath_mapItem.getElementsByTagName("color_B");
+					 else if(instructionCode.substring(0,6).matches("010101"))
+						 color=datapath_mapItem.getElementsByTagName("color_BL");
+				 }
+				 else if (format==BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE){
 					 color=datapath_mapItem.getElementsByTagName("color_BRANCHtype");
 				 }
+				 else
+					 color=datapath_mapItem.getElementsByTagName("color_Itype");
+
+
+				 //Control总线的判断
+
 
 				 other_axis = datapath_mapItem.getElementsByTagName("other_axis");
 				 isMovingXaxis = datapath_mapItem.getElementsByTagName("isMovingXaxis");
