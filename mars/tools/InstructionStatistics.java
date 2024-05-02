@@ -244,7 +244,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
              return InstructionStatistics.CATEGORY_ALU;
          //ST LD
          if(opCode>=0b0010100000&&opCode<=0b0010101001)
-             return InstructionStatistics.CATEGORY_ALU;
+             return InstructionStatistics.CATEGORY_MEM;
          //BRANCH
            opCode=stmt.getBinaryStatement()>>>(32-6);
          if(opCode>=0b010110&&opCode<=0b011011)

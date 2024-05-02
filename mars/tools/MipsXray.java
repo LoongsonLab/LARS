@@ -1183,7 +1183,7 @@ class DatapathAnimation extends JPanel
 			 //initialize of immediate
 			 textVariable = new TextLayout(instructionCode.substring(6, 22), font, frc);
 			 g2d.setColor(Color.cyan);
-			 textVariable.draw(g2d, 145, 250);
+			 textVariable.draw(g2d, 25, 250);
 
 			 //rj label
 			 textVariable = new TextLayout("rj", fontTitle, frc);
@@ -1279,6 +1279,22 @@ class DatapathAnimation extends JPanel
 			 g2d.setColor(Color.black);
 			 textVariable.draw(g2d, 145, 130);
 		 }
+		 //Type of control signal labels
+/*		 textVariable = new TextLayout("Control Signals", fontTitle, frc);
+		 g2d.setColor(Color.red);
+		 textVariable.draw(g2d, 25, 440);
+
+		 textVariable = new TextLayout("Active", font, frc);
+		 g2d.setColor(Color.red);
+		 textVariable.draw(g2d, 25, 455);
+
+		 textVariable = new TextLayout("Inactive", font, frc);
+		 g2d.setColor(Color.gray);
+		 textVariable.draw(g2d, 75, 455);
+
+		 textVariable = new TextLayout("To see details of control units and register bank click inside the functional block", font, frc);
+		 g2d.setColor(Color.black);
+		 textVariable.draw(g2d, 400, 550);*/
 	 }
 	 //end of instruction subtitle...
 	 
