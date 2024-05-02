@@ -43,6 +43,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    import mars.mips.hardware.AddressErrorException;
    import mars.mips.hardware.Memory;
    import mars.mips.hardware.MemoryAccessNotice;
+   import mars.mips.instructions.BasicInstruction;
+   import mars.mips.instructions.BasicInstructionFormat;
 
 
 /**
@@ -224,40 +226,37 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     */	
        protected int getInstructionCategory(ProgramStatement stmt) {
       
-         int opCode = stmt.getBinaryStatement() >>> (32-6);
-         int funct = stmt.getBinaryStatement() & 0x1F;
-      
-         if (opCode == 0x00) {			
-            if (funct == 0x00 ) 
-               return InstructionStatistics.CATEGORY_ALU; // sll
-            if (0x02 <= funct && funct <= 0x07) 
-               return InstructionStatistics.CATEGORY_ALU; // srl, sra, sllv, srlv, srav
-            if (funct == 0x08 || funct == 0x09) 
-               return InstructionStatistics.CATEGORY_JUMP; // jr, jalr
-            if (0x10 <= funct && funct <= 0x2F) 
-               return InstructionStatistics.CATEGORY_ALU; // mfhi, mthi, mflo, mtlo, mult, multu, div, divu, add, addu, sub, subu, and, or, xor, nor, slt, sltu
-            return InstructionStatistics.CATEGORY_OTHER;			
+         int opCode = stmt.getBinaryStatement() >>> (32-17);
+         //对R操作而言
+         if(opCode>=0b0000000000010000&&opCode<=0b00000000001000011){
+             return InstructionStatistics.CATEGORY_ALU;
          }
-         if (opCode == 0x01) {
-            if (0x00 <= funct && funct <= 0x07) 
-               return InstructionStatistics.CATEGORY_BRANCH; // bltz, bgez, bltzl, bgezl
-            if (0x10 <= funct && funct <= 0x13) 
-               return InstructionStatistics.CATEGORY_BRANCH; // bltzal, bgezal, bltzall, bgczall
-            return InstructionStatistics.CATEGORY_OTHER;
+         if(opCode>=0b00000000001000100&&opCode<=0b00000000001000110){
+             return InstructionStatistics.CATEGORY_OTHER;
          }
-         if (opCode == 0x02 || opCode == 0x03) 
-            return InstructionStatistics.CATEGORY_JUMP; // j, jal
-         if (0x04 <= opCode && opCode <= 0x07) 
-            return InstructionStatistics.CATEGORY_BRANCH; // beq, bne, blez, bgtz
-         if (0x08 <= opCode && opCode <= 0x0F) 
-            return InstructionStatistics.CATEGORY_ALU; // addi, addiu, slti, sltiu, andi, ori, xori, lui
-         if (0x14 <= opCode && opCode <= 0x17) 
-            return InstructionStatistics.CATEGORY_BRANCH; // beql, bnel, blezl, bgtzl
-         if (0x20 <= opCode && opCode <= 0x26) 
-            return InstructionStatistics.CATEGORY_MEM; // lb, lh, lwl, lw, lbu, lhu, lwr
-         if (0x28 <= opCode && opCode <= 0x2E) 
-            return InstructionStatistics.CATEGORY_MEM; // sb, sh, swl, sw, swr
-      
+         if(opCode==0b00000000010000001||
+             opCode==0b00000000010001001||
+             opCode==0b00000000010010001)
+             return InstructionStatistics.CATEGORY_ALU;
+         //SI12
+           opCode=stmt.getBinaryStatement() >>> (32-10);
+         if(opCode>=0b0000001000&&opCode<=0b0000001111)
+             return InstructionStatistics.CATEGORY_ALU;
+         //ST LD
+         if(opCode>=0b0010100000&&opCode<=0b0010101001)
+             return InstructionStatistics.CATEGORY_ALU;
+         //BRANCH
+           opCode=stmt.getBinaryStatement()>>>(32-6);
+         if(opCode>=0b010110&&opCode<=0b011011)
+             return InstructionStatistics.CATEGORY_BRANCH;
+         //J
+         if(opCode>=0b010011&&opCode<=0b010101)
+             return InstructionStatistics.CATEGORY_JUMP;
+        //I20
+           opCode=stmt.getBinaryStatement()>>>(30-7);
+         if(opCode>>3==0b0001010||opCode>>3==0b0001110)
+               return InstructionStatistics.CATEGORY_ALU;
+
          return InstructionStatistics.CATEGORY_OTHER;
       }
    
