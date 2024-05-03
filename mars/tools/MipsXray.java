@@ -561,8 +561,8 @@ class DatapathAnimation extends JPanel
 	 public void loadHashMapValues(){
 		 importXmlStringData("/MipsXRayOpcode.xml",opcodeEquivalenceTable, "equivalence",  "bits", "mnemonic");
 		 importXmlStringData("/MipsXRayOpcode.xml", functionEquivalenceTable, "function_equivalence",  "bits", "mnemonic");
-		 importXmlStringData("/LoongArchXRayOpcode.xml", registerEquivalenceTable, "register_equivalence",  "bits", "mnemonic");
-	 	 importXmlDatapathMap("/LoongArchXRayOpcode.xml", "datapath_map");
+		 importXmlStringData("/LoongArchXRayOpcode(new).xml", registerEquivalenceTable, "register_equivalence",  "bits", "mnemonic");
+	 	 importXmlDatapathMap("/LoongArchXRayOpcode(new).xml", "datapath_map");
 	 }
 	 
 	 //import the list of opcodes of mips set of instructions
@@ -602,7 +602,7 @@ class DatapathAnimation extends JPanel
 			 Document doc = docBuilder.parse(getClass().getResource(xmlName).toString());
 			 Element root = doc.getDocumentElement();
 			 Element datapath_mapItem;
-			 NodeList index_vertex,  name, init, end,color = null, other_axis, isMovingXaxis, targetVertex, sourceVertex, isText ;
+			 NodeList index_vertex,  name, init, end,color, other_axis, isMovingXaxis, targetVertex, sourceVertex, isText ;
 			 NodeList datapath_mapList = root.getElementsByTagName(elementTree);
 			 //此处将datapath_map都读进去了
 			 for(int i = 0; i < datapath_mapList.getLength(); i++){ //extract the vertex of the xml input and encapsulate into the vertex object
@@ -648,48 +648,49 @@ class DatapathAnimation extends JPanel
 				  */
 				 var format= instruction.getInstructionFormat();
 				 //非control总线的判断
-				 if(i<100){
-					 if(format==(BasicInstructionFormat.TWO_R_TYPE)||
-							 format==(BasicInstructionFormat.THREE_R_TYPE)||
-							 format==(BasicInstructionFormat.FOUR_R_TYPE)){
-						 color=datapath_mapItem.getElementsByTagName("color_Rtype");
-						 //System.out.println("rType");
+				 if(format==(BasicInstructionFormat.TWO_R_TYPE)||
+						 format==(BasicInstructionFormat.THREE_R_TYPE)||
+						 format==(BasicInstructionFormat.FOUR_R_TYPE)){
+					 color=datapath_mapItem.getElementsByTagName("color_Rtype");
+					 //System.out.println("rType");
+				 }
+				 else if(format==(BasicInstructionFormat.TWO_R_I12_TYPE)){
+					 if(instructionCode.substring(0,10).matches("000000[0-1][0-1][0-1][0-1]")){
+						 color=datapath_mapItem.getElementsByTagName("color_Itype");
 					 }
-					 else if(format==(BasicInstructionFormat.TWO_R_I12_TYPE)){
-						 if(instructionCode.substring(0,10).matches("000000[0-1][0-1][0-1][0-1]")){
-							 color=datapath_mapItem.getElementsByTagName("color_Itype");
-						 }
-						 else if (instructionCode.substring(0,10).matches("0010100000")||
-								 instructionCode.substring(0,10).matches("0010100001")||
-								 instructionCode.substring(0,10).matches("0010100010")||
-								 instructionCode.substring(0,10).matches("001010100[0-1]")) {
-							 color=datapath_mapItem.getElementsByTagName("color_LOADtype");
-						 }
-						 else if(instructionCode.substring(0,10).matches("0010100100")||
-								 instructionCode.substring(0,10).matches("0010100101")||
-								 instructionCode.substring(0,10).matches("0010100110")){
-							 color=datapath_mapItem.getElementsByTagName("color_STOREtype");
-						 }
+					 else if (instructionCode.substring(0,10).matches("0010100000")||
+							 instructionCode.substring(0,10).matches("0010100001")||
+							 instructionCode.substring(0,10).matches("0010100010")||
+							 instructionCode.substring(0,10).matches("001010100[0-1]")) {
+						 color=datapath_mapItem.getElementsByTagName("color_LOADtype");
 					 }
-					 else if(format==BasicInstructionFormat.ONE_R_I20_TYPE){
-						 color=datapath_mapItem.getElementsByTagName("color_ONE_R_I20_type");
-
-					 }
-					 else if(format==(BasicInstructionFormat.JUMP_TYPE)){
-						 color=datapath_mapItem.getElementsByTagName("color_Jtype");
-					 }
-					 else if(format==BasicInstructionFormat.I26_TYPE){
-						 if(instructionCode.substring(0,6).matches("010100"))
-							 color=datapath_mapItem.getElementsByTagName("color_B");
-						 else if(instructionCode.substring(0,6).matches("010101"))
-							 color=datapath_mapItem.getElementsByTagName("color_BL");
-					 }
-					 else if (format==BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE){
-						 color=datapath_mapItem.getElementsByTagName("color_BRANCHtype");
+					 else if(instructionCode.substring(0,10).matches("0010100100")||
+							 instructionCode.substring(0,10).matches("0010100101")||
+							 instructionCode.substring(0,10).matches("0010100110")){
+						 color=datapath_mapItem.getElementsByTagName("color_STOREtype");
 					 }
 					 else
 						 color=datapath_mapItem.getElementsByTagName("color_Itype");
-
+				 }
+				 else if(format==BasicInstructionFormat.ONE_R_I20_TYPE){
+					 color=datapath_mapItem.getElementsByTagName("color_ONE_R_I20_type");
+				 }
+				 else if(format==(BasicInstructionFormat.JUMP_TYPE)){
+					 color=datapath_mapItem.getElementsByTagName("color_Jtype");
+				 }
+				 else if(format==BasicInstructionFormat.I26_TYPE){
+					 if(instructionCode.substring(0,6).matches("010100"))
+						 color=datapath_mapItem.getElementsByTagName("color_B");
+					 else if(instructionCode.substring(0,6).matches("010101"))
+						 color=datapath_mapItem.getElementsByTagName("color_BL");
+					 else
+						 color=datapath_mapItem.getElementsByTagName("color_Itype");
+				 }
+				 else if (format==BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE){
+					 color=datapath_mapItem.getElementsByTagName("color_BRANCHtype");
+				 }
+				 else{
+					 color=datapath_mapItem.getElementsByTagName("color_Itype");
 				 }
 
 				 other_axis = datapath_mapItem.getElementsByTagName("other_axis");
@@ -697,8 +698,9 @@ class DatapathAnimation extends JPanel
 				 targetVertex = datapath_mapItem.getElementsByTagName("target_vertex");
 				 isText = datapath_mapItem.getElementsByTagName("is_text");
 
-				 for(int j= 0; j < index_vertex.getLength(); j++){
 
+				 for(int j= 0; j < index_vertex.getLength(); j++){
+					 System.out.println(index_vertex.item(j).getTextContent());
 					 Vertex vert = new Vertex(
 							 Integer.parseInt(index_vertex.item(j).getTextContent()),
 							 Integer.parseInt(init.item(j).getTextContent()),
@@ -712,6 +714,7 @@ class DatapathAnimation extends JPanel
 					 vertexList.add(vert);
 				 }
 			 }
+			 System.out.println(vertexList.size());
 			 //loading matrix of control of vertex.
 			 outputGraph = new Vector<Vector<Vertex>>();
 			 vertexTraversed = new ArrayList<Vertex>();
