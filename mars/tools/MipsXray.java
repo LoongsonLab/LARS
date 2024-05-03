@@ -453,7 +453,7 @@ class DatapathAnimation extends JPanel
 	 private static final long serialVersionUID = -2681757800180958534L;
 
 	 //config variables
-	 private int PERIOD = 1;    // velocity of frames in ms
+	 private int PERIOD = 10;    // velocity of frames in ms
 	 private static final int PWIDTH = 1102;     // size of this panel
 	 private static final int PHEIGHT = 1162;
 	 private GraphicsConfiguration gc;
