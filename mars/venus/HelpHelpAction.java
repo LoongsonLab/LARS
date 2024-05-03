@@ -66,14 +66,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 */	  
        public void actionPerformed(ActionEvent e) {
          JTabbedPane tabbedPane = new JTabbedPane();
-         tabbedPane.addTab("MIPS", createMipsHelpInfoPanel());
-         tabbedPane.addTab("MARS", createMarsHelpInfoPanel());
-         tabbedPane.addTab("License", createCopyrightInfoPanel());
-         tabbedPane.addTab("Bugs/Comments", createHTMLHelpPanel("BugReportingHelp.html"));   
-         tabbedPane.addTab("Acknowledgements", createHTMLHelpPanel("Acknowledgements.html"));
-         tabbedPane.addTab("Instruction Set Song", createHTMLHelpPanel("MIPSInstructionSetSong.html"));
+         tabbedPane.addTab("LoongArch", createMipsHelpInfoPanel());
+         tabbedPane.addTab("LARS", createMarsHelpInfoPanel());
          // Create non-modal dialog. Based on java.sun.com "How to Make Dialogs", DialogDemo.java		
-         final JDialog dialog = new JDialog(mainUI, "MARS "+Globals.version+" Help");
+         final JDialog dialog = new JDialog(mainUI, "LARS "+Globals.version+" Help");
       	// assure the dialog goes away if user clicks the X
          dialog.addWindowListener(
                 new WindowAdapter() {
