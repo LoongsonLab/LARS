@@ -673,7 +673,6 @@ class DatapathAnimation extends JPanel
 					 }
 					 else if(format==BasicInstructionFormat.ONE_R_I20_TYPE){
 						 color=datapath_mapItem.getElementsByTagName("color_ONE_R_I20_type");
-
 					 }
 					 else if(format==(BasicInstructionFormat.JUMP_TYPE)){
 						 color=datapath_mapItem.getElementsByTagName("color_Jtype");
