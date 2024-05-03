@@ -1,16 +1,16 @@
 <html>
-<title>MARS 4.5 help contents
+<title>LARS 4.5 help contents
 </title>
 <body>
 <center>
-<h3>MARS - Mips Assembly and Runtime Simulator</h3>
+<h3>LARS - LoongArch Assembly and Runtime Simulator</h3>
 <h4>Release 4.5</h4>
-<h4>August 2014</h4>
+<h4>May 2024</h4>
 <h4>Interactive Debugging Features</h4>
 </center>
 
 <p>
-MARS provides many features for interactive debugging through its Execute pane.
+LARS provides many features for interactive debugging through its Execute pane.
 Features include:
 <ul>
 <li>In <i>Step</i> mode, the next instruction to be simulated is highlighted and
@@ -45,7 +45,7 @@ speed, the system may not respond immediately but it will respond.</li>
 <li>You have the ability to interactively step "backward" through program execution 
 one instruction at a time to "undo" execution steps.  It will buffer up to 2000 of the most 
 recent execution steps (this limit is stored in a properties file and can be changed).
-It will undo changes made to MIPS memory, registers or condition flags,
+It will undo changes made to LoongArch memory, registers or condition flags,
 but not console or file I/O.  This should be a great debugging aid.  
 It is available anytime execution is paused and at termination (even if terminated due to 
 exception).  
@@ -65,12 +65,12 @@ at a time (with scrolling) starting with the data segment base address (0x100100
 Navigation buttons are provided to change the display to the next 
 section of memory, the previous, or back to the initial (home) range.  A combo box is 
 also provided to view memory contents in the vicinity of the stack pointer 
-(contents of MIPS $sp register), global pointer (contents of MIPS $gp register),
+(contents of LoongArch $sp register), global pointer (contents of LoongArch $gp register),
 the heap base address (0x10040000), .extern globals (0x10000000),
 the kernel data segment (0x90000000), or memory-mapped IO (MMIO, 0xFFFF0000).
-<em>Starting with Mars 4.4,</em> raw text segment contents can also be displayed.</li>
+<em>Starting with Lars 4.4,</em> raw text segment contents can also be displayed.</li>
 
-<li>Contents of any data segment memory word and almost any MIPS register can be modified by
+<li>Contents of any data segment memory word and almost any LoongArch register can be modified by
 editing its displayed table cell.  Double-click on a cell to edit it and press the Enter key
 when finished typing the new value.  If you
 enter an invalid 32-bit integer, the word INVALID appears in the cell
@@ -108,7 +108,7 @@ can be by selecting it from the Settings menu.</li>
 
 <hr>
 <p>
-This document is available for printing on the MARS home page
+This document is available for printing on the LARS home page
 <tt><b>http://www.cs.missouristate.edu/MARS/</b></tt>.
 </body>
 </html>
