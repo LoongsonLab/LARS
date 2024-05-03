@@ -19,7 +19,7 @@
 <!ELEMENT register_equivalence (bits+, mnemonic+)>
 <!ELEMENT bits (#PCDATA)>
 <!ELEMENT mnemonic (#PCDATA)>
-<!ELEMENT datapath_map (num_vertex+, name+, init+, end+, color_Itype+, color_Rtype+, color_Jtype+, color_LOADtype+, color_STOREtype, color_BRANCHtype, other_axis+, isMovingXaxis+, target_vertex+, is_text+)>
+<!ELEMENT datapath_map (num_vertex+, name+, init+, end+, color_Itype+, color_Rtype+, color_Jtype+, color_LOADtype+, color_STOREtype,color_ONE_R_I20_type,color_B,color_BL,color_BRANCHtype, other_axis+, isMovingXaxis+, target_vertex+, is_text+)>
 <!ELEMENT num_vertex (#PCDATA)>
 <!ELEMENT init (#PCDATA)>
 <!ELEMENT end (#PCDATA)>
@@ -28,6 +28,9 @@
 <!ELEMENT color_Jtype (#PCDATA)>
 <!ELEMENT color_LOADtype (#PCDATA)>
 <!ELEMENT color_STOREtype (#PCDATA)>
+<!ELEMENT color_ONE_R_I20_type (#PCDATA)>
+<!ELEMENT color_B (#PCDATA)>
+<!ELEMENT color_BL (#PCDATA)>
 <!ELEMENT color_BRANCHtype (#PCDATA)>
 <!ELEMENT other_axis (#PCDATA)>
 <!ELEMENT isMovingXaxis (#PCDATA)>
@@ -453,6 +456,9 @@
 		<color_Jtype>255#255#0</color_Jtype>
 		<color_LOADtype>255#255#0</color_LOADtype>
 		<color_STOREtype>255#255#0</color_STOREtype>
+		<color_ONE_R_I20_type>255#255#0</color_ONE_R_I20_type>
+		<color_B>255#255#0</color_B>
+		<color_BL>255#255#0</color_BL>
 		<color_BRANCHtype>255#255#0</color_BRANCHtype>
 		<other_axis>70</other_axis>
 		<isMovingXaxis>false</isMovingXaxis>
