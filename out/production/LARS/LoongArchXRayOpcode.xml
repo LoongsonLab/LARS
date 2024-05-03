@@ -445,7 +445,7 @@
 		<bits>11111</bits>
 		<mnemonic>$s8</mnemonic>
 	</register_equivalence>
-	
+
 	<datapath_map>
 		<num_vertex>0</num_vertex>
 		<name>*Program_counter</name>
@@ -464,7 +464,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>1</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>1</num_vertex>
 		<name>*instMemOutput</name>
 		<init>810</init>
@@ -479,7 +479,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>2#3</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>2</num_vertex>
 		<name>*nodeInstDiv</name>
 		<init>136</init>
@@ -494,8 +494,8 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>4#12</target_vertex>
 		<is_text>false</is_text>
-	
-			
+
+
 		<num_vertex>3</num_vertex>
 		<name>*nodeInstTranslate</name>
 		<init>746</init>
@@ -510,7 +510,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>5####</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>4</num_vertex>
 		<name>nodeOffset</name>
 		<init>745</init>
@@ -525,7 +525,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>5#11</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>5</num_vertex>
 		<name>*nodeRj</name>
 		<init>730</init>
@@ -540,7 +540,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>6#10</target_vertex>
 		<is_text>false</is_text>
-				
+
 		<num_vertex>6</num_vertex>
 		<name>*nodeRk</name>
 		<init>715</init>
@@ -555,7 +555,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>7#9</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>7</num_vertex>
 		<name>*nodeRd</name>
 		<init>700</init>
@@ -570,7 +570,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>8</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>8</num_vertex>
 		<name>immOut</name>
 		<init>395</init>
@@ -585,7 +585,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>9####</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>9</num_vertex>
 		<name>rdOut</name>
 		<init>395</init>
@@ -600,7 +600,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>17#16</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>10</num_vertex>
 		<name>*rkOut</name>
 		<init>395</init>
@@ -615,7 +615,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>15</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>11</num_vertex>
 		<name>*rjOut</name>
 		<init>395</init>
@@ -630,7 +630,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>14</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>12</num_vertex>
 		<name>*offsetOut</name>
 		<init>395</init>
@@ -660,7 +660,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>18####</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>14</num_vertex>
 		<name>rjOut1</name>
 		<init>730</init>
@@ -675,7 +675,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>19</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>15</num_vertex>
 		<name>*MUXBInput1</name>
 		<init>715</init>
@@ -690,7 +690,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>16</num_vertex>
 		<name>*MUXBInput2</name>
 		<init>700</init>
@@ -705,7 +705,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>18</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>17</num_vertex>
 		<name>*MUXCInput2</name>
 		<init>700</init>
@@ -720,7 +720,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>20</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>18</num_vertex>
 		<name>*RegisterFileRA2</name>
 		<init>490</init>
@@ -735,7 +735,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>24#25</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>19</num_vertex>
 		<name>*RegisterFileRA1</name>
 		<init>470</init>
@@ -750,7 +750,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>20</num_vertex>
 		<name>*MUXCOutput</name>
 		<init>615</init>
@@ -765,7 +765,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>21</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>21</num_vertex>
 		<name>MUXCOutput1</name>
 		<init>490</init>
@@ -780,7 +780,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>22</target_vertex>
 		<is_text>false</is_text>
-	
+
 		<num_vertex>22</num_vertex>
 		<name>*MUXCOutput2</name>
 		<init>35</init>
@@ -795,7 +795,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>23</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>23</num_vertex>
 		<name>*RegisterFileWA1</name>
 		<init>1065</init>
@@ -810,7 +810,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>24</num_vertex>
 		<name>*RegisterFileRD1</name>
 		<init>790</init>
@@ -825,7 +825,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>42</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>25</num_vertex>
 		<name>RegisterFileRD2</name>
 		<init>790</init>
@@ -840,7 +840,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>43</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>26</num_vertex>
 		<name>*src1</name>
 		<init>615</init>
@@ -855,7 +855,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>28</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>27</num_vertex>
 		<name>*src2</name>
 		<init>615</init>
@@ -870,7 +870,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>28</num_vertex>
 		<name>*alu_res</name>
 		<init>395</init>
@@ -885,7 +885,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>29</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>29</num_vertex>
 		<name>*ALUOutput1</name>
 		<init>675</init>
@@ -900,7 +900,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>30</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>30</num_vertex>
 		<name>*MUXFInput1</name>
 		<init>155</init>
@@ -915,7 +915,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>31</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>31</num_vertex>
 		<name>*MUXFOutput</name>
 		<init>115</init>
@@ -930,7 +930,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>32</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>32</num_vertex>
 		<name>*MUXFOutput1</name>
 		<init>780</init>
@@ -945,7 +945,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>33</target_vertex>
 		<is_text>false</is_text>
-				
+
 		<num_vertex>33</num_vertex>
 		<name>*MUXFOutput2</name>
 		<init>50</init>
@@ -960,7 +960,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>34</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>34</num_vertex>
 		<name>*RegisterFileWD1</name>
 		<init>1050</init>
@@ -975,7 +975,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>35</num_vertex>
 		<name>*pcAddressOut</name>
 		<init>960</init>
@@ -990,7 +990,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>36</target_vertex>
 		<is_text>false</is_text>
-	
+
 		<num_vertex>36</num_vertex>
 		<name>*pcAddressOut1</name>
 		<init>358</init>
@@ -1005,7 +1005,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>37#</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>37</num_vertex>
 		<name>*pcAddressOut2</name>
 		<init>915</init>
@@ -1020,7 +1020,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>38</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>38</num_vertex>
 		<name>*ADDAInput1</name>
 		<init>403</init>
@@ -1035,7 +1035,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>39</target_vertex>
 		<is_text>false</is_text>
-	
+
 		<num_vertex>39</num_vertex>
 		<name>*seq_pc</name>
 		<init>365</init>
@@ -1050,7 +1050,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>40</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>40</num_vertex>
 		<name>*nextpc</name>
 		<init>295</init>
@@ -1065,7 +1065,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>41</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>41</num_vertex>
 		<name>pcInput</name>
 		<init>1107</init>
@@ -1080,7 +1080,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-			
+
 		<num_vertex>42</num_vertex>
 		<name>*MUXDInput1</name>
 		<init>720</init>
@@ -1095,7 +1095,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>26</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>43</num_vertex>
 		<name>*MUXEInput1</name>
 		<init>735</init>
@@ -1110,7 +1110,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>27</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>44</num_vertex>
 		<name>*pcInput</name>
 		<init>364</init>
@@ -1125,7 +1125,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>45</num_vertex>
 		<name>*RegisterFile</name>
 		<init>405</init>
@@ -1140,7 +1140,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>46</num_vertex>
 		<name>*SIG_CTRL_MUXB</name>
 		<init>414</init>
@@ -1155,7 +1155,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>47</num_vertex>
 		<name>*SIG_CTRL_MEMA1</name>
 		<init>417</init>
@@ -1170,7 +1170,7 @@
 		<isMovingXaxis>true</isMovingXaxis>
 		<target_vertex>0</target_vertex>
 		<is_text>false</is_text>
-	
+
 		<num_vertex>48</num_vertex>
 		<name>*nodeALUOutput</name>
 		<init>413</init>
@@ -1185,7 +1185,7 @@
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>28#</target_vertex>
 		<is_text>false</is_text>
-		
+
 		<num_vertex>98</num_vertex>
 		<name>READING</name>
 		<init>420</init>
@@ -1199,8 +1199,8 @@
 		<other_axis>450</other_axis>
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>0</target_vertex>
-		<is_text>true</is_text>	
-		
+		<is_text>true</is_text>
+
 		<num_vertex>99</num_vertex>
 		<name>ALUVALUE</name>
 		<init>400</init>
@@ -1214,8 +1214,8 @@
 		<other_axis>620</other_axis>
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>0</target_vertex>
-		<is_text>true</is_text>	
-		
+		<is_text>true</is_text>
+
 		<num_vertex>100</num_vertex>
 		<name>CP+4</name>
 		<init>400</init>
@@ -1229,8 +1229,8 @@
 		<other_axis>130</other_axis>
 		<isMovingXaxis>false</isMovingXaxis>
 		<target_vertex>0</target_vertex>
-		<is_text>true</is_text>	
-		
+		<is_text>true</is_text>
+
 		<num_vertex>101</num_vertex>
 		<name>WRITING</name>
 		<init>420</init>

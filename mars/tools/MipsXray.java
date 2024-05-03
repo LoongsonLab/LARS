@@ -453,7 +453,7 @@ class DatapathAnimation extends JPanel
 	 private static final long serialVersionUID = -2681757800180958534L;
 
 	 //config variables
-	 private int PERIOD = 5;    // velocity of frames in ms
+	 private int PERIOD = 1;    // velocity of frames in ms
 	 private static final int PWIDTH = 1102;     // size of this panel
 	 private static final int PHEIGHT = 1162;
 	 private GraphicsConfiguration gc;
@@ -700,7 +700,6 @@ class DatapathAnimation extends JPanel
 
 
 				 for(int j= 0; j < index_vertex.getLength(); j++){
-					 System.out.println(index_vertex.item(j).getTextContent());
 					 Vertex vert = new Vertex(
 							 Integer.parseInt(index_vertex.item(j).getTextContent()),
 							 Integer.parseInt(init.item(j).getTextContent()),
@@ -714,7 +713,6 @@ class DatapathAnimation extends JPanel
 					 vertexList.add(vert);
 				 }
 			 }
-			 System.out.println(vertexList.size());
 			 //loading matrix of control of vertex.
 			 outputGraph = new Vector<Vector<Vertex>>();
 			 vertexTraversed = new ArrayList<Vertex>();

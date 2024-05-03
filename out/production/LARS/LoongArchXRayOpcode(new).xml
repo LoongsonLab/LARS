@@ -1823,7 +1823,7 @@
         <color_Jtype>255#0#0</color_Jtype>
         <color_LOADtype>255#133#0</color_LOADtype>
         <color_STOREtype>255#133#0</color_STOREtype>
-        <color_ONE_R_I20_type>0#0#255</color_ONE_R_I20_type>
+        <color_ONE_R_I20_type>0#255#255</color_ONE_R_I20_type>
         <color_B>255#0#255</color_B>
         <color_BL>255#0#0</color_BL>
         <color_BRANCHtype>255#0#255</color_BRANCHtype>
@@ -2453,7 +2453,7 @@
         <color_Jtype>255#0#0</color_Jtype>
         <color_LOADtype>255#133#0</color_LOADtype>
         <color_STOREtype>255#133#0</color_STOREtype>
-        <color_ONE_R_I20_type>0#0#255</color_ONE_R_I20_type>
+        <color_ONE_R_I20_type>0#255#255</color_ONE_R_I20_type>
         <color_B>255#0#255</color_B>
         <color_BL>255#0#0</color_BL>
         <color_BRANCHtype>255#0#255</color_BRANCHtype>
@@ -2466,15 +2466,15 @@
         <name>*MUX4_Input5</name>
         <init>480</init>
         <end>472</end>
-        <color_Itype>255#0#0</color_Itype>
-        <color_Rtype>255#0#0</color_Rtype>
+        <color_Itype>255#133#0</color_Itype>
+        <color_Rtype>255#0#255</color_Rtype>
         <color_Jtype>255#0#0</color_Jtype>
         <color_LOADtype>255#133#0</color_LOADtype>
-        <color_STOREtype>255#0#0</color_STOREtype>
-        <color_ONE_R_I20_type>255#0#0</color_ONE_R_I20_type>
-        <color_B>255#0#0</color_B>
+        <color_STOREtype>255#133#0</color_STOREtype>
+        <color_ONE_R_I20_type>0#255#255</color_ONE_R_I20_type>
+        <color_B>255#0#255</color_B>
         <color_BL>255#0#0</color_BL>
-        <color_BRANCHtype>255#0#0</color_BRANCHtype>
+        <color_BRANCHtype>255#0#255</color_BRANCHtype>
         <other_axis>395</other_axis>
         <isMovingXaxis>true</isMovingXaxis>
         <target_vertex>0</target_vertex>
