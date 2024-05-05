@@ -1518,28 +1518,102 @@ class DatapathAnimation extends JPanel
 		 
 		 TextLayout actionInFunctionalBlock = new TextLayout(v.getName(), new Font("Verdana", Font.BOLD, 13), frc);
 		 g2d.setColor(Color.RED);
-		
-		 if(instructionCode.substring(0,6).matches("101[0-1][0-1][0-1]")
-				 &&!instructionCode.substring(0,6).matches("0001[0-1][0-1]")
+/*		 if(instructionCode.substring(0,6).matches("101[0-1][0-1][0-1]")//?浮点数指令?
+				 &&!instructionCode.substring(0,6).matches("0001[0-1][0-1]")//branch
 				 	&&!instructionCode.substring(0,6).matches("00001[0-1]")){//load instruction
 			 actionInFunctionalBlock = new TextLayout(" ", new Font("Verdana", Font.BOLD, 13), frc);
-		 }
+		 }*/
 
 		 //对ALU的指令选择
-		 if(v.getName().equals("ALUVALUE")){
-			 if( instructionCode.substring(0,6).equals("000000"))//R-type instruction
-				 actionInFunctionalBlock = new TextLayout(functionEquivalenceTable.get(instructionCode.substring(26,32)), new Font("Verdana", Font.BOLD, 13), frc);
-			else //other instructions 
-				actionInFunctionalBlock  = new TextLayout(opcodeEquivalenceTable.get(instructionCode.substring(0,6)), new Font("Verdana", Font.BOLD, 13), frc);
-		 }
+		 if(v.getName().equals("ALU_VALUE")){
+			 //op_add
+			 if(instructionCode.substring(0,17).matches("00000000000100000")||//add.w
+			 	instructionCode.substring(0,10).matches("0000001010")||//addi.w
+			 	(instructionCode.substring(0,10).matches("0010100000")||//load instruction
+				 instructionCode.substring(0,10).matches("0010100001")||
+				 instructionCode.substring(0,10).matches("0010100010")||
+				 instructionCode.substring(0,10).matches("001010100[0-1]"))||
+			    (instructionCode.substring(0,10).matches("0010100100")||
+				 instructionCode.substring(0,10).matches("0010100101")||
+				 instructionCode.substring(0,10).matches("0010100110"))||//store instruction
+				 instructionCode.substring(0,6).matches("010011")||//JIRL
+				 instructionCode.substring(0,6).matches("010101")
+			 	){
+				 actionInFunctionalBlock = new TextLayout("op_add", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_sub
+			 else if(instructionCode.substring(0,17).matches("00000000000100010")){//sub.w
+				 actionInFunctionalBlock = new TextLayout("op_sub", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_slt
+			 else if(instructionCode.substring(0,17).matches("00000000000100100")||//slt
+			 	instructionCode.substring(0,10).matches("0000001000")){//slti
+				 actionInFunctionalBlock = new TextLayout("op_slt", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_sltu
+			 else if(instructionCode.substring(0,17).matches("00000000000100101")||//sltu
+			    instructionCode.substring(0,10).matches("0000001001")){//sltui
+				 actionInFunctionalBlock = new TextLayout("op_sltu", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_and
+			 else if(instructionCode.substring(0,17).matches("00000000000101001")||//and
+			 	instructionCode.substring(0,10).matches("0000001101")){//andi
+				 actionInFunctionalBlock = new TextLayout("op_and", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_nor
+			 else if(instructionCode.substring(0,17).matches("00000000000101000")){//nor
+				 actionInFunctionalBlock = new TextLayout("op_nor", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_or
+			 else if(instructionCode.substring(0,17).matches("00000000000101010")||//or
+			 	instructionCode.substring(0,10).matches("0000001110")){//ori
+				 actionInFunctionalBlock = new TextLayout("op_or", new Font("Verdana", Font.BOLD, 13), frc);
 
+			 }
+			 //op_xor
+			 else if(instructionCode.substring(0,17).matches("00000000000101011")||//xor
+					 instructionCode.substring(0,10).matches("0000001111")){//xori
+				 actionInFunctionalBlock = new TextLayout("op_xor", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_sll
+			 else if(instructionCode.substring(0,17).matches("00000000000101110")||//sll.w
+					 instructionCode.substring(0,14).matches("00000000010000")){//slli.w
+				 actionInFunctionalBlock = new TextLayout("op_sll", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_srl
+			 else if(instructionCode.substring(0,17).matches("00000000000101111")||//srl.w
+					 instructionCode.substring(0,14).matches("00000000010001")){//srli.w
+				 actionInFunctionalBlock = new TextLayout("op_srl", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_sra
+			 else if(instructionCode.substring(0,17).matches("00000000000110000")||//sra.w
+					 instructionCode.substring(0,14).matches("00000000010010")){//srai.w
+				 actionInFunctionalBlock = new TextLayout("op_sra", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //op_lui
+			 else if(instructionCode.substring(0,7).matches("0001010")){
+				 actionInFunctionalBlock = new TextLayout("op_lui", new Font("Verdana", Font.BOLD, 13), frc);
+			 }
+			 //nop
+			 else
+				 actionInFunctionalBlock = new TextLayout(" ", new Font("Verdana", Font.BOLD, 13), frc);
+		 }
 		 //跳转指令
-		 if(instructionCode.substring(0,6).matches("0001[0-1][0-1]")&& v.getName().equals("CP+4")) //branch code
+		 if((instructionCode.substring(0,6).matches("010011")||
+			 instructionCode.substring(0,6).matches("0101[0-1][0-1]")||
+			 instructionCode.substring(0,6).matches("0110[0-1][0-1]"))
+			 && v.getName().equals("PC+4")) //branch code
 			 actionInFunctionalBlock = new TextLayout("PC+OFFSET", new Font("Verdana", Font.BOLD, 13), frc);
 
 		 //LOAD指令
+		 //0 0 1 0 1 0 0 0 0 0
+		 //0010100010
 		 if(v.getName().equals("WRITING")){
-			 if(!instructionCode.substring(0,6).matches("100[0-1][0-1][0-1]"))
+			 //不是load类指令的就不能writing
+			 if(!(instructionCode.substring(0,10).matches("0010100000")||
+					 instructionCode.substring(0,10).matches("0010100001")||
+					 instructionCode.substring(0,10).matches("0010100010")||
+					 instructionCode.substring(0,10).matches("001010100[0-1]")) )
 				 actionInFunctionalBlock = new TextLayout(" ", new Font("Verdana", Font.BOLD, 13), frc); 
 		 }
 		 if(v.isActive() == true){
