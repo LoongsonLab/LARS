@@ -623,7 +623,7 @@
         <color_BRANCHtype>0#255#255</color_BRANCHtype>
         <other_axis>557</other_axis>
         <isMovingXaxis>true</isMovingXaxis>
-        <target_vertex>0</target_vertex>
+        <target_vertex>121</target_vertex>
         <is_text>false</is_text>
 
         <num_vertex>10</num_vertex>
@@ -1631,7 +1631,7 @@
         <color_BRANCHtype>0#255#0</color_BRANCHtype>
         <other_axis>137</other_axis>
         <isMovingXaxis>false</isMovingXaxis>
-        <target_vertex>0#50</target_vertex>
+        <target_vertex>0#50#123</target_vertex>
         <is_text>false</is_text>
 
         <num_vertex>66</num_vertex>
@@ -1811,7 +1811,7 @@
         <color_BRANCHtype>255#0#0</color_BRANCHtype>
         <other_axis>400</other_axis>
         <isMovingXaxis>false</isMovingXaxis>
-        <target_vertex>0</target_vertex>
+        <target_vertex>124</target_vertex>
         <is_text>false</is_text>
 
         <num_vertex>76</num_vertex>
@@ -2063,7 +2063,7 @@
         <color_BRANCHtype>255#0#0</color_BRANCHtype>
         <other_axis>521</other_axis>
         <isMovingXaxis>true</isMovingXaxis>
-        <target_vertex>0</target_vertex>
+        <target_vertex>122</target_vertex>
         <is_text>false</is_text>
 
         <num_vertex>90</num_vertex>
@@ -2623,6 +2623,79 @@
         <isMovingXaxis>false</isMovingXaxis>
         <target_vertex>64</target_vertex>
         <is_text>false</is_text>
+
+        <num_vertex>121</num_vertex>
+        <name>READING</name>
+        <init>592</init>
+        <end>498</end>
+        <color_Itype>128#128#128</color_Itype>
+        <color_Rtype>128#128#128</color_Rtype>
+        <color_Jtype>255#0#0</color_Jtype>
+        <color_LOADtype>128#128#128</color_LOADtype>
+        <color_STOREtype>128#128#128</color_STOREtype>
+        <color_ONE_R_I20_type>128#128#128</color_ONE_R_I20_type>
+        <color_B>255#0#0</color_B>
+        <color_BL>255#0#0</color_BL>
+        <color_BRANCHtype>255#0#0</color_BRANCHtype>
+        <other_axis>420</other_axis>
+        <isMovingXaxis>false</isMovingXaxis>
+        <target_vertex>0</target_vertex>
+        <is_text>true</is_text>
+
+        <num_vertex>122</num_vertex>
+        <name>WRITING</name>
+        <init>592</init>
+        <end>498</end>
+        <color_Itype>128#128#128</color_Itype>
+        <color_Rtype>128#128#128</color_Rtype>
+        <color_Jtype>255#0#0</color_Jtype>
+        <color_LOADtype>128#128#128</color_LOADtype>
+        <color_STOREtype>128#128#128</color_STOREtype>
+        <color_ONE_R_I20_type>128#128#128</color_ONE_R_I20_type>
+        <color_B>255#0#0</color_B>
+        <color_BL>255#0#0</color_BL>
+        <color_BRANCHtype>255#0#0</color_BRANCHtype>
+        <other_axis>420</other_axis>
+        <isMovingXaxis>false</isMovingXaxis>
+        <target_vertex>0</target_vertex>
+        <is_text>true</is_text>
+
+        <num_vertex>123</num_vertex>
+        <name>PC+4</name>
+        <init>630</init>
+        <end>585</end>
+        <color_Itype>128#128#128</color_Itype>
+        <color_Rtype>128#128#128</color_Rtype>
+        <color_Jtype>255#0#0</color_Jtype>
+        <color_LOADtype>128#128#128</color_LOADtype>
+        <color_STOREtype>128#128#128</color_STOREtype>
+        <color_ONE_R_I20_type>128#128#128</color_ONE_R_I20_type>
+        <color_B>255#0#0</color_B>
+        <color_BL>255#0#0</color_BL>
+        <color_BRANCHtype>255#0#0</color_BRANCHtype>
+        <other_axis>138</other_axis>
+        <isMovingXaxis>false</isMovingXaxis>
+        <target_vertex>0</target_vertex>
+        <is_text>true</is_text>
+
+        <num_vertex>124</num_vertex>
+        <name>ALU_VALUE</name>
+        <init>300</init>
+        <end>260</end>
+        <color_Itype>128#128#128</color_Itype>
+        <color_Rtype>128#128#128</color_Rtype>
+        <color_Jtype>255#0#0</color_Jtype>
+        <color_LOADtype>128#128#128</color_LOADtype>
+        <color_STOREtype>128#128#128</color_STOREtype>
+        <color_ONE_R_I20_type>128#128#128</color_ONE_R_I20_type>
+        <color_B>255#0#0</color_B>
+        <color_BL>255#0#0</color_BL>
+        <color_BRANCHtype>255#0#0</color_BRANCHtype>
+        <other_axis>428</other_axis>
+        <isMovingXaxis>false</isMovingXaxis>
+        <target_vertex>0</target_vertex>
+        <is_text>true</is_text>
+
     </datapath_map>
 
 </mipsXray_data>

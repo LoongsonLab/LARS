@@ -174,8 +174,8 @@ st.w $t1,label+100000000	lu12i.w $1, LHPN	st.w RG1, $1, LLPU	#Store Word : Store
 st.w $t1,label+100000000($t2)	lu12i.w $1, LHPN	add.w $1, $1, RG6	st.w RG1, $1, LLPU	#Store Word : Store $t1 contents into effective memory word address
 ####Branch branch pseudo-ops####
 
-jr $t1	jirl $0,RG1,0   #jirl $zero,$rd,01
-ret(jr,$ra) jirl $0,$1,0  #jirl $ra,$zero,0
+jr $t1	jirl $0,RG1,0	#jirl $zero,$rd,0
+#ret(jr,$ra) jirl $0,$1,0  #jirl $ra,$zero,0
 
 bgt $t1,$t2,1000	blt RG2,RG1,VL3
 bgt $t1,$t2,label	blt RG2,RG1,LAB

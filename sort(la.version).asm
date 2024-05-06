@@ -89,4 +89,4 @@ exit1:
          ld.w $s3, $sp,12          # restore $s3 from stack
          ld.w $ra, $sp,16           # restore $ra from stack
          addi.w $sp,$sp, 20       # restore stack pointer
-         #jirl $zero,$ra,0                # return to calling routine
+         jr $ra               # return to calling routine
