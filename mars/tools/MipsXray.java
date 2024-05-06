@@ -1281,21 +1281,17 @@ class DatapathAnimation extends JPanel
 			 textVariable.draw(g2d, 145, 130);
 		 }
 		 //Type of control signal labels
-/*		 textVariable = new TextLayout("Control Signals", fontTitle, frc);
+		 textVariable = new TextLayout("Control Signals", fontTitle, frc);
 		 g2d.setColor(Color.red);
-		 textVariable.draw(g2d, 25, 440);
+		 textVariable.draw(g2d, 25, 70);
 
 		 textVariable = new TextLayout("Active", font, frc);
 		 g2d.setColor(Color.red);
-		 textVariable.draw(g2d, 25, 455);
+		 textVariable.draw(g2d, 25, 85);
 
 		 textVariable = new TextLayout("Inactive", font, frc);
 		 g2d.setColor(Color.gray);
-		 textVariable.draw(g2d, 75, 455);
-
-		 textVariable = new TextLayout("To see details of control units and register bank click inside the functional block", font, frc);
-		 g2d.setColor(Color.black);
-		 textVariable.draw(g2d, 400, 550);*/
+		 textVariable.draw(g2d, 75, 85);
 	 }
 	 //end of instruction subtitle...
 	 
@@ -1770,7 +1766,7 @@ class DatapathAnimation extends JPanel
 
 	@Override
 	public void mouseClicked(MouseEvent e) {
-		
+/*
 	 	PointerInfo a = MouseInfo.getPointerInfo();
 	 	//limpar a imagem do painel e iniciar o detalhe da unidade funcional.
 
@@ -1791,7 +1787,7 @@ class DatapathAnimation extends JPanel
 	 		buildMainDisplayArea("ALUcontrol.png");
 	 		FunctionUnitVisualization fu = new FunctionUnitVisualization(instructionBinary, aluControl);
 	 		fu.run();
-	 	}
+	 	}*/
 	 	
 	}
 
