@@ -31,7 +31,8 @@ deliverParam:
 #s1==j
 #s2==v 地址初始值
 #s3==Length
-sort:    addi.w $sp,$sp, -20      # make room on stack for 5 registers
+sort:   
+	 addi.w $sp,$sp, -20      # make room on stack for 5 registers
          st.w $ra,  $sp,16        # save $ra on stack
          st.w $s3,  $sp,12        # save $s3 on stack
          st.w $s2,  $sp,8         # save $s2 on stack
@@ -50,13 +51,13 @@ for1tst:
          addi.w $s1, $s0, -1      # j = i – 1
          
          #记录当前的key=array[i]
-         slli.w $t5,$s0,2
-         add.w $t6,$t5,$s2
-         ld.w $t7,$t6,0
+         slli.w $t5,$s0,2   #将i*4,计算偏移量
+         add.w $t6,$t5,$s2  #计算偏移后的地址
+         ld.w $t7,$t6,0     #将地址中的数据加载到t7中
          
 for2tst: 
 	#第二层循环
-	slti $t0, $s1, 0        # $t0 = 1 if $s1 < 0 (j < 0)
+	 slti $t0, $s1, 0        # $t0 = 1 if $s1 < 0 (j < 0)
          bne  $t0, $zero, exit2  # go to exit2 if $s1 < 0 (j < 0)
          slli.w  $t1, $s1, 2        # $t1 = j * 4
          add.w  $t2, $s2, $t1      # $t2 = v + (j * 4)
@@ -83,7 +84,7 @@ exit2:
          b    for1tst            # jump to test of outer loop
 exit1:  
 	#还原现场
-         ld.w $s0, $sp,0  # restore $s0 from stack
+         ld.w $s0, $sp,0        # restore $s0 from stack
          ld.w $s1, $sp,4         # restore $s1 from stack
          ld.w $s2, $sp,8          # restore $s2 from stack
          ld.w $s3, $sp,12          # restore $s3 from stack
