@@ -11,8 +11,8 @@ CLASS_FILES := $(patsubst %.java,%.class,$(JAVA_FILES))
 # class_files:
 	# echo $(CLASS_FILES)
 	
-Mars.jar: all
-	jar cmf mainclass.txt Mars.jar PseudoOps.txt Config.properties Syscall.properties Settings.properties mainclass.txt MipsXRayOpcode.xml registerDatapath.xml controlDatapath.xml ALUcontrolDatapath.xml  Mars.java Mars.class images mars
+Lars.jar: all
+	jar cmf mainclass.txt Lars.jar PseudoOps.txt Config.properties Syscall.properties Settings.properties mainclass.txt MipsXRayOpcode.xml registerDatapath.xml controlDatapath.xml ALUcontrolDatapath.xml  Lars.java Lars.class images lars
 
 
 all: $(CLASS_FILES)
@@ -23,7 +23,7 @@ all: $(CLASS_FILES)
 
 
 run: 
-	java -jar Mars.jar
+	java -jar Lars.jar
 
 clear : clear.sh
 	./clear.sh
