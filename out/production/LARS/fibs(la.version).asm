@@ -1,51 +1,53 @@
 .data
-fibs: .word 0:12
-size: .word 12
- .text
- 
- la $t0,fibs # 加载f0初始地址到t0
- la $t5,size # 加载fib长度到t5
- ld.w $t5,$t5,0 # ld.w $t5, $t5,0 # 
- li.w $t2, 1 #
- st.w $t2,$t0,0# Fibs[0] = 1 a[10] a+10*4
- st.w $t2,$t0,4# Fibs[1] = 1 fibs[3]
- addi.w $t1, $t5, -2 # $t1 = $t5(size) - 2 ਖ਼$t1֢ԅ counter
-loop: 
- ld.w $t3,$t0,0  # $t3 = Fibs[n] 
- ld.w $t4,$t0,4 # $t4 = Fibs[n+1]
- add.w $t2, $t3, $t4 # $t2 = Fibs[n] + Fibs[n+1]
- st.w $t2, $t0,8 # Store Fibs[n+2] = Fibs[n] + Fibs[n+1]
- addi.w $t0, $t0, 4 # ਖ਼Fibጱ baseے࣎ࣈӞӻ word
- addi.w $t1, $t1, -1 # counter -1 
- bgtz $t1, loop # counterӧԅᵭڞ jumpک loop҅ᖀᖅ஗ሾ
- la $a0, fibs # փ݇اٴ॓ғload fibsහᕟ࣎ࣈ҅ਂනࣁ $a0Ӿ
- add.w $a1, $zero, $t5 # փ݇اٴ॓ғ$a1 = $t5
- b print # call ᬦᑕprint 
- 
-exit:
- li.w $a7, 10 # $v0 = 10
- syscall 0
- # printᬌڊᬦᑕ
- .data
-space:.ascii " " # ᬌڊහਁጱᳵᵍ
-head: .ascii "The Fibonacci numbers are:\n"
- .text
-print:
- add.w $t0, $zero, $a0 # $t0 = $a0(Fibsහᕟጱ base࣎ࣈ )
- add.w $t1, $zero, $a1 # $t1 = $a1 ֢ԅcounter
- la $a7, head # load ᬌڊਁᒧጱ࣎ࣈ҅ਂනࣁ$a0Ӿ
- li.w $a7, 4 # $v0 = 4
- syscall 0
-#஗ሾ୏ত 
-out: 
- ld.w $a0, $t0,0 
- li.w $a7, 1 
- syscall 0
- la $a0, space 
- li.w $a7, 4 
- syscall 0
- addi.w $t0, $t0, 4 # ݸ࣎ࣈᑏӞӻword
- addi.w $t1, $t1, -1 # counter - 1
- bgtz $t1, out # counterӧԅᵭڞ jumpک out҅ᖀᖅ஗ሾ
- b exit
+    fibs: .word 0:12       # 定义一个存储斐波那契数的数组，初始化为12个元素的0
+    size: .word 12         # 定义一个存储数组大小的变量，值为12
+.text
+    la $t0, fibs           # 将fibs数组的起始地址加载到寄存器$t0
+    la $t5, size           # 将size变量的地址加载到寄存器$t5
+    ld.w $t5, $t5, 0       # 将size变量的值加载到寄存器$t5（数组的小）
+    li.w $t2, 1            # 将立即数1加载到寄存器$t2
+    st.w $t2, $t0, 0       # fibs[0] = 1
+    st.w $t2, $t0, 4       # fibs[1] = 1
+    addi.w $t1, $t5, -2    # 将size减2存储到寄存器$t1（作为循环计数器）
 
+loop:
+    ld.w $t3, $t0, 0       # $t3 = fibs[n]
+    ld.w $t4, $t0, 4       # $t4 = fibs[n+1]
+    add.w $t2, $t3, $t4    # $t2 = fibs[n] + fibs[n+1]
+    st.w $t2, $t0, 8       # Store fibs[n+2] = fibs[n] + fibs[n+1]
+    addi.w $t0, $t0, 4     # 将$t0的值加4，指向数组的下一个元素
+    addi.w $t1, $t1, -1    # 将循环计数器$t1减1
+    bgtz $t1, loop         # 如果循环计数器$t1大于0，跳转到loop继续循环
+    la $a0, fibs           # 将fibs数组的起始地址加载到寄存器$a0
+    add.w $a1, $zero, $t5  # 将$t5（数组大小）加载到寄存器$a1
+    b print                # 跳转到print标签
+
+# print标签下的代码用于打印斐波那契数的标题
+.data
+    head: .asciz "The Fibonacci numbers are:"   # 定义斐波那契数的标题字符串
+    space:.asciz " \n"                          # 定义一个字符串，包含一个空格
+.text
+
+print:
+    add.w $t0, $zero, $a0  # 将$a0的值（fibs数组的地址）加载到寄存器$t0
+    add.w $t1, $zero, $a1  # 将$a1的值（数组大小）加载到寄存器$t1
+
+# out标签下的代码用于逐个打印斐波那契数
+out:
+    la $a0, head           # 将标题字符串的地址加载到寄存器$a7
+    li.w $a7, 4            # 设置系统调用号为4（打印字符串）
+    syscall 0
+    ld.w $a0, $t0, 0       # 将$t0指向的数组元素的值加载到寄存器$a0
+    li.w $a7, 1
+    syscall 0
+    la $a0, space          # 将空格字符串的地址加载到寄存器$a0
+    li.w $a7, 4
+    syscall 0
+    addi.w $t0, $t0, 4
+    addi.w $t1, $t1, -1
+    bgtz $t1, out
+    b exit                 # 如果所有斐波那契数都已打印完毕，则跳转到exit标签退出程序
+
+exit:
+    li.w $a7,10            # 设置系统调用号为10（退出程序）
+    syscall 0              # 执行系统调用
