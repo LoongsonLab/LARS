@@ -26,7 +26,7 @@
 
 ​	Lars沿用Mars的java.swing的图形库进行设计，依据该图形库，Lars的开发框架为**MVC（Model View Controller）**设计框架，即将Lars主要分成模型，视图，控制器三部分进行开发。
 
-![image-20240502175204011](C:.\picture\MVC框架图.png)
+![image-20240502175204011](.\picture\MVC框架图.png)
 
 ### 3.设计物理框架
 

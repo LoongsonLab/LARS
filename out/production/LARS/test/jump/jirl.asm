@@ -14,7 +14,7 @@ nop
 loop:
 nop
 jirl $zero,$zero,1000
-jirl $zero,$zero,10000
+jirl $zero,$zero,1000
 jirl $zero,$zero,1000
 nop
 

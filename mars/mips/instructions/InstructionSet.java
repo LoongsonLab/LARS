@@ -701,7 +701,7 @@ public class InstructionSet {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
 
-                        RegisterFile.updateRegister(operands[0], RegisterFile.getProgramCounter() + 4);
+                        RegisterFile.updateRegister(operands[0], RegisterFile.getProgramCounter());
                         processJump(RegisterFile.getValue( operands[1]) + (operands[2] << 2));
 
                      }
