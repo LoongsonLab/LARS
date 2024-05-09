@@ -34,14 +34,14 @@ size: .word 12
  
  
  la $t8,fibs        #将fibs的地址加载到t8中
- lw $t0,($t8)  #将t8地址处的值赋给t0
- lw $t1,-256   #将-256对应的地址中数据赋给t1
+ ld.w $t0,($t8)  #将t8地址处的值赋给t0
+ ld.w $t1,-256   #将-256对应的地址中数据赋给t1
  #lw $t2,256
- lw $t3,0x10010000
- lw $t4,4($t8)
- lw $t5,0x10010030($zero)
- lw $t6,fibs
+ ld.w $t3,0x10010000
+ ld.w $t4,4($t8)
+ ld.w $t5,0x10010030($zero)
+ ld.w $t6,fibs
  la $t0,4
- lw $t7,fibs($t0)
- lw $t8,fibs + 4
- lw $x,fibs+4($t0)
+ ld.w $t7,fibs($t0)
+ ld.w $t8,fibs + 4
+ ld.w $x,fibs+4($t0)
