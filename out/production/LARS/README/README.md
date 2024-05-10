@@ -259,6 +259,140 @@ Lars的主要扩展功能来自于Mars的tool工具，此工具栏包含多种�
 
 1.指令集测试
 
+算术运算测试：
+
+```LoongArch
+addi.w $a0,$a0,2047  #a0 = 0x000007ff = 2047
+addi.w $a1,$a1,-2048 #a1 = 0xfffff800 
+add.w $a2,$a1,$a0    #a2 = 0xffffffff 
+addi.w $a3,$a3,2046  #a3 = 0x000007fe = 2046
+sub.w $a4,$a0,$a3    #a4 = 0x00000001 = 2047 - 2046 = 1
+mul.w $a5,$a0,$a4    #a5 = 0x000007ff = 2047 * 1 = 2047
+addi.w $a6,$a6,1023  #a6 = 0x000003ff = 1023
+div.w $a7,$a3,$a6    #a7 = 0x00000002 = 2046 / 1023 = 2
+```
+
+逻辑运算测试：
+
+```LoongArch
+#首先设置$a0 = 0x0000f0f0
+#首先设置$a1 = 0x00f00ff0
+and $a2,$a0,$a1     #a2 = a0 and a1 = 0x000000f0
+or $a3,$a0,$a1      #a3 = a0 or a1 = 0x00f0fff0
+nor $a4,$a2,$a3     #a2 = a0 nor a1 = 0xff0f000f
+xor $a5,$a0,$a1     #a2 = a0 xor a1 = 0x00f0ff00
+andi $a6,$a0,2047   #a2 = a0 and 0x000007ff = 0x000000f0
+ori $a7,$a0,2047    #a2 = a0 or 0x000007ff = 0x0000f7ff
+```
+
+移位运算测试：
+
+```LoongArch
+addi.w $t0,$t0,2047    #设置t0的初值t0 = 0x000007ff
+addi.w $a0,$a0,3       #设置偏移量a0 = 3
+sll.w $t1,$t0,$a0      #逻辑左移3位，得t1 = 0x00003ff8
+srl.w $t2,$t1,$a0      #逻辑右移3位，得t2 = 0x000007ff
+sra.w $t3,$t0,$a0      #算术右移3位，得t1 = 0x000000ff
+
+slli.w $t4,$t0,3       #逻辑左移3位，得t1 = 0x00003ff8
+srli.w $t5,$t4,3       #逻辑右移3位，得t2 = 0x000007ff
+srai.w $t6,$t0,3       #算术右移3位，得t1 = 0x000000ff
+```
+
+无条件跳转测试：
+
+```
+.text 
+addi.w $t0,$t0,1   #设置t0的初值t0 = 1
+addi.w $t1,$t1,1   #设置t1的初值t1 = 1
+b part1            #跳转到part1
+
+part3:
+	addi.w $t0,$t0,3    #t0 = t0 + 3 = 5
+	b exit1             #跳转到exit1
+	
+part2:
+	addi.w $t1,$t1,2    #t1 = t1 + 2 = 3
+	jirl $t2,$ra,0      #返回part1  
+	
+part1:	
+	addi.w $t0,$t0,1    #t0 = t0 + 1 = 2
+	bl part2
+	addi.w $t0,$t0,1    #t0 = t0 + 1 = 3
+	addi.w $t0,$t0,1    #t0 = t0 + 1 = 4
+exit1:
+
+```
+
+有条件跳转测试：
+
+```
+.text 
+addi.w $t0,$t0,1   #设置t0的初值t0 = 1
+addi.w $t1,$t1,1   #设置t1的初值t1 = 1
+beq $t0,$t1,part1  #t0和t1相等就跳转到part1
+
+part3:
+	addi.w $t0,$t0,3    #t0 = t0 + 3 = 5
+	bne $t0,$t1,exit1  #t0和t1不相等就跳转到exit1
+	
+part1:	
+	addi.w $t0,$t0,1    #t0 = t0 + 1 = 2
+	bge $t0,$t1,part2   #如果t0大于t1就跳转到part2
+	
+part2:
+	addi.w $t1,$t1,2    #t1 = t1 + 2 = 3
+	blt $t0,$t1,part3    #如果t0小于t1就跳转到part3
+	
+exit1:
+
+```
+
+存储和读取测试：
+
+```
+.data 
+	arrays:          #定义一个数组arrays[2]
+	.word 0:2
+
+.text
+	la $a0,arrays     #将数组的地址加载到a0
+	addi.w $t0,$t0,1  #设置t0的初值t0 = 1
+	addi.w $t1,$t1,2  #设置t1的初值t1 = 2
+	
+	st.w $t0,$a0,0    #将t0中的值存储到arrays[0]中
+	st.w $t1,$a0,4    #将t0中的值存储到arrays[1]中
+	
+	ld.w $t2,$a0,0    #将arrays[0]中的值加载到t2中 t2 = 1  
+	ld.w $t3,$a0,4	  #将arrays[1]中的值加载到t3中 t3 = 2
+```
+
+伪指令测试：
+
+```
+.data
+fibs: .word 0 : 12
+ .text
+ li $t0,-4            #加载有符号数   t0 = 0xfffffffc
+ li $t1,0x00000f0f    #加载无符号数   t1 = 0x00000f0f
+ li $t2,0x0f0f0f0f    #加载32位立即数 t2 = 0x0f0f0f0f
+ 
+ la $t3($t0)         #将t0中的地址加载到t3中             t3= 0xfffffffc
+ la $t4,-4           #将有符号立即数看作一个地址加载到t4中 t4 = 0xfffffffc
+ la $t5,0x0f0f0f0f   #将32位立即数看作一个地址加载到t5中  t5 = 0x0f0f0f0f
+ la $t6,fibs         #将fibs的地址加载到t6中            t6 = 0x10010000
+ 
+ st.w $t0,($t6)   #将t0寄存器中的数据储存到t6的地址中 t6中是fibs第一个地址  fibs[0] = 0xfffffffc
+ st.w $t0,-256    #将t0寄存器中的数据存储到-256对应的地址中               (-256) = 0xfffffffc
+ st.w $t1,0x10010004 #将t1寄存器中的数据储存到fibs第二个地址中            fibs[1] = 0x00000f0f
+ st.w $t2,8($t6)   #将t7寄存器中的数据储存到fibs第三个地址中              fibs[2] = 0x0f0f0f0f
+
+ ld.w $a0,($t6)       #将fibs[0]地址处的值赋给a0           a0 = 0xfffffffc
+ ld.w $a1,-256        #将-256对应的地址中数据赋给a1         a1 = 0xfffffffc
+ ld.w $a2,4($t6)      #将fibs[1]中的值赋给a2              a2 = 0x00000f0f
+
+```
+
 
 
 2.程序编写测试
