@@ -334,7 +334,7 @@ beq $t0,$t1,part1  #t0和t1相等就跳转到part1
 
 part3:
 	addi.w $t0,$t0,3    #t0 = t0 + 3 = 5
-	bne $t0,$t1,exit1  #t0和t1不相等就跳转到exit1
+	bne $t0,$t1,exit1   #t0和t1不相等就跳转到exit1
 	
 part1:	
 	addi.w $t0,$t0,1    #t0 = t0 + 1 = 2
@@ -342,7 +342,7 @@ part1:
 	
 part2:
 	addi.w $t1,$t1,2    #t1 = t1 + 2 = 3
-	blt $t0,$t1,part3    #如果t0小于t1就跳转到part3
+	blt $t0,$t1,part3   #如果t0小于t1就跳转到part3
 	
 exit1:
 
@@ -397,7 +397,150 @@ fibs: .word 0 : 12
 
 2.程序编写测试
 
+斐波那契数列测试：
+```
+.data
+    fibs: .word 0:12       # 定义一个存储斐波那契数的数组，初始化为12个元素的0
+    size: .word 12         # 定义一个存储数组大小的变量，值为12
+.text
+    la $t0, fibs           # 将fibs数组的起始地址加载到寄存器$t0
+    la $t5, size           # 将size变量的地址加载到寄存器$t5
+    ld.w $t5, $t5, 0       # 将size变量的值加载到寄存器$t5（数组的小）
+    li.w $t2, 1            # 将立即数1加载到寄存器$t2
+    st.w $t2, $t0, 0       # fibs[0] = 1
+    st.w $t2, $t0, 4       # fibs[1] = 1
+    addi.w $t1, $t5, -2    # 将size减2存储到寄存器$t1（作为循环计数器）
 
+loop:
+    ld.w $t3, $t0, 0       # $t3 = fibs[n]
+    ld.w $t4, $t0, 4       # $t4 = fibs[n+1]
+    add.w $t2, $t3, $t4    # $t2 = fibs[n] + fibs[n+1]
+    st.w $t2, $t0, 8       # Store fibs[n+2] = fibs[n] + fibs[n+1]
+    addi.w $t0, $t0, 4     # 将$t0的值加4，指向数组的下一个元素
+    addi.w $t1, $t1, -1    # 将循环计数器$t1减1
+    bgtz $t1, loop         # 如果循环计数器$t1大于0，跳转到loop继续循环
+    la $a0, fibs           # 将fibs数组的起始地址加载到寄存器$a0
+    add.w $a1, $zero, $t5  # 将$t5（数组大小）加载到寄存器$a1
+    b print                # 跳转到print标签
+
+# print标签下的代码用于打印斐波那契数的标题
+.data
+    head: .asciz "The Fibonacci numbers are:"   # 定义斐波那契数的标题字符串
+    space:.asciz " \n"                          # 定义一个字符串，包含一个空格
+.text
+
+print:
+    add.w $t0, $zero, $a0  # 将$a0的值（fibs数组的地址）加载到寄存器$t0
+    add.w $t1, $zero, $a1  # 将$a1的值（数组大小）加载到寄存器$t1
+
+# out标签下的代码用于逐个打印斐波那契数
+out:
+    la $a0, head           # 将标题字符串的地址加载到寄存器$a7
+    li.w $a7, 4            # 设置系统调用号为4（打印字符串）
+    syscall 0
+    ld.w $a0, $t0, 0       # 将$t0指向的数组元素的值加载到寄存器$a0
+    li.w $a7, 1
+    syscall 0
+    la $a0, space          # 将空格字符串的地址加载到寄存器$a0
+    li.w $a7, 4
+    syscall 0
+    addi.w $t0, $t0, 4
+    addi.w $t1, $t1, -1
+    bgtz $t1, out
+    b exit                 # 如果所有斐波那契数都已打印完毕，则跳转到exit标签退出程序
+
+exit:
+    li.w $a7,10            # 设置系统调用号为10（退出程序）
+    syscall 0              # 执行系统调用
+
+```
+
+插入排序算法测试：
+
+```
+.data
+	arrays:.word 0:12        # 定义数组arrays，包含12个4字节的元素
+.text
+	la $a6,arrays            # 将数组arrays的地址加载到寄存器$a6
+
+getLength:
+	li.w $a7, 5              # 设置系统调用号为5，这里假设5是读取数组长度的系统调用
+	syscall 0                # 执行系统调用
+	move $t0, $a0            # 将数组长度存储到$t0
+	li.w $a2 0               # 设置计时器初始值
+	move $a3 $a6             # 设置偏移量初始值
+
+getNumber:
+	beq $a2, $t0, deliverParam  # 如果读取完成 就进入排序
+	li.w $a7 5                  # 读取数据
+	syscall 0
+	st.w $a0, $a3, 0         # 将数组存储到内存中
+	addi.w $a3, $a3, 4       # 偏移量+4
+	addi.w $a2, $a2, 1       # 计数+1
+	b getNumber              # 继续循环
+
+deliverParam:
+	move $a0, $a6            # 将数组的地址加载到$a0
+	move $a1, $t0            # 将数组长度加载到$a1
+	b sort                   # 跳转到sort
+
+#s0==i，s1==j，s2==v 地址初始值，s3==Length
+sort:
+    addi.w $sp, $sp, -20     # 为存储寄存器值在栈上分配空间
+    st.w $ra, $sp, 16        # 将返回地址$ra压栈保存
+    st.w $s3, $sp, 12        # 将$s3压栈保存
+    st.w $s2, $sp, 8
+    st.w $s1, $sp, 4
+    st.w $s0, $sp, 0
+
+    move $s2, $a0            # 将数组地址$a0保存到$s2
+    move $s3, $a1
+    li.w $s0, 0              # 初始化外层循环变量i为0
+
+for1tst:  	#第一层循环
+    slt  $t0, $s0, $s3       # if $s0 < $s3 (i < n) $t0 = 1
+    beq  $t0, $zero, exit1    # if $t0 == 0, 即外层循环结束, 则跳转到exit1
+    addi.w $s1, $s0, -1      # j = i – 1
+    #记录当前的key=array[i]
+    slli.w $t5, $s0, 2       # $t5 = $s0 * 4
+    add.w $t6, $t5, $s2
+    ld.w $t7, $t6, 0
+
+for2tst:       #第二层循环
+    slti $t0, $s1, 0         # $t0 = 1 if $s1 < 0 (j < 0)
+    bne $t0, $zero, exit2    # if $s1 < 0，即内层循环结束，则跳转到exit2
+    slli.w $t1, $s1, 2       # $t1 = j * 4
+    add.w $t2, $s2, $t1      # $t2 = v + (j * 4)
+    ld.w $t3, $t2, 0         # $t3 = v[j]
+    ld.w $t4, $t2, 4         # $t4 = v[j + 1]
+    slt $t0, $t4, $t3        # if $t4 < $t3 (v[j + 1] < v[j]) $t0 = 1
+    beq $t0, $zero, exit2    # if $t4 >= $t3，即无需交换，则跳转到exit2
+    bl swap                  # 调用swap过程进行交换
+    addi.w $s1, $s1, -1      # j–-
+    b for2tst                # 继续内层循环
+
+swap:
+	st.w $t3, $t2, 4         # 将$t3存储到v[j + 1] 
+	st.w $t4, $t2, 0         # 将$t4存储到v[j]
+	jr $ra                   # 返回到调用swap的地方
+
+exit2:
+    addi.w $s0, $s0, 1       # i++
+    slli.w $t5, $s1, 2
+    add.w $t5, $t5, $s2
+    st.w $t7, $t5, 4         # 将key存储到array[j+1]
+    b for1tst                # 继续外层循环
+
+exit1:
+	#还原现场
+    ld.w $s0, $sp, 0         # 从栈中恢复$s0
+    ld.w $s1, $sp, 4
+    ld.w $s2, $sp, 8
+    ld.w $s3, $sp, 12
+    ld.w $ra, $sp, 16
+    addi.w $sp, $sp, 20
+    #jirl $zero,$ra, 0       # return to calling routine
+```
 
 3.前端显示测试
 

@@ -26,7 +26,6 @@ loop:
     add.w $a1, $zero, $t5
     b 0
 
-# print标签下的代码用于打印斐波那契数的标题
 .data
     head: .asciz "The Fibonacci numbers are:"
     space:.asciz " \n"
