@@ -231,9 +231,9 @@ public class InstructionCounter extends AbstractLarsToolAndApplication {
 				istc[6].counterType++;
 			else if(format==BasicInstructionFormat.JUMP_TYPE)
 				istc[7].counterType++;
-			else if(format==BasicInstructionFormat.ONE_R_I20_TYPE)
-				istc[8].counterType++;
 			else if(format==BasicInstructionFormat.ONE_R_I21_TYPE)
+				istc[8].counterType++;
+			else if(format==BasicInstructionFormat.ONE_R_I20_TYPE)
 				istc[9].counterType++;
 			else if(format==BasicInstructionFormat.I26_TYPE)
 				istc[10].counterType++;
