@@ -556,8 +556,8 @@ class DatapathAnimation extends JPanel
 	 public void loadHashMapValues(){
 		 importXmlStringData("/LoongArchXRayOpcode.xml",opcodeEquivalenceTable, "equivalence",  "bits", "mnemonic");
 		 importXmlStringData("/LoongArchXRayOpcode.xml", functionEquivalenceTable, "function_equivalence",  "bits", "mnemonic");
-		 importXmlStringData("/LoongArchXRayOpcode(new).xml", registerEquivalenceTable, "register_equivalence",  "bits", "mnemonic");
-	 	 importXmlDatapathMap("/LoongArchXRayOpcode(new).xml", "datapath_map");
+		 importXmlStringData("/LoongArchXRayOpcode.xml", registerEquivalenceTable, "register_equivalence",  "bits", "mnemonic");
+	 	 importXmlDatapathMap("/LoongArchXRayOpcode.xml", "datapath_map");
 	 }
 	 
 	 //import the list of opcodes of loongarch set of instructions
