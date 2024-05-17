@@ -62,9 +62,14 @@ Lars作为本地运行的汇编模拟器，只涉及到用户本身的计算机�
 
 ##### 1.JDK版本：
 
+```
 java version "20.0.1" 2023-04-18
 Java(TM) SE Runtime Environment (build 20.0.1+9-29)
 Java HotSpot(TM) 64-Bit Server VM (build 20.0.1+9-29, mixed mode, sharing)
+```
+
+
+
 ##### 2.IDE环境：
 
 ```
@@ -104,7 +109,6 @@ Lars沿用了Mars的编译和程序模拟运行的过程，并在其基础上对
 基于Mars对MIPS的伪指令实现，Lars为了便于程序的开发和LoongArch汇编的教学，也对Lars添加了对伪指令的支持。
 
 Lars的伪指令的具体实现方式是：
-
 
 1.在编译阶段识别伪指令
 
