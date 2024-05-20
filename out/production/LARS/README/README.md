@@ -11,28 +11,28 @@
 
 ## 2. 比赛题目分析和相关资料调研
 
-### 比赛题目分析：
+### 2.1比赛题目分析
 
 本次比赛的目标是为Mars增添对LoongArch架构的支持，并实现部分或全部LoongArch指令集，以支持Mars的大部分特性。
 
-### 相关资料调研：
+### 2.2相关资料调研
 
-* > 《汇编语言（基于 LoongArch 指令系统）》[^1]教材结合 LoongArch 指令集，从计算机系统的角度阐述了汇编语言的理解和应用以及描述了计算机系统的组成及硬、软件的关系。
+* > 《CPU 设计实战：LoongArch 版》[^1]教材结合 LoongArch 指令集，从计算机系统的角度阐述了汇编语言的理解和应用以及描述了计算机系统的组成及硬、软件的关系。
   >
-* > 龙芯开源社区[^2]和相关Gitee项目为开发者提供了交流和合作的平台，促进了LoongArch生态的健康发展.
+* > 龙芯开源社区[^2]和相关Gitee项目为开发者提供了交流和合作的平台，促进了LoongArch生态的健康发展。
   >
-* > LoongArch指令集具有RISC特征，采用定长指令和规整的编码格式，融合了MIPS和RISC-V的优点.
+* > LoongArch指令集具有RISC特征，采用定长指令和规整的编码格式，融合了MIPS和RISC-V的优点。
   >
 * > 为实现LoongArch支持，开发者可以参考LoongArch指令集手册，了解指令集的详细信息和使用方法。
   >
 
 ## 3. 系统框架设计
 
-### 1.设计逻辑框架
+### 3.1设计逻辑框架
 
 ![Lars汇编模拟器](.\picture\Lars汇编模拟器.png)
 
-### 2.设计开发框架
+### 3.2设计开发框架
 
 
 Lars沿用Mars的java.swing的图形库进行设计，依据该图形库，Lars的开发框架为**MVC（Model View Controller）**设计框架，即将Lars主要分成模型，视图，控制器三部分进行开发。
@@ -41,7 +41,7 @@ Lars沿用Mars的java.swing的图形库进行设计，依据该图形库，Lars�
 
 ![image-20240502175204011](.\picture\MVC框架图.png)
 
-### 3.设计物理框架
+### 3.3设计物理框架
 
 
 Lars作为本地运行的汇编模拟器，只涉及到用户本身的计算机。
@@ -50,17 +50,19 @@ Lars作为本地运行的汇编模拟器，只涉及到用户本身的计算机�
 
 ## 4. 开发计划
 
-### 1.需求分析和设计阶段：
+### 4.1 需求分析和设计阶段
 
-1. 将支持MIPS的汇编模拟器Mars进行底层代码的修改，改成支持LoongArch32位精简指令集的Lars汇编模拟器。
-2. 对Mars的部分如数据通路模拟，分支跳转记录等拓展工具进行修改，将其修改成支持LoongArch32位精简指令集的拓展工具。
-3. 结合LoongArch32位精简指令集，修改Mars的帮助文档，注释等，便于其对LoongArch的汇编教学。
+4.1.1 将支持MIPS的汇编模拟器Mars进行底层代码的修改，改成支持LoongArch32位精简指令集的Lars汇编模拟器。
 
-### 2.核心功能开发阶段：
+4.1.2 对Mars的部分如数据通路模拟，分支跳转记录等拓展工具进行修改，将其修改成支持LoongArch32位精简指令集的拓展工具。
 
-#### 1.环境搭建：
+4.1.3 结合LoongArch32位精简指令集，修改Mars的帮助文档，注释等，便于其对LoongArch的汇编教学。
 
-##### 1.JDK版本：
+### 4.2 核心功能开发阶段
+
+#### 4.2.1 环境搭建
+
+##### 4.2.1.1 JDK版本
 
 ```
 java version "20.0.1" 2023-04-18
@@ -68,43 +70,70 @@ Java(TM) SE Runtime Environment (build 20.0.1+9-29)
 Java HotSpot(TM) 64-Bit Server VM (build 20.0.1+9-29, mixed mode, sharing)
 ```
 
-
-
-##### 2.IDE环境：
+##### 4.2.1.2 IDE环境
 
 ```
 IntelliJ IDEA 2023.1.3
 ```
 
-##### 3.Mars版本:
+#### 4.2.2 LoongArch32精简指令集支持
 
-
-#### 2.LoongArch32精简指令集支持
-
-##### 1.指令格式:
+##### 4.2.2.1 指令格式
 
 
 指令集的格式根据LoongArch32精简指令集文档信息进行实现，分为9种典型的指令集格式，但对部分指令格式与典型的指令集格式有所不同，所以在编码的过程中，为其增加额外的指令格式符。
+[^LoongArch32位精简指令集的9种典型指令格式]: ![LoongArch32位精简指令集的9种典型指令格式](.\picture\9种典型指令格式.png)
+开发过程中的指令格式代码实现：
 
+```java
+    public static final BasicInstructionFormat TWO_R_TYPE = new BasicInstructionFormat();
+    public static final BasicInstructionFormat THREE_R_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat FOUR_R_TYPE= new BasicInstructionFormat();
 
+    public static final BasicInstructionFormat TWO_R_I8_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat TWO_R_I12_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat TWO_R_I14_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat TWO_R_I16_TYPE= new BasicInstructionFormat();
 
-##### 2.指令语句
+    public static final BasicInstructionFormat TWO_R_I16_BRANCH_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat JUMP_TYPE= new BasicInstructionFormat();
 
+    public static final BasicInstructionFormat ONE_R_I21_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat ONE_R_I20_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat I26_TYPE= new BasicInstructionFormat();
+    public static final BasicInstructionFormat SYSCALL= new BasicInstructionFormat();
+```
+
+##### 4.2.2.2 指令语句
 
 对于不同的指令集语句，Lars实现了对其：样例描述、机器码、语句作用、语句格式等性质的描述。
 
-
-##### 3.指令模拟
+##### 4.2.2.3 指令模拟
 
 Lars沿用了Mars的编译和程序模拟运行的过程，并在其基础上对LoongArch的支持作了修改。
 
 在编译的过程中，编译器会对文本进行拆分，区分.text域的指令和.data域的变量。然后对指令语句进行拆分，对语句的变量，编译器助记符等进行具体意义的转述，将其转换为初步的汇编语句，然后再对初步的汇编语句转换为二进制机器码，最后进行程序的组装和执行。
 
 在指令的模拟过程中，单个指令在编写时就赋予了其功能的模拟过程，例如下图所示的指令	$add.w $
+```java
+            new BasicInstruction("add.w $t1,$t2,$t3",//指令语句描述
+                  "Addition without overflow : set $t1 to ($t2 add  $t3) no overflow",//指令功能描述
+                  BasicInstructionFormat.THREE_R_TYPE,//指令格式
+                  "00000000000100000 ccccc bbbbb aaaaa",//机器码格式
+                  new SimulationCode() {//模拟实现
+                     public void simulate(ProgramStatement statement) throws ProcessingException {
+                        int[] operands = statement.getOperands();
+                        int t2 = RegisterFile.getValue(operands[2]);
+                        int t1 = RegisterFile.getValue(operands[1]);
+                        int sum = t1 + t2;
+                        RegisterFile.updateRegister(operands[0], sum);
+                     }
+                  })
+```
 
 其获取原指令中的rk,rj中的值，然后将rk,rj中的值求和用以更新rd的值。实现了3R求和操作指令。
 
-##### 4.伪指令实现
+##### 4.2.2.4 伪指令实现
 
 基于Mars对MIPS的伪指令实现，Lars为了便于程序的开发和LoongArch汇编的教学，也对Lars添加了对伪指令的支持。
 
@@ -112,11 +141,7 @@ Lars的伪指令的具体实现方式是：
 
 1.在编译阶段识别伪指令
 
-
-
 2.对伪指令的操作进行实际指令集指令的拆分
-
-
 
 3.实现拆分后的指令集指令以实现伪指令
 
@@ -128,69 +153,116 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 **nop**(null instruction)	**jirl**(Return the function call) ...
 
 其中部分伪指令来自于LoongArch官方文档
+[^官方文档所提供的伪指令]: ![image-20240427121551399](.\picture\伪指令.png)
 
 部分指令沿用Mars的写法，但对其进行LoongArch化的修改。
 
-#### 3.用户界面开发：
+#### 4.2.5 中断和例外
+
+##### 4.2.5.1 控制状态寄存器(CSR)
+
+​	由于LARS是软件层面的应用，所以只对汇编程序中可能出现的中断和例外进行处理。因此只选择三个CSR进行中断和例外的处理。
+
+###### 4.2.5.1.1 CSR.ESTAT
+
+​	记录进入中断和异常后的状态，利用Ecode和EsubCode记录中断和例外的类型。
+
+例外状态寄存器定义
+
+![CSR.ESTAT定义](.\picture\CSR.ESTAT.png)
+
+Ecode编码定义
+
+![Ecode-1](C:\Users\18316\IdeaProjects\Lars\README\picture\Ecode-1.png)
+
+![Ecode-2](C:\Users\18316\IdeaProjects\Lars\README\picture\Ecode-2.png)
+
+###### 4.2.5.1.2 CSR.ERA
+
+​	在发生例外后，将发生的指令PC记录到CSR.ERA。
+
+例外返回地址寄存器定义
+
+![CSR.ERA](.\picture\CSR.ERA.png)
+
+###### 4.2.5.1.3 CSR.BADV
+
+​	在与地址相关的中断发生后，将错误的地址位置放入CSR.BADV寄存器。
+
+出错虚地址寄存器定义
+
+![CSR.BADV](.\picture\CSR.BADV.png)
+
+##### 4.2.5.2 中断例外前端显示
+
+​	在中断和例外发生的时候，更新CSR的内容，并且显示。
+
+​	如下图是一个ADEM例外。
+
+![ADEM](.\picture\ADEM.png)
+
+​	同时在运行终端同时显示错误指令位置和中断类型。
+
+![ADEM-OI](.\picture\ADEM-OI.png)
+
+#### 4.2.4 用户界面开发
 
 开发用户友好的界面，包括代码编辑器和模拟器控制面板。
 
-### 3.调试和性能优化阶段：
 
-#### 1.调试
 
-##### 1.单元调试
+### 4.3调试和性能优化阶段
+
+#### 4.3.1调试
+
+##### 4.3.1.1 单元调试
 
 
 对Lars的程序最小可测单位进行单元的调试，对主要修改代码功能的函数方法和类定义进行分析调试，测试代码的鲁棒性和可行性。
 
 
-##### 2.集成调试
+##### 4.3.1.2 集成调试
 
 
 在单元调试完成验收的基础上，对各单元的集成单位进行调试。将部分模块进行组合的测试，比如在Lars中，对指令集所相关的指令执行模拟，指令编译，指令编写等模块进行集成的测试，从而发现不同模块中是否存在接口的错误和冲突。
 
 
-##### 3.系统调试
+##### 4.3.1.3 系统调试
 
 
 在集成调试完成验收的基础上，对各模块进行组合测试。在本项目中，主要分成前端和后端的系统测试：后端中主要测试汇编程序编译，执行，输出以及硬件的模拟过程代码的测试；前端中主要测试GUI的显示以及前后端接口的测试。
 
-
-
 在该调试过程中，事先编写一定数量的LoongArch汇编程序进行系统的测试，在测试的过程中关注指令的执行情况，程序的运行状态，实时关注前后端是否有接口冲突和错误。
 
 
-##### 4.用户验收调试
+##### 4.3.1.4 用户验收调试
 
 
 在所有代码测试完成的基础上，程序进行试运行，邀请一些学习汇编语言的学生和教师进行试用。在用户的验收反馈中获取程序在代码测试过程中未发现的问题，从而进行及时的修改和更正。
 
 
 
-#### 2.性能优化
+#### 4.3.2性能优化
 
-##### 1.代码优化
+##### 4.3.2.1代码优化
 
 
 对程序进行代码层面的优化，减少不必要的运算，运用算法和数据结构以减少内存的分配和时间的占用。
 
-
-
 比如在指令集的遍历中，可以事先对指令数组进行哈希化，在哈希表中查询指令，可以优化指令的编译速度。
 
 
-##### 2.并发与并行
+##### 4.3.2.2并发与并行
 
 
 对程序进行并发和并行的优化
 
 
-### 4.扩展功能开发阶段：
+### 4.4 扩展功能开发阶段：
 
 扩展功能的开发基于Java的swing图形库，并且沿用了AbstractMarsToolAndApplication抽象类作为此类功能与用户编写的LoongArch汇编程序进行接口连接，监听程序执行，使拓展功能工具能够实时根据指令运行而进行相应功能的运行。
 
-#### 1.BHT simulator
+#### 4.4.1 BHT simulator
 
 ##### 功能分析
 在程序执行的过程中，记录分支指令的执行，对每一条分支指令进行跳转目标和分支的次数、准确性的记录。
@@ -198,39 +270,42 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 在汇编程序运行的过程中，利用指令集的格式判断当前指令是否属于分支指令，若是分支指令，则读取该指令的目标地址，并且记录跳转地址；进而判断跳转地址是否被占用，若未被占用，则跳转成功。
 ##### 调试
 
-#### 2.Instruction counter
+#### 4.4.2 Instruction counter
 
 ##### 功能分析
 读取当前指令，根据指令的类型进行计数，并且计算指令在已执行指令中数目的占比，然后显示。
 ##### 实现
 在汇编程序运行的过程中，利用指令集的格式判断当前指令属于何种指令，然后将对应的指令数目增加并显示。
 
-#### 3.Instruction statistics
+#### 4.4.3 Instruction statistics
 
 ##### 功能分析
 读取当前指令，根据指令所调用的硬件方式进行计数。
 ##### 实现
 在汇编程序运行的过程中，根据当前指令所调用的主要器件进行分析，然后将对应的器件调用增加并显示。
 
-#### 4.Floating point representation
+#### 4.4.4 Floating point representation
 
 ##### 功能分析
 展示浮点数的754表示，显示机器码。
 ##### 实现
 将浮点数的机器表示进行读取和显示。
 
-#### 5.LoongArch Xrays:
+#### 4.4.5 LoongArch Xray:
 
 ##### 功能分析
 根据不同的指令的数据通路，实现指令数据通路的动画模拟；并且拆分指令机器码，显示指令的具体实现和编码。
 ##### 实现
 1. 数据通路动画：
     数据通路动画由以下部分组成：在xml中定义线段顶点；读取线段顶点的坐标和绘图颜色数据；根据线段顶点的坐标数据，绘制在背景图相应坐标绘制相应的线段。
+    
+    
+    
 2. 指令集拆分：
     指令集拆分游由以下部分组成: 对指令集拆分成九种格式(Load,Store,Branch,Jump,3_R等);根据不同类型指令的机器码拆分成操作码段和立即数段或寄存器段等；根据相应的拆分，显示该码段所对应的具体含义(操作码、立即数、寄存器等)；并且翻译指令的具体实现作用。
 
 
-### 5.需求文档编写阶段：
+### 4.5 需求文档编写阶段：
 
 1.需求文档目标
 
@@ -240,11 +315,11 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 
 ## 5. 比赛过程中的重要进展
 
-### 1.项目确立
+### 5.1 项目确立
 
 ​		经过了细致而精密的讨论后，我们发现我们高校的汇编教学系统一直受限于国外，没有自己的汇编教学系统用于教学，这对我们未来的发展是非常不利的。对此，我们小组决定开发一个LoongArch汇编教学系统，用于高校日常的汇编教学。这个系统将易于上手，对新手足够的友好，快速掌握基本概念后就可以开始探索汇编语言的奥秘，大大降低了学生的学业压力。
 
-### 2.主要指令集的实现
+### 5.2 主要指令集的实现
 
 ​		经过几个星期的奋斗，我们终于完成了指令集的编写。我们的指令集主要包括算术运算指令、逻辑运算指令、移位运算指令、转移指令和存储访存指令。这些指令完全可以囊括我们日常教学中的所有指令，非常完整。我们指令的实现都是通过java代码编程得到。以下是一些实现的例子：
 
@@ -254,7 +329,7 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 
 ![image-20240515202821905](C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515202821905.png)
 
-### 3.LoongArch程序的可执行
+### 5.3 LoongArch程序的可执行
 
 ​			从Mars继承下来基本框架后，我们不仅重新编写了指令集，还重新编写了宏等内容。对汇编语言的底层原理进行了深刻的学习和了解，最终理清了程序的内部执行流程。至此，我们开始尝试LoongArch程序的编写和执行，并获得了成功。以下是我们部分编写的LoongArch汇编程序：
 
@@ -264,27 +339,27 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 
 
 
-### 4.伪指令实现
+### 5.4 伪指令实现
 
 ​		在完成指令集的编写之后，我们打算更进一步。众所周知，汇编指令记忆起来是有一定困难的，并且汇编指令偏向底层，往往一个简单的功能就需要数条指令来编写实现，这大大提高了LoongArch程序的编写难度。为了解决这个难题，我们决定引入伪指令这个概念。伪指令也是一个指令，不过这个指令实现的功能往往更加强大，它是多个基本指令的有机结合。通过伪指令，我们可以很方便的记忆指令，实现同一功能，需要的汇编代码行数也大大减少，是程序编写更加的便捷。以下给出一些伪指令的程序：
 
 ![image-20240515204610635](C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515204610635.png)
 
-### 5.扩展功能实现
+### 5.5 扩展功能实现
 
 ​			我们都知道，指令都是存储在内存里面的，CPU需要从内存里面取出指令，放到控制器中，然后控制器通过对指令进行识别，最后进行相应的操作。这个过程发生在电脑的主机中，我们人肉眼是看不到的，这对我们理解指令的执行过程造成了极大的不便。为此，我们小组打算大胆创新，开发一个功能，可以清楚的看到指令在主机内部是如何走的，CPU和存储器发生了哪些互动，CPU内部又发生了哪些互动。经过不懈的努力，我们开发处了这个功能，叫做X-Ray，它清楚地为我们展示了指令的执行过程。以下是它的图片：
 
 ​		![image-20240515210050626](C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515210050626.png)
 
-### 6.README文档编写
+### 5.6 README文档编写
 
 ​		经过几个月的开发，LoongArch终于诞生了。为了方便后人的使用，我们写了一个README文档。里面详细介绍了我们的目标，开发的流程，各个功能的实现方法和使用时的注意事项。通过这个文档，将为以后人们的维护和使用提供巨大的帮助。
 
 ## 6. 系统测试情况
 
-### 1.指令集测试
+### 6.1.指令集测试
 
-算术运算测试：
+#### 6.1.1 算术运算测试：
 
 ```LoongArch
 addi.w $a0,$a0,2047  #a0 = 0x000007ff = 2047
@@ -296,7 +371,7 @@ mul.w $a5,$a0,$a4    #a5 = 0x000007ff = 2047 * 1 = 2047
 addi.w $a6,$a6,1023  #a6 = 0x000003ff = 1023
 div.w $a7,$a3,$a6    #a7 = 0x00000002 = 2046 / 1023 = 2
 ```
-逻辑运算测试：
+#### 6.1.2 逻辑运算测试：
 
 ```LoongArch
 #首先设置$a0 = 0x0000f0f0
@@ -308,7 +383,7 @@ xor $a5,$a0,$a1     #a2 = a0 xor a1 = 0x00f0ff00
 andi $a6,$a0,2047   #a2 = a0 and 0x000007ff = 0x000000f0
 ori $a7,$a0,2047    #a2 = a0 or 0x000007ff = 0x0000f7ff
 ```
-移位运算测试：
+#### 6.1.3 移位运算测试：
 
 ```LoongArch
 addi.w $t0,$t0,2047    #设置t0的初值t0 = 0x000007ff
@@ -321,7 +396,7 @@ slli.w $t4,$t0,3       #逻辑左移3位，得t1 = 0x00003ff8
 srli.w $t5,$t4,3       #逻辑右移3位，得t2 = 0x000007ff
 srai.w $t6,$t0,3       #算术右移3位，得t1 = 0x000000ff
 ```
-无条件跳转测试：
+#### 6.1.4 无条件跳转测试：
 
 ```
 .text 
@@ -345,7 +420,7 @@ part1:
 exit1:
 
 ```
-有条件跳转测试：
+#### 6.1.5 有条件跳转测试：
 
 ```
 .text 
@@ -368,7 +443,7 @@ part2:
 exit1:
 
 ```
-存储和读取测试：
+#### 6.1.6 存储和读取测试：
 
 ```
 .data 
@@ -386,15 +461,13 @@ exit1:
 	ld.w $t2,$a0,0    #将arrays[0]中的值加载到t2中 t2 = 1  
 	ld.w $t3,$a0,4	  #将arrays[1]中的值加载到t3中 t3 = 2
 ```
-伪指令测试：
+#### 6.1.7 伪指令测试：
 
 ```
 .data
 fibs: .word 0 : 12
  .text
- li $t0,-4            #加载有符号数   t0 = 0xfffffffc
- li $t1,0x00000f0f    #加载无符号数   t1 = 0x00000f0f
- li $t2,0x0f0f0f0f    #加载32位立即数 t2 = 0x0f0f0f0f
+ li.w $t2,0x0f0f0f0f    #加载32位立即数 t2 = 0x0f0f0f0f
  
  la $t3($t0)         #将t0中的地址加载到t3中             t3= 0xfffffffc
  la $t4,-4           #将有符号立即数看作一个地址加载到t4中 t4 = 0xfffffffc
@@ -413,7 +486,7 @@ fibs: .word 0 : 12
 ```
 ### 2.程序编写测试
 
-斐波那契数列测试：
+#### 6.2.1 斐波那契数列测试：
 
 ```
 .data
@@ -471,7 +544,7 @@ exit:
     syscall 0              # 执行系统调用
 
 ```
-插入排序算法测试：
+#### 6.2.1 插入排序算法测试：
 
 ```
 .data
@@ -557,13 +630,19 @@ exit1:
     addi.w $sp, $sp, 20
     #jirl $zero,$ra, 0       # return to calling routine
 ```
-### 3.前端显示测试
+### 6.3 前端显示测试
 
-### 4.运行环境测试
+
+
+### 6.4 拓展功能测试
+
+​	仅对实现和展示较为复杂的拓展功能进行测试展示。
+
+6.4.1 
 
 ## 7. 遇到的主要问题和解决方法
 
-### 1. LoongArch指令的不熟悉
+### 7.1 LoongArch指令的不熟悉
 
 #### 问题描述：
 LoongArch作为一种新的处理器架构，开发团队对于LoongArch指令集不够熟悉，这影响了开发进度和代码编写的准确性。
@@ -575,7 +654,7 @@ LoongArch作为一种新的处理器架构，开发团队对于LoongArch指令�
 
 - **实践操作**：通过编写和测试简单的汇编程序来加深对LoongArch指令集的理解。
 
-### 2. Mars编写时代码较为过时的语法修改
+### 7.2  Mars编写时代码较为过时的语法修改
 
 #### 问题描述：
 Mars模拟器的原代码基于较早版本的Java编写，部分语法和库可能不再被现代Java版本所支持。
@@ -585,7 +664,7 @@ Mars模拟器的原代码基于较早版本的Java编写，部分语法和库可
 - **逐步更新**：逐步替换过时的语法和库，以确保兼容性和性能。
 - **测试**：更新后进行详尽的测试，以确保模拟器的功能和性能没有受到影响。
 
-### 3. Mips和LoongArch特性不同导致的冲突
+### 7.3  Mips和LoongArch特性不同导致的冲突
 
 #### 问题描述：
 Mars原本支持MIPS架构，而LoongArch与MIPS是两种不同的处理器架构，在某些特性上存在差异，这导致了代码冲突和功能不兼容的问题。
@@ -594,7 +673,7 @@ Mars原本支持MIPS架构，而LoongArch与MIPS是两种不同的处理器架�
 - **架构对比**：详细对比MIPS和LoongArch的架构差异，列出二者不兼容的特性。
 - **代码处理**：对冲突的代码进行模块化处理，实现LoongArch架构特定的代码分支。
 
-### 4.调试和性能优化的挑战
+### 7.4 调试和性能优化的挑战
 
 #### 问题描述：
 随着Lars对LoongArch架构功能的持续增加，导致代码调试逐渐困难，性能逐渐降低。
@@ -618,20 +697,83 @@ Mars原本支持MIPS架构，而LoongArch与MIPS是两种不同的处理器架�
 
 ## 9. 提交仓库目录和文件描述
 
-1.仓库目录
+### 9.1 仓库目录
 
-2.文件描述
+​	https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
+
+### 9.2 文件描述
+
+#### 9.2.1 .idea
+
+​	存放idea项目配置文件。
+
+#### 9.2.2 help
+
+​	存放LARS帮助文件中的文档。
+
+#### 9.2.3 images
+
+​	存放LARS所用到的图片、图标资源。
+
+#### 9.2.4 lars
+
+​	LARS的主要实现代码
+
+##### 9.2.4.1 assembler
+
+​	LARS编写的汇编程序在编译过程中所需要的类文件。
+
+##### 9.2.4.2 loongarch
+
+​	对LoongArch架构的对象模拟，包含dump、hardware、instructions。用于实现硬件的模拟和指令模拟。
+
+##### 9.2.4.3 simulator
+
+​	对LARS汇编程序进行运行模拟的实现。
+
+##### 9.2.4.4 tools
+
+​	LARS拓展工具功能的实现。
+
+##### 9.2.4.5 util
+
+​	一些便于程序编写而自定的相关函数实现，比如对二进制数据的处理，对显示OI的实现等。
+
+##### 9.2.4.6 venus
+
+​	前端GUI实现。
+
+#### 9.2.5 META-INF
+
+​	用于配置应用程序、扩展程序、类加载器和服务manifest.mf文件，在用jar打包时自动生成。
+
+#### 9.2.6 out
+
+​	运行文件。
+
+#### 9.2.7 README
+
+​	文档。
+
+#### 9.2.8 test
+
+​	存放测试代码。
+
+#### 9.2.9 其他较为重要的文件
+
+​	Lars.java:主方法启动类。
+
+​	Lars.jar:打包文件。
+
+​	PseudoOps.txt:伪指令文件。
+
+​	LoongArchXRayOpcode.xml:工具Xray的操作码和顶点定义文件。
+
+​	
 
 ## 10. 比赛收获
 
-[^LoongArch32位精简指令集的9种典型指令格式]: ![LoongArch32位精简指令集的9种典型指令格式](C:.\picture\9种典型指令格式.png)
-
-[^开发过程中实现的指令格式]: ![image-20240427114150319](.\picture\指令格式实现.png)
-
-[^add.w指令的实现]: ![image-20240427115936106](C:.\picture\指令实现样例.png)
-
-[^官方文档所提供的伪指令]: ![image-20240427121551399](.\picture\伪指令.png)
-
-[^1]: 汇编语⾔（基于 LoongArch 指令系统）是由清华大学张悠慧教授编写，龙芯中科对本书出版提供相应的支持.
 
 [^2]: 龙芯开源社区网址：[http://www.loongnix.cn/](http://www.loongnix.cn/)
+
+[^1]: 汪文祥 邢金璋 等著

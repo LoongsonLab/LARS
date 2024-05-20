@@ -131,10 +131,6 @@ move $t1,$t2	add.w RG1, $0, RG2	#MOVE : Set $t1 to contents of $t2
 
 nop	    andi $0,$0,$0
 
-li $t1,-1000	addi.w RG1, $0, VL2	#Load Immediate : Set $t1 to 12-bit immediate (sign-extended)
-li $t1,1000 ori RG1, $0, VL2U	#Load Immediate : Set $t1 to unsigned 12-bit immediate (zero-extended)
-li $t1,100000000   	lu12i.w $20,VHL2	ori RG1, $20, VL2U	#Load Immediate : Set $t1 to 32-bit immediate
-
 la $t1,($t2)	addi.w RG1, RG3, 0	#Load Address : Set $t1 to contents of $t2
 la $t1,-1000	addi.w RG1, $0, VL2	#Load Address : Set $t1 to 12-bit immediate (sign-extended)
 la $t1,1000	    ori RG1, $0, VL2U	#Load Address : Set $t1 to 12-bit immediate (zero-extended)
@@ -204,3 +200,5 @@ bgez $t1,label	bge RG1,$0,LAB
 #####Load immediate#####
 
 li.w $t1,100000	lu12i.w $20,VHL2	ori RG1, $20, VL2	#Load a 32-bit immediate
+li.w $t1,-1000	addi.w RG1, $0, VL2	#Load Immediate : Set $t1 to 12-bit immediate (sign-extended)
+li.w $t1,1000 ori RG1, $0, VL2U	#Load Immediate : Set $t1 to unsigned 12-bit immediate (zero-extended)
