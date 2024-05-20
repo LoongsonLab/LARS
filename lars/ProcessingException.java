@@ -61,7 +61,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     **/
        public ProcessingException(ErrorList e, AddressErrorException aee) {
          errs = e;
-         Exceptions.setRegisters(aee.getType(), aee.getAddress());
+         Exceptions.setRegisters(aee.getType(), aee.getAddress(),aee.getEsubCode());
+
       }
    
    /**
@@ -92,8 +93,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     **/
        public ProcessingException(ProgramStatement ps, String m, int cause) {
          this(ps,m);
-         Exceptions.setRegisters(cause);
+         Exceptions.setRegisters(cause,Exceptions.E_SUB_CODE_0);
       }
+
    
    
    /**
@@ -105,7 +107,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
        public ProcessingException(ProgramStatement ps, AddressErrorException aee) {
          this(ps, aee.getMessage());
-         Exceptions.setRegisters(aee.getType(), aee.getAddress());
+         Exceptions.setRegisters(aee.getType(), aee.getAddress(),aee.getEsubCode());
       }
    
    /**

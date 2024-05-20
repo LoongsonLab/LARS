@@ -39,21 +39,21 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     public class Coprocessor0 {
       /** Coprocessor register names
 		 */
-		public static final int VADDR  = 8;
-		public static final int STATUS = 12;
-	   public static final int CAUSE  = 13;
-		public static final int EPC    = 14;
+		public static final int BADV = 7;
+		public static final int ESTAT = 5;
+		public static final int ERA = 6;
 		
-		public static final int EXCEPTION_LEVEL = 1;  // bit position in STATUS register
+		public static final int EXCEPTION_LEVEL = 1;  // bit position in ESTAT register
 		// bits 8-15 (mask for interrupt levels) all set, bit 4 (user mode) set,
 		// bit 1 (exception level) not set, bit 0 (interrupt enable) set.
-		public static final int DEFAULT_STATUS_VALUE = 0x0000FF11;
-		
+		//public static final int DEFAULT_STATUS_VALUE = 0x0000FF11;
+
+        public static final int  DEFAULT_STATUS_VALUE = 0x00000001;
+
       private static Register [] registers = 
-          { new Register("$8 (vaddr)", 8, 0),  
-            new Register("$12 (status)", 12, DEFAULT_STATUS_VALUE),
-         	new Register("$13 (cause)", 13, 0),  
-         	new Register("$14 (epc)", 14, 0)
+          { new Register("$7 (BADV)", 7, 0),
+            new Register("$5 (ESTAT)", 5, DEFAULT_STATUS_VALUE),
+         	new Register("$6 (ERA)", 6, 0)
            };
         												  
    	 

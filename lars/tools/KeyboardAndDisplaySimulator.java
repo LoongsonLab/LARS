@@ -269,8 +269,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                int updatedTransmitterControl =  readyBitSet(TRANSMITTER_CONTROL);
                updateMMIOControl(TRANSMITTER_CONTROL, updatedTransmitterControl);
                if (updatedTransmitterControl != 1
-                   && (Coprocessor0.getValue(Coprocessor0.STATUS) & 2)==0  // Added by Carl Hauser Nov 2008
-                   && (Coprocessor0.getValue(Coprocessor0.STATUS) & 1)==1) {
+                   && (Coprocessor0.getValue(Coprocessor0.ESTAT) & 2)==0  // Added by Carl Hauser Nov 2008
+                   && (Coprocessor0.getValue(Coprocessor0.ESTAT) & 1)==1) {
                // interrupt-enabled bit is set in both Tranmitter Control and in
                // Coprocessor0 Status register, and Interrupt Level Bit is 0, so trigger external interrupt.
                   lars.simulator.Simulator.externalInterruptingDevice = Exceptions.EXTERNAL_INTERRUPT_DISPLAY;
@@ -494,7 +494,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             						"If 1, then an External Interrupt will be generated.  Before executing the next LoongArch instruction, the runtime "+
             						"simulator will detect the interrupt, place the interrupt code (0) into bits 2-6 of Coprocessor 0's Cause "+
             						"register ($13), set bit 8 to 1 to identify the source as keyboard, place the program counter value (address "+
-            						"of the NEXT instruction to be executed) into its EPC register ($14), and check to see if an interrupt/trap "+
+            						"of the NEXT instruction to be executed) into its ERA register ($14), and check to see if an interrupt/trap "+
             						"handler is present (looks for instruction code at address 0x80000180).  If so, the program counter is set to "+
             						"that address.  If not, program execution is terminated with a message to the Run I/O tab.  The Interrupt-Enable "+
             						"bit is 0 by default and has to be set by the LoongArch program if interrupt-driven input is desired.  Interrupt-driven "+
@@ -800,8 +800,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             int updatedReceiverControl = readyBitSet(RECEIVER_CONTROL);
             updateMMIOControlAndData(RECEIVER_CONTROL, updatedReceiverControl, RECEIVER_DATA,  e.getKeyChar() & 0x00000ff);
             if (updatedReceiverControl != 1
-                && (Coprocessor0.getValue(Coprocessor0.STATUS) & 2)==0   // Added by Carl Hauser Nov 2008
-            	 && (Coprocessor0.getValue(Coprocessor0.STATUS) & 1)==1) {
+                && (Coprocessor0.getValue(Coprocessor0.ESTAT) & 2)==0   // Added by Carl Hauser Nov 2008
+            	 && (Coprocessor0.getValue(Coprocessor0.ESTAT) & 1)==1) {
                // interrupt-enabled bit is set in both Receiver Control and in
             	// Coprocessor0 Status register, and Interrupt Level Bit is 0, so trigger external interrupt.
                lars.simulator.Simulator.externalInterruptingDevice = Exceptions.EXTERNAL_INTERRUPT_KEYBOARD;

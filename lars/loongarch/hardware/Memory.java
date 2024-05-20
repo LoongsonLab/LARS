@@ -386,7 +386,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             else {
                throw new AddressErrorException(
                   "Cannot write directly to text segment!", 
-                  Exceptions.ADDRESS_EXCEPTION_STORE, address);
+                  Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
             }
          } 
          else if (address >= memoryMapBaseAddress && address < memoryMapLimitAddress) {
@@ -403,12 +403,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
            // DEVELOPER: PLEASE USE setStatement() TO WRITE TO KERNEL TEXT SEGMENT...
             throw new AddressErrorException(
                "DEVELOPER: You must use setStatement() to write to kernel text segment!", 
-               Exceptions.ADDRESS_EXCEPTION_STORE, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          } 
          else {
            // falls outside Lars addressing range
             throw new AddressErrorException("address out of range ",
-               Exceptions.ADDRESS_EXCEPTION_STORE, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          notifyAnyObservers(AccessNotice.WRITE, address, length, value);
          return oldValue;
@@ -429,7 +429,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          int relative, oldValue=0;
          if (address % WORD_LENGTH_BYTES != 0) {
             throw new AddressErrorException("store address not aligned on word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_STORE, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          if (inDataSegment(address)) {
            // in data segment
@@ -455,7 +455,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             else {
                throw new AddressErrorException(
                   "Cannot write directly to text segment!", 
-                  Exceptions.ADDRESS_EXCEPTION_STORE, address);
+                  Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
             }
          } 
          else if (address >= memoryMapBaseAddress && address < memoryMapLimitAddress) {
@@ -472,12 +472,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
            // DEVELOPER: PLEASE USE setStatement() TO WRITE TO KERNEL TEXT SEGMENT...
             throw new AddressErrorException(
                	"DEVELOPER: You must use setStatement() to write to kernel text segment!", 
-               	Exceptions.ADDRESS_EXCEPTION_STORE, address);
+               	Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          } 
          else {
            // falls outside Lars addressing range
             throw new AddressErrorException("store address out of range ",
-               Exceptions.ADDRESS_EXCEPTION_STORE,	address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY,	address);
          }
          notifyAnyObservers(AccessNotice.WRITE, address, WORD_LENGTH_BYTES, value);
          if (Globals.getSettings().getBackSteppingEnabled()) {
@@ -500,7 +500,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          if (address % WORD_LENGTH_BYTES != 0) {
             throw new AddressErrorException(
                "store address not aligned on word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_STORE,address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY,address);
          }
          return (Globals.getSettings().getBackSteppingEnabled())
             ? Globals.program.getBackStepper().addMemoryRestoreWord(address,set(address, value, length))
@@ -511,7 +511,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          if (address % WORD_LENGTH_BYTES != 0) {
             throw new AddressErrorException(
                "store address not aligned on word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_STORE,address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY,address);
          }
          return (Globals.getSettings().getBackSteppingEnabled())
             ? Globals.program.getBackStepper().addMemoryRestoreWord(address,set(address, value, WORD_LENGTH_BYTES))
@@ -531,7 +531,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public int setHalf(int address, int value) throws AddressErrorException {
          if (address % 2 != 0) {
             throw new AddressErrorException("store address not aligned on halfword boundary ",
-               Exceptions.ADDRESS_EXCEPTION_STORE, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          return (Globals.getSettings().getBackSteppingEnabled())
             ? Globals.program.getBackStepper().addMemoryRestoreHalf(address,set(address,value,2))
@@ -586,7 +586,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          if (address % 4 != 0 || !(inTextSegment(address) || inKernelTextSegment(address))) {
             throw new AddressErrorException(
                "store address to text segment out of range or not aligned to word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_STORE, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          if (Globals.debug) System.out.println("memory["+address+"] set to "+statement.getBinaryStatement());
          if (inTextSegment(address)) {
@@ -645,7 +645,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             else {
                throw new AddressErrorException(
                   "Cannot read directly from text segment!", 
-                  Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+                  Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
             }
          } 
          else if (inKernelDataSegment(address)) {
@@ -657,12 +657,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
            // DEVELOPER: PLEASE USE getStatement() TO READ FROM KERNEL TEXT SEGMENT...
             throw new AddressErrorException(
                "DEVELOPER: You must use getStatement() to read from kernel text segment!", 
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          } 
          else {
            // falls outside Lars addressing range
             throw new AddressErrorException("address out of range ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          if (notify) notifyAnyObservers(AccessNotice.READ, address, length, value);
          return value;
@@ -690,7 +690,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          int relative;
          if (address % WORD_LENGTH_BYTES != 0) {
             throw new AddressErrorException("address for fetch not aligned on word boundary",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          if (inDataSegment(address)) {
            // in data segment
@@ -717,7 +717,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             else {
                throw new AddressErrorException(
                   "Cannot read directly from text segment!", 
-                  Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+                  Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
             }
          }  
          else if (inKernelDataSegment(address)) {
@@ -729,12 +729,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
            // DEVELOPER: PLEASE USE getStatement() TO READ FROM KERNEL TEXT SEGMENT...
             throw new AddressErrorException(
                     "DEVELOPER: You must use getStatement() to read from kernel text segment!",
-               	  Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               	  Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          } 
          else {
            // falls outside Lars addressing range
             throw new AddressErrorException("address out of range ", 
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          notifyAnyObservers(AccessNotice.READ, address, Memory.WORD_LENGTH_BYTES,value);
          return value;
@@ -767,7 +767,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          int relative;
          if (address % WORD_LENGTH_BYTES != 0) {
             throw new AddressErrorException("address for fetch not aligned on word boundary",
-                  Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+                  Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          if (inDataSegment(address)) {
               // in data segment
@@ -793,7 +793,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          } 
          else {
               // falls outside Lars addressing range
-            throw new AddressErrorException("address out of range ", Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+            throw new AddressErrorException("address out of range ", Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
             // Do not notify observers.  This read operation is initiated by the 
       		// dump feature, not the executing LoongArch program.
@@ -835,7 +835,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public int getWord(int address) throws AddressErrorException {
          if (address % WORD_LENGTH_BYTES != 0) {
             throw new AddressErrorException("fetch address not aligned on word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          return get(address, WORD_LENGTH_BYTES, true);
       }   
@@ -850,10 +850,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
      * @return  Word (4-byte value) stored starting at that address.
      * @throws AddressErrorException If address is not on word boundary.
     **/
-       public int getWordNoNotify(int address) throws AddressErrorException {
+    public int getWordNoNotify(int address) throws AddressErrorException {
          if (address % WORD_LENGTH_BYTES != 0) {
             throw new AddressErrorException("fetch address not aligned on word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          return get(address, WORD_LENGTH_BYTES, false);
       } 
@@ -871,7 +871,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public int getHalf(int address) throws AddressErrorException {
          if (address % 2 != 0) {
             throw new AddressErrorException("fetch address not aligned on halfword boundary ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          return get(address, 2);
       }
@@ -903,7 +903,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          if (address % 4 != 0 || !(inTextSegment(address) || inKernelTextSegment(address))) {
             throw new AddressErrorException(
                "fetch address for text segment out of range or not aligned to word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          if (inTextSegment(address)) {
             return readProgramStatement(address, textBaseAddress, textBlockTable, true);
@@ -929,7 +929,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          if (address % 4 != 0 || !(inTextSegment(address) || inKernelTextSegment(address))) {
             throw new AddressErrorException(
                "fetch address for text segment out of range or not aligned to word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          if (inTextSegment(address)) {
             return readProgramStatement(address, textBaseAddress, textBlockTable, false);
@@ -946,13 +946,13 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          if (!wordAligned(address)) {
             throw new AddressErrorException(
                "fetch address for text segment not aligned to word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          if (!Globals.getSettings().getBooleanSetting(Settings.SELF_MODIFYING_CODE_ENABLED)
           && !(inTextSegment(address) || inKernelTextSegment(address))) {
             throw new AddressErrorException(
                "fetch address for text segment out of range ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, address);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, address);
          }
          if (inTextSegment(address)) 
             return readProgramStatement(address, textBaseAddress, textBlockTable, notify);
@@ -1114,21 +1114,21 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public void addObserver(Observer obs, int startAddr, int endAddr) throws AddressErrorException {
          if (startAddr % WORD_LENGTH_BYTES != 0) {
             throw new AddressErrorException("address not aligned on word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, startAddr);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, startAddr);
          }
          if (endAddr!=startAddr && endAddr % WORD_LENGTH_BYTES != 0) {
             throw new AddressErrorException("address not aligned on word boundary ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, startAddr);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, startAddr);
          }
       	// upper half of address space (above 0x7fffffff) has sign bit 1 thus is seen as
       	// negative.
          if (startAddr>=0 && endAddr<0) {
             throw new AddressErrorException("range cannot cross 0x8000000; please split it up",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, startAddr);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, startAddr);
          }			   
          if (endAddr<startAddr) {
             throw new AddressErrorException("end address of range < start address of range ",
-               Exceptions.ADDRESS_EXCEPTION_LOAD, startAddr);
+               Exceptions.ADDRESS_EXCEPTION_MEMORY, startAddr);
          }
          observables.add(new MemoryObservable(obs, startAddr, endAddr));
       }

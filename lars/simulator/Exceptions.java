@@ -1,7 +1,6 @@
 package lars.simulator;
 import lars.loongarch.hardware.*;
 import lars.loongarch.instructions.*;
-import lars.util.*;
 
 /*
 Copyright (c) 2003-2006,  Pete Sanderson and Kenneth Vollmar
@@ -52,46 +51,76 @@ public class Exceptions {
 	 */
    public static final int EXTERNAL_INTERRUPT_KEYBOARD = 0x00000040; // see comment above.
    public static final int EXTERNAL_INTERRUPT_DISPLAY  = 0x00000080; // see comment above.
-	public static final int ADDRESS_EXCEPTION_LOAD = 4;
+/*	public static final int ADDRESS_EXCEPTION_LOAD = 4;
 	public static final int ADDRESS_EXCEPTION_STORE = 5;
 	public static final int SYSCALL_EXCEPTION = 8;
 	public static final int BREAKPOINT_EXCEPTION = 9;
 	public static final int RESERVED_INSTRUCTION_EXCEPTION = 10;
 	public static final int ARITHMETIC_OVERFLOW_EXCEPTION = 12;
 	public static final int TRAP_EXCEPTION = 13;
-	/* the following are from SPIM */
+	*//* the following are from SPIM *//*
 	public static final int DIVIDE_BY_ZERO_EXCEPTION = 15;
 	public static final int FLOATING_POINT_OVERFLOW = 16;
-	public static final int FLOATING_POINT_UNDERFLOW = 17;
+	public static final int FLOATING_POINT_UNDERFLOW = 17;*/
+
+	//LoongArch Ecode
+	public static final int INTERRUPT=0X0;
+	public static final int PAGE_INTERRUPT_LOAD=0x1;
+	public static final int PAGE_INTERRUPT_STORE=0x2;
+	public static final int PAGE_INTERRUPT_FETCH=0x3;
+	public static final int PAGE_INTERRUPT_MODIFY=0x4;
+	public static final int PAGE_PLV_INTERRUPT=0x7;
+	public static final int ADDRESS_EXCEPTION_FETCH=0x8;
+	public static final int ADDRESS_EXCEPTION_MEMORY=0x8;
+	public static final int ALIGN_EXCEPTION=0x9;
+	public static final int SYSCALL_EXCEPTION=0xb;
+	public static final int BREAKPOINT_EXCEPTION = 0xc;
+	public static final int INSTRUCTION_NOT_EXIST=0xd;
+	public static final int INSTRUCTION_PLV_EXCEPTION=0xe;
+	public static final int FLOATING_POINT_DISABLE=0xf;
+	public static final int FLOATING_POINT_EXCEPTION=0x12;
+	public static final int TLB_REWRITE_EXCEPTION=0x3f;
+
+	//LoongArch ESubCode
+	public static final int E_SUB_CODE_0=0;
+	public static final int E_SUB_CODE_1=1;
+
+
 	
 	/**
-	 *  Given LoongArch exception cause code, will place that code into 
-	 *  coprocessor 0 CAUSE register ($13), set the EPC register to
-	 *  "current" program counter, and set Exception Level bit in STATUS register.
+	 *  Given LoongArch exception ecode code
+	 *  set Exception Level bit in ESTAT register.
 	 *
-	 *  @param cause The cause code (see Exceptions for a list)
+	 *  @param ecode The cause code (see Exceptions for a list)
 	 */
-	public static void setRegisters(int cause) {
-	  // Set CAUSE register bits 2 thru 6 to cause value.  The "& 0xFFFFFC83" will set bits 2-6 and 8-9 to 0 while
-	  // keeping all the others.  Left-shift by 2 to put cause value into position then OR it in.  Bits 8-9 used to
-	  // identify devices for External Interrupt (8=keyboard,9=display).
-	  Coprocessor0.updateRegister(Coprocessor0.CAUSE,(Coprocessor0.getValue(Coprocessor0.CAUSE) & 0xFFFFFC83 | (cause << 2)));
+
+	//ESUBCODE=0;
+	public static void setRegisters(int ecode,int EsubCode) {
 	  // When exception occurred, PC had already been incremented so need to subtract 4 here.
-	  Coprocessor0.updateRegister(Coprocessor0.EPC, RegisterFile.getProgramCounter()-Instruction.INSTRUCTION_LENGTH);
-	  // Set EXL (Exception Level) bit, bit position 1, in STATUS register to 1.
-	  Coprocessor0.updateRegister(Coprocessor0.STATUS, Binary.setBit(Coprocessor0.getValue(Coprocessor0.STATUS), Coprocessor0.EXCEPTION_LEVEL));
+	  Coprocessor0.updateRegister(Coprocessor0.ERA, RegisterFile.getProgramCounter()-Instruction.INSTRUCTION_LENGTH);
+	  // Set EXL (Exception Level) bit, bit position 1, in ESTAT register to 1.
+	  //Coprocessor0.updateRegister(Coprocessor0.ESTAT, Binary.setBit(Coprocessor0.getValue(Coprocessor0.ESTAT), Coprocessor0.EXCEPTION_LEVEL));
+	  //6 7 8 9 10 21
+	  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT))|(ecode<<16));
+	  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT))|(EsubCode<<22));
 	}
 
+
 	/**
-	 *  Given LoongArch exception cause code and bad address, place the bad address into VADDR
+	 *  Given LoongArch exception cause code and bad address, place the bad address into BADV
 	 *  register ($8) then call overloaded setRegisters with the cause code to do the rest.
 	 *
-	 *  @param cause The cause code (see Exceptions for a list). Should be address exception.
+	 *  @param ecode The cause code (see Exceptions for a list). Should be address exception.
 	 *  @param addr The address that caused the exception.
 	 */	
-	public static void setRegisters(int cause, int addr) {
-	  Coprocessor0.updateRegister(Coprocessor0.VADDR,addr);
+/*	public static void setRegisters(int cause, int addr) {
+	  Coprocessor0.updateRegister(Coprocessor0.BADV,addr);
 	  setRegisters(cause);
+	}*/
+
+	public static void setRegisters(int ecode, int addr,int EsubCode) {
+		Coprocessor0.updateRegister(Coprocessor0.BADV,addr);
+		setRegisters(ecode,EsubCode);
 	}
 
 }  // Exceptions

@@ -276,14 +276,15 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                statement = Globals.memory.getStatement(RegisterFile.getProgramCounter());
             } 
                 catch (AddressErrorException e) {
+                  e.setEsubCode(Exceptions.E_SUB_CODE_0);
                   ErrorList el = new ErrorList();
                   el.add(new ErrorMessage((LoongArchprogram)null,0,0,"invalid program counter value: "+Binary.intToHexString(RegisterFile.getProgramCounter())));
                   this.pe = new ProcessingException(el, e);
-						// Next statement is a hack.  Previous statement sets EPC register to ProgramCounter-4
+						// Next statement is a hack.  Previous statement sets ERA register to ProgramCounter-4
 						// because it assumes the bad address comes from an operand so the ProgramCounter has already been
 						// incremented.  In this case, bad address is the instruction fetch itself so Program Counter has
-						// not yet been incremented.  We'll set the EPC directly here.  DPS 8-July-2013
-                  Coprocessor0.updateRegister(Coprocessor0.EPC, RegisterFile.getProgramCounter());
+						// not yet been incremented.  We'll set the ERA directly here.  DPS 8-July-2013
+                  Coprocessor0.updateRegister(Coprocessor0.ERA, RegisterFile.getProgramCounter());
                   this.constructReturnReason = EXCEPTION;
                   this.done = true;
                   SystemIO.resetFiles(); // close any files opened in LoongArch program
@@ -355,7 +356,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      if (instruction == null) {
                         throw new ProcessingException(statement,
                             "undefined instruction ("+Binary.intToHexString(statement.getBinaryStatement())+")",
-                            Exceptions.RESERVED_INSTRUCTION_EXCEPTION);
+                            Exceptions.INSTRUCTION_NOT_EXIST);
                      }
                      // THIS IS WHERE THE INSTRUCTION EXECUTION IS ACTUALLY SIMULATED!
                      instruction.getSimulationCode().simulate(statement);
@@ -460,13 +461,14 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                } 
                    catch (AddressErrorException e) {
                      ErrorList el = new ErrorList();
+                     e.setEsubCode(Exceptions.E_SUB_CODE_0);
                      el.add(new ErrorMessage((LoongArchprogram)null,0,0,"invalid program counter value: "+Binary.intToHexString(RegisterFile.getProgramCounter())));
                      this.pe = new ProcessingException(el,e);
-						   // Next statement is a hack.  Previous statement sets EPC register to ProgramCounter-4
+						   // Next statement is a hack.  Previous statement sets ERA register to ProgramCounter-4
 						   // because it assumes the bad address comes from an operand so the ProgramCounter has already been
 						   // incremented.  In this case, bad address is the instruction fetch itself so Program Counter has
-						   // not yet been incremented.  We'll set the EPC directly here.  DPS 8-July-2013
-                     Coprocessor0.updateRegister(Coprocessor0.EPC, RegisterFile.getProgramCounter());
+						   // not yet been incremented.  We'll set the ERA directly here.  DPS 8-July-2013
+                     Coprocessor0.updateRegister(Coprocessor0.ERA, RegisterFile.getProgramCounter());
                      this.constructReturnReason = EXCEPTION;
                      this.done = true;
                      SystemIO.resetFiles(); // close any files opened in LoongArch program

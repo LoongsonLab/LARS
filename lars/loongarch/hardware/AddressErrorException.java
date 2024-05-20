@@ -38,8 +38,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  **/
 public class AddressErrorException extends Exception {  
    private int address;
-	private int type;  // Exceptions.ADDRESS_EXCEPTION_LOAD,Exceptions.ADDRESS_EXCEPTION_STORE 
-
+	private int type;  // Exceptions.ADDRESS_EXCEPTION_MEMORY,Exceptions.ADDRESS_EXCEPTION_FETCH
+    private int EsubCode=1;
 
    /**
     * Constructor for the AddressErrorException class
@@ -65,9 +65,16 @@ public class AddressErrorException extends Exception {
 	   /**
     * Get the exception type (load or store).
     * 
-    * @return Exception type: Exceptions.ADDRESS_EXCEPTION_LOAD, Exceptions.ADDRESS_EXCEPTION_STORE
+    * @return Exception type: Exceptions.ADDRESS_EXCEPTION_MEMORY, Exceptions.ADDRESS_EXCEPTION_FETCH
     **/
    public int getType() {
       return type;
+   }
+
+   public int getEsubCode(){
+       return EsubCode;
+   }
+   public void setEsubCode(int EsubCode){
+       this.EsubCode=EsubCode;
    }
 }
