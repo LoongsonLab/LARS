@@ -1,1 +1,145 @@
-test
+# LoongArch Assembler and Runtime Simulator
+
+## 1. 项目介绍
+
+LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch 32精简指令集的汇编程序模拟器。实现汇编程序的编写、编译、运行、调试等功能，并且提供了诸多如数据通路模拟、分支记录等拓展功能，以供LoongArch汇编语言的学习。
+
+更多项目介绍请于[项目文档][.\docs\README.md]中进行查询。
+
+[.\docs\README.md]: .\docs\README.md
+
+
+
+## 2. 安装和使用说明
+
+### 2.1 安装步骤
+
+#### 2.1.1 运行环境安装
+
+本项目代码基于Java语言编写，项目的编译和运行依赖于Java的外部库。以下是项目JDK外部库依赖需求：
+
+```JAVA
+Oracle OpenJDK version 21.0.2
+```
+
+JDK下载路径:(https://www.oracle.com/cn/java/technologies/downloads/#jdk17-windows)
+
+JDK配置方法:(https://blog.csdn.net/weixin_52070377/article/details/133829439)
+
+#### 2.1.2 项目克隆
+
+本项目在Gitlab上的远程路径为:
+
+```
+https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
+```
+
+### 2.2 使用说明
+
+#### 2.2.1 Jar包运行
+
+本项目已提前打包好Jar包，在项目根目录下打开[Lars.jar][.\Lars.jar]文件即可直接打开运行文件。
+
+[.\Lars.jar]: .\Lars.jar
+
+#### 2.2.2 编译器运行
+
+也可以通过编译器打开项目根目录下的[Lars.java](.\Lars.java)文件，对该类文件进行编译运行以进行使用。
+
+[.\Lars.java]: .\Lars.java
+
+## 3.项目示例和代码片段
+
+### 3.1 使用示例
+
+下面演示利用LARS编写和执行一个基于LoongArch 32精简指令集的斐波那契数列汇编程序。
+
+![程序演示](.\show.gif)
+
+下面演示对拓展功能LoongArch X-ray数据通路展示的演示：
+
+![数据通路演示](.\path.gif)
+
+### 3.2 代码片段
+
+以add.w为例，展示语句的实现：
+
+```JAVA
+	           new BasicInstruction("add.w $t1,$t2,$t3",//指令语句描述
+                  "Addition without overflow : set $t1 to ($t2 add  $t3) no overflow",//指令功能描述
+                  BasicInstructionFormat.THREE_R_TYPE,//指令格式
+                  "00000000000100000 ccccc bbbbb aaaaa",//机器码格式
+                  new SimulationCode() {//模拟实现
+                     public void simulate(ProgramStatement statement) throws ProcessingException {
+                        int[] operands = statement.getOperands();
+                        int t2 = RegisterFile.getValue(operands[2]);
+                        int t1 = RegisterFile.getValue(operands[1]);
+                        int sum = t1 + t2;
+                        RegisterFile.updateRegister(operands[0], sum);
+                     }
+                  })
+```
+
+
+
+## 4.项目结构和文件组织
+
+### 4.1 项目结构
+
+| 文件/目录 |       描述       |                用途                |
+| :-------: | :--------------: | :--------------------------------: |
+|  /.idea   | idea项目配置文件 |      存放idea项目配置相关文件      |
+|   /help   |   帮助文档文件   |     存放LARS的帮助文档相关文件     |
+|  /images  |   图像资源文件   |      存放程序所需要的图像资源      |
+|   /lars   | LARS实现的类文件 |   存放本项目主要的代码实现类文件   |
+|   /docs   |   项目文档文件   |            存放项目文档            |
+|   /test   |   测试程序文件   | 存放在项目调试测试过程中的汇编程序 |
+|   /out    |   程序运行文件   |  存放项目运行过程中产生的编译文件  |
+
+### 4.2 文件组织
+
+#### 4.2.1 lars目录
+
+| 文件/目录  |             描述             |              用途              |
+| :--------: | :--------------------------: | :----------------------------: |
+| /assembler |     汇编程序编译实现代码     |  存放汇编程序编译过程实现文件  |
+| /loongarch | LoongArch 32架构模拟核心代码 | 存放LoongArch 32的主要实现文件 |
+| /simulator |     汇编程序运行实现代码     |  存放汇编程序运行过程实现文件  |
+|   /tools   |       拓展工具实现代码       |      存放拓展工具实现文件      |
+|   /util    |     自定便于编程的方法类     |   存放方便编写项目的方法文件   |
+|   /venus   |         前端实现代码         |    存放前端各窗口的实现文件    |
+
+## 
+
+## 5.开源协议
+
+本项目遵循大赛要求，比赛代码，技术文档，答辩材料均开源。
+
+### 5.1 源代码开源协议
+
+项目源代码遵循 GPL-3.0 开源协议。
+
+#### 5.2 文档开源协议
+
+项目文档遵循 CC-BY-SA 4.0开源协议。
+
+
+
+## 6.致谢与联系信息
+
+### 6.1 致谢
+
+​	本项目是在指导冯老师的支持下，由Mars2Lars_NUAAers的成员进行项目的开发与完成。在此，本项目队伍再次向冯老师致以衷心的感谢。同时，在项目开发的过程中，也有不少同校的同学对项目的完善和修正给予了帮助，我们对他们的帮助和支持也给予衷心的感谢。
+
+​	同时，感谢您对本项目的使用与支持。
+
+### 6.2 联系信息
+
+​	如果在项目的使用过程中，存在问题或建议，请联系本项目的开发小组，以下是联系方式：
+
+Email：junjie_xian@nuaa.edu.cn
+
+QQ：1799364931
+
+
+
