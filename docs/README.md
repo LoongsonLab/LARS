@@ -30,7 +30,7 @@
 
 ### 3.1设计逻辑框架
 
-![Lars汇编模拟器](.\picture\Lars汇编模拟器.png)
+![Lars汇编模拟器](./picture/Lars汇编模拟器.png)
 
 ### 3.2设计开发框架
 
@@ -39,7 +39,7 @@ Lars沿用Mars的java.swing的图形库进行设计，依据该图形库，Lars�
 
 
 
-![image-20240502175204011](.\picture\MVC框架图.png)
+![image-20240502175204011](./picture/MVC框架图.png)
 
 ### 3.3设计物理框架
 
@@ -82,7 +82,7 @@ IntelliJ IDEA 2023.1.3
 
 
 指令集的格式根据LoongArch32精简指令集文档信息进行实现，分为9种典型的指令集格式，但对部分指令格式与典型的指令集格式有所不同，所以在编码的过程中，为其增加额外的指令格式符。
-[^LoongArch32位精简指令集的9种典型指令格式]: ![LoongArch32位精简指令集的9种典型指令格式](.\picture\9种典型指令格式.png)
+[^LoongArch32位精简指令集的9种典型指令格式]: ![LoongArch32位精简指令集的9种典型指令格式](./picture/9种典型指令格式.png)
 开发过程中的指令格式代码实现：
 
 ```java
@@ -153,7 +153,7 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 **nop**(null instruction)	**jirl**(Return the function call) ...
 
 其中部分伪指令来自于LoongArch官方文档
-[^官方文档所提供的伪指令]: ![image-20240427121551399](.\picture\伪指令.png)
+[^官方文档所提供的伪指令]: ![image-20240427121551399](./picture/伪指令.png)
 
 部分指令沿用Mars的写法，但对其进行LoongArch化的修改。
 
@@ -169,13 +169,13 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 
 例外状态寄存器定义
 
-![CSR.ESTAT定义](.\picture\CSR.ESTAT.png)
+![CSR.ESTAT定义](./picture/CSR.ESTAT.png)
 
 Ecode编码定义
 
-![Ecode-1](C:\Users\18316\IdeaProjects\Lars\README\picture\Ecode-1.png)
+![Ecode-1](./picture/Ecode-1.png)
 
-![Ecode-2](C:\Users\18316\IdeaProjects\Lars\README\picture\Ecode-2.png)
+![Ecode-2](./picture/Ecode-2.png)
 
 ###### 4.2.5.1.2 CSR.ERA
 
@@ -183,7 +183,7 @@ Ecode编码定义
 
 例外返回地址寄存器定义
 
-![CSR.ERA](.\picture\CSR.ERA.png)
+![CSR.ERA](./picture/CSR.ERA.png)
 
 ###### 4.2.5.1.3 CSR.BADV
 
@@ -191,7 +191,7 @@ Ecode编码定义
 
 出错虚地址寄存器定义
 
-![CSR.BADV](.\picture\CSR.BADV.png)
+![CSR.BADV](./picture/CSR.BADV.png)
 
 ##### 4.2.5.2 中断例外前端显示
 
@@ -199,11 +199,11 @@ Ecode编码定义
 
 ​	如下图是一个ADEM例外。
 
-![ADEM](.\picture\ADEM.png)
+![ADEM](./picture/ADEM.png)
 
 ​	同时在运行终端同时显示错误指令位置和中断类型。
 
-![ADEM-OI](.\picture\ADEM-OI.png)
+![ADEM-OI](./picture/ADEM-OI.png)
 
 #### 4.2.4 用户界面开发
 
@@ -316,19 +316,19 @@ Ecode编码定义
 
 ​		经过几个星期的奋斗，我们终于完成了指令集的编写。我们的指令集主要包括算术运算指令、逻辑运算指令、移位运算指令、转移指令和存储访存指令。这些指令完全可以囊括我们日常教学中的所有指令，非常完整。我们指令的实现都是通过java代码编程得到。以下是一些实现的例子：
 
-![image-20240515202631908](C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515202631908.png)
+![image-20240515202631908](C:/Users/xuxia/AppData/Roaming/Typora/typora-user-images/image-20240515202631908.png)
 
-![image-20240515202748812](C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515202748812.png)
+![image-20240515202748812](C:/Users/xuxia/AppData/Roaming/Typora/typora-user-images/image-20240515202748812.png)
 
-![image-20240515202821905](C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515202821905.png)
+![image-20240515202821905](C:/Users/xuxia/AppData/Roaming/Typora/typora-user-images/image-20240515202821905.png)
 
 ### 5.3 LoongArch程序的可执行
 
 ​			从Mars继承下来基本框架后，我们不仅重新编写了指令集，还重新编写了宏等内容。对汇编语言的底层原理进行了深刻的学习和了解，最终理清了程序的内部执行流程。至此，我们开始尝试LoongArch程序的编写和执行，并获得了成功。以下是我们部分编写的LoongArch汇编程序：
 
-![image-20240515203624929](C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515203624929.png)
+![image-20240515203624929](C:/Users/xuxia/AppData/Roaming/Typora/typora-user-images/image-20240515203624929.png)
 
-<img src="C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515203705681.png" alt="image-20240515203705681"  />
+<img src="C:/Users/xuxia/AppData/Roaming/Typora/typora-user-images/image-20240515203705681.png" alt="image-20240515203705681"  />
 
 
 
@@ -336,13 +336,13 @@ Ecode编码定义
 
 ​		在完成指令集的编写之后，我们打算更进一步。众所周知，汇编指令记忆起来是有一定困难的，并且汇编指令偏向底层，往往一个简单的功能就需要数条指令来编写实现，这大大提高了LoongArch程序的编写难度。为了解决这个难题，我们决定引入伪指令这个概念。伪指令也是一个指令，不过这个指令实现的功能往往更加强大，它是多个基本指令的有机结合。通过伪指令，我们可以很方便的记忆指令，实现同一功能，需要的汇编代码行数也大大减少，是程序编写更加的便捷。以下给出一些伪指令的程序：
 
-![image-20240515204610635](C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515204610635.png)
+![image-20240515204610635](C:/Users/xuxia/AppData/Roaming/Typora/typora-user-images/image-20240515204610635.png)
 
 ### 5.5 扩展功能实现
 
 ​			我们都知道，指令都是存储在内存里面的，CPU需要从内存里面取出指令，放到控制器中，然后控制器通过对指令进行识别，最后进行相应的操作。这个过程发生在电脑的主机中，我们人肉眼是看不到的，这对我们理解指令的执行过程造成了极大的不便。为此，我们小组打算大胆创新，开发一个功能，可以清楚的看到指令在主机内部是如何走的，CPU和存储器发生了哪些互动，CPU内部又发生了哪些互动。经过不懈的努力，我们开发处了这个功能，叫做X-Ray，它清楚地为我们展示了指令的执行过程。以下是它的图片：
 
-​		![image-20240515210050626](C:\Users\xuxia\AppData\Roaming\Typora\typora-user-images\image-20240515210050626.png)
+​		![image-20240515210050626](C:/Users/xuxia/AppData/Roaming/Typora/typora-user-images/image-20240515210050626.png)
 
 ### 5.6 README文档编写
 
@@ -509,7 +509,7 @@ loop:
 # print标签下的代码用于打印斐波那契数的标题
 .data
     head: .asciz "The Fibonacci numbers are:"   # 定义斐波那契数的标题字符串
-    space:.asciz " \n"                          # 定义一个字符串，包含一个空格
+    space:.asciz " /n"                          # 定义一个字符串，包含一个空格
 .text
 
 print:
@@ -627,11 +627,11 @@ exit1:
 
 对斐波那契数列测试程序的编写界面前端
 
-​	![front](.\picture\front-1.png)
+​	![front](./picture/front-1.png)
 
 对斐波那契数列程序的编译后界面前端
 
-![front-2](.\picture\front-2.png)
+![front-2](./picture/front-2.png)
 
 ### 6.4 拓展功能测试
 
@@ -641,13 +641,13 @@ exit1:
 
 ​	实现了对分支跳转的记录。
 
-![BHT](.\picture\BHT.png)
+![BHT](./picture/BHT.png)
 
 #### 6.4.2 LoongArch Xray
 
 ​	实现对不同硬件调用指令的数据通路展示。
 
-![datapath](.\picture\datapath.gif)
+![datapath](./picture/datapath.gif)
 
 ## 7. 遇到的主要问题和解决方法
 
