@@ -6,7 +6,7 @@ LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch
 
 更多项目介绍请于[项目文档][docs\README.md]中进行查询。
 
-[docs\README.md]: docs\README.md
+[docs\README.md]: docs/README.md
 
 
 
@@ -44,7 +44,7 @@ https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 #### 2.2.2 编译器运行
 
-也可以通过编译器打开项目根目录下的[Lars.java](Lars.java)文件，对该类文件进行编译运行以进行使用。
+也可以通过编译器打开项目根目录下的[Lars.java][Lars.java]文件，对该类文件进行编译运行以进行使用。
 
 [Lars.java]: Lars.java
 
