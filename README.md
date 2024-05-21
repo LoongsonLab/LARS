@@ -4,10 +4,10 @@
 
 LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch 32精简指令集的汇编程序模拟器。实现汇编程序的编写、编译、运行、调试等功能，并且提供了诸多如数据通路模拟、分支记录等拓展功能，以供LoongArch汇编语言的学习。
 
-更多项目介绍请于[项目文档][docs\README.md]中进行查询。
+更多项目介绍请于[项目文档(markdown)][docs/proj_docs.md]或[项目文件(PDF)][docs/proj_docs.pdf]中进行查询。
 
-[docs\README.md]: docs/README.md
-
+[docs/proj_docs.md]: docs/proj_docs.md
+[docs/proj_docs.pdf]: docs/proj_docs.pdf
 
 
 ## 2. 安装和使用说明
@@ -18,7 +18,7 @@ LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch
 
 本项目代码基于Java语言编写，项目的编译和运行依赖于Java的外部库。以下是项目JDK外部库依赖需求：
 
-```JAVA
+```java
 Oracle OpenJDK version 21.0.2
 ```
 
@@ -48,24 +48,26 @@ https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 [Lars.java]: Lars.java
 
-## 3.项目示例和代码片段
+## 3. 项目示例和代码片段
 
 ### 3.1 使用示例
 
 下面演示利用LARS编写和执行一个基于LoongArch 32精简指令集的斐波那契数列汇编程序。
 
-![程序演示](show.gif)
+![程序演示](docs/picture/show.gif)
 
 下面演示对拓展功能LoongArch X-ray数据通路展示的演示：
 
-![数据通路演示](path.gif)
+使用方法：编译程序 -> Tools -> LoongArch X-ray -> Connect to LoongArch -> Step(单步进行)
+
+![数据通路演示](docs/picture/datapath.gif)
 
 ### 3.2 代码片段
 
 以add.w为例，展示语句的实现：
 
-```JAVA
-	           new BasicInstruction("add.w $t1,$t2,$t3",//指令语句描述
+```java
+                new BasicInstruction("add.w $t1,$t2,$t3",//指令语句描述
                   "Addition without overflow : set $t1 to ($t2 add  $t3) no overflow",//指令功能描述
                   BasicInstructionFormat.THREE_R_TYPE,//指令格式
                   "00000000000100000 ccccc bbbbb aaaaa",//机器码格式
@@ -82,7 +84,7 @@ https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 
 
-## 4.项目结构和文件组织
+## 4. 项目结构和文件组织
 
 ### 4.1 项目结构
 
@@ -111,7 +113,7 @@ https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 ## 
 
-## 5.开源协议
+## 5. 开源协议
 
 本项目遵循大赛要求，比赛代码，技术文档，答辩材料均开源。
 
@@ -125,7 +127,7 @@ https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 
 
-## 6.致谢与联系信息
+## 6. 致谢与联系信息
 
 ### 6.1 致谢
 
