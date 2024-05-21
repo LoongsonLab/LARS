@@ -4,9 +4,9 @@
 
 LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch 32精简指令集的汇编程序模拟器。实现汇编程序的编写、编译、运行、调试等功能，并且提供了诸多如数据通路模拟、分支记录等拓展功能，以供LoongArch汇编语言的学习。
 
-更多项目介绍请于[项目文档][.\docs\README.md]中进行查询。
+更多项目介绍请于[项目文档][\docs\README.md]中进行查询。
 
-[.\docs\README.md]: .\docs\README.md
+[\docs\README.md]: \docs\README.md
 
 
 
@@ -38,15 +38,15 @@ https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 #### 2.2.1 Jar包运行
 
-本项目已提前打包好Jar包，在项目根目录下打开[Lars.jar][.\Lars.jar]文件即可直接打开运行文件。
+本项目已提前打包好Jar包，在项目根目录下打开[Lars.jar][\Lars.jar]文件即可直接打开运行文件。
 
-[.\Lars.jar]: .\Lars.jar
+[\Lars.jar]: \Lars.jar
 
 #### 2.2.2 编译器运行
 
-也可以通过编译器打开项目根目录下的[Lars.java](.\Lars.java)文件，对该类文件进行编译运行以进行使用。
+也可以通过编译器打开项目根目录下的[Lars.java](\Lars.java)文件，对该类文件进行编译运行以进行使用。
 
-[.\Lars.java]: .\Lars.java
+[\Lars.java]: \Lars.java
 
 ## 3.项目示例和代码片段
 
@@ -54,11 +54,11 @@ https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 下面演示利用LARS编写和执行一个基于LoongArch 32精简指令集的斐波那契数列汇编程序。
 
-![程序演示](.\show.gif)
+![程序演示](\show.gif)
 
 下面演示对拓展功能LoongArch X-ray数据通路展示的演示：
 
-![数据通路演示](.\path.gif)
+![数据通路演示](\path.gif)
 
 ### 3.2 代码片段
 
