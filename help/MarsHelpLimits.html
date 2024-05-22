@@ -18,10 +18,10 @@ tested on Windows XP, Vista and 7; Mac OS X; and is also being used under Linux.
 <h4>Some LARS Assembler and Simulator Limitations</h4>
 </center>
 
-Releases 3.0 and later assemble and simulate nearly all the LoongArch32 instructions documented in the
-textbook <i>Computer Organization and Design, Fourth Edition</i> by Patterson and Hennessy,
-Elsevier - Morgan Kaufmann, 2009.  All basic and pseudo instructions, directives,
-and system services described in Appendix B are implemented.
+Releases 3.0 and later assemble and simulate nearly Assembly and simulation of nearly all the LoongArch32 basic instructions
+and pseudo-instructions recorded in the LoongArch Architecture 32-bit Simplified Edition Reference Manual V1.02 have been implemented.
+The instructions listed in Appendix B regarding the LoongArch32 simplified edition, as well as
+the pseudo-instructions from CHAPTER 9 Pseudo Instruction in la-asm-manual, have been realized.
  
 <p>Limitations of LARS as of Release 4.5 include:
 <ul>
@@ -59,10 +59,6 @@ Delayed Branching was enabled and <tt>0x10000000</tt> if it was disabled.  Now i
 either case.  The simulator will always branch to the correct location; LARS does not allow assembly under one
 setting and simulation under the other to occur.</li>
 </ul>
-<p>
-<hr>
-<p>
-This document is available for printing on the LARS home page
-<tt><b>http://www.cs.missouristate.edu/LARS/</b></tt>.
+
 </body>
 </html>
