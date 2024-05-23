@@ -609,38 +609,6 @@ class DatapathAnimation extends JPanel
 				 init = datapath_mapItem.getElementsByTagName("init");
 				 end = datapath_mapItem.getElementsByTagName("end");
 				 //definition of colors line
-				 /**
-				  * 加入判断 如果verNum在某个范围就让他控制颜色根据那20种来即可
-				  *
-				  */
-
-				 /**
-				  * R type
-				  * 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0->0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 1 1
-				  *
-				  * I12 type
-				  *
-				  * 运算类
-				  * 0 0 0 0 0 0 1 0 0 0->0 0 0 0 0 0 1 1 1 1
-				  *
-				  *
-				  * LOAD
-				  *	0 0 1 0 1 0 0 0 0 0->0 0 1 0 1 0 0 0 1 0
-				  *
-				  *	0 0 1 0 1 0 1 0 0 0->0 0 1 0 1 0 1 0 0 1
-				  *
-				  * STORE
-				  *0010100100->0 0 1 0 1 0 0 1 1 0
-				  *
-				  *
-				  *
-				  * J type
-				  * 0 1 0 1 0 0 -> 0 1 0 1 0 1
-				  *
-				  * B type
-				  * 0 1 0 0 1 1
-				  * 0 1 0 1 1 0->0 1 1 0 1 1
-				  */
 				 var format= instruction.getInstructionFormat();
 				 //非control总线的判断
 				 if(format==(BasicInstructionFormat.TWO_R_TYPE)||
