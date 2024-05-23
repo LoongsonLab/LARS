@@ -65,10 +65,10 @@ at a time (with scrolling) starting with the data segment base address (0x100100
 Navigation buttons are provided to change the display to the next 
 section of memory, the previous, or back to the initial (home) range.  A combo box is 
 also provided to view memory contents in the vicinity of the stack pointer 
-(contents of LoongArch $sp register), global pointer (contents of LoongArch $gp register),
+(contents of LoongArch $sp register), thread pointer(contents of LoongArch $tp register),
 the heap base address (0x10040000), .extern globals (0x10000000),
 the kernel data segment (0x90000000), or memory-mapped IO (MMIO, 0xFFFF0000).
-<em>Starting with Lars 4.4,</em> raw text segment contents can also be displayed.</li>
+Meanwhile, raw text segment contents can also be displayed.</li>
 
 <li>Contents of any data segment memory word and almost any LoongArch register can be modified by
 editing its displayed table cell.  Double-click on a cell to edit it and press the Enter key
@@ -80,7 +80,7 @@ values can be entered in either two's complement or signed format.  Note
 that three of the integer registers (zero, program counter, return address) 
 cannot be edited.</li>
 
-<li><em>New in 4.4</em> If the setting for Self-Modifying Code is enabled
+<li>If the setting for Self-Modifying Code is enabled
 (disabled by default, look in the Settings menu), text segment binary
 code can be modified using the same technique described above. It can also
 be modified by double-clicking on a cell in the Text Segment display's Code
@@ -107,8 +107,5 @@ can be by selecting it from the Settings menu.</li>
 </ul>
 
 <hr>
-<p>
-This document is available for printing on the LARS home page
-<tt><b>http://www.cs.missouristate.edu/MARS/</b></tt>.
 </body>
 </html>
