@@ -101,8 +101,15 @@ public class Exceptions {
 	  // Set EXL (Exception Level) bit, bit position 1, in ESTAT register to 1.
 	  //Coprocessor0.updateRegister(Coprocessor0.ESTAT, Binary.setBit(Coprocessor0.getValue(Coprocessor0.ESTAT), Coprocessor0.EXCEPTION_LEVEL));
 	  //6 7 8 9 10 21
+		//更新0位
+		Coprocessor0.updateRegister(Coprocessor0.ESTAT, 0);
+		Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT)|0b10));
+		//更新ecode
 	  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT))|(ecode<<16));
 	  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT))|(EsubCode<<22));
+
+
+
 	}
 
 
