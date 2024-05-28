@@ -1,4 +1,4 @@
-# LoongArch Assembler and Runtime Simulator
+# **LoongArch Assembler and Runtime Simulator**
 
 ## 1. 项目介绍
 
@@ -119,11 +119,11 @@ https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 ### 5.1 源代码开源协议
 
-项目源代码遵循 GPL-3.0 开源协议。
+项目源代码遵循 **MIT** 开源协议。
 
 #### 5.2 文档开源协议
 
-项目文档遵循 CC-BY-SA 4.0开源协议。
+项目文档遵循 **CC-BY-SA 4.0** 开源协议。
 
 
 ## 6. 致谢与联系信息
