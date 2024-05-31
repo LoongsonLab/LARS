@@ -6,8 +6,8 @@ import java.util.Collections;
 import lars.ErrorList;
 import lars.ErrorMessage;
 import lars.LoongArchprogram;
-import lars.loongarch.hardware.RegisterFile;
 import lars.loongarch.hardware.Coprocessor0;
+import lars.loongarch.hardware.RegisterFile;
 import lars.loongarch.hardware.Coprocessor1;
 
 /*
@@ -224,7 +224,7 @@ public class Macro {
          // Bug fix: SPIM accepts parameter names that start with $ instead of %.  This can
 			// lead to problems since register names also start with $.  This IF condition
 			// should filter out register names.  Originally filtered those from regular set but not
-         // from Coprocessor0 or Coprocessor1 register sets.  Expanded the condition. 
+         // from Coprocessor0 or Coprocessor1 register sets.  Expanded the condition.
 			// DPS  7-July-2014.
          if (tokenValue.length() > 0 && tokenValue.charAt(0) == '$' &&
             RegisterFile.getUserRegister(tokenValue) == null &&

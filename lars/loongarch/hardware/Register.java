@@ -41,7 +41,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	// volatile should be enough to allow safe multi-threaded access  
    	// w/o the use of synchronized methods.  getValue and setValue
    	// are the only methods here used by the register collection
-   	// (RegisterFile, Coprocessor0, Coprocessor1) methods. 
+   	// (RegisterFile, Coprocessor0, Coprocessor1) methods.
       private volatile int value;
       
    	 /**

@@ -112,7 +112,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          int i = Integer.parseInt(checkBox.getText());
          if(checkBox.isSelected()) { 
             checkBox.setSelected(true);
-            Coprocessor1.setConditionFlag(i); 
+            Coprocessor1.setConditionFlag(i);
          } 
          else { 
             checkBox.setSelected(false); 
@@ -407,7 +407,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      //  Assures that if changed during LoongArch program execution, the update will
                      //  occur only between LoongArch instructions.
                      synchronized (Globals.memoryAndRegistersLock) {
-                        Coprocessor1.updateRegister(row, iVal); 
+                        Coprocessor1.updateRegister(row, iVal);
                      }
                      data[row][col] = NumberDisplayBaseChooser.formatFloatNumber(iVal, valueBase);
                   
@@ -417,7 +417,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      //  Assures that if changed during LoongArch program execution, the update will
                      //  occur only between LoongArch instructions.
                      synchronized (Globals.memoryAndRegistersLock) {
-                        Coprocessor1.setRegisterToFloat(row, fVal); 
+                        Coprocessor1.setRegisterToFloat(row, fVal);
                      }
                      data[row][col] = NumberDisplayBaseChooser.formatNumber(fVal, valueBase);					
                   }
@@ -432,7 +432,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      //  Assures that if changed during LoongArch program execution, the update will
                      //  occur only between LoongArch instructions.
                      synchronized (Globals.memoryAndRegistersLock) {
-                        Coprocessor1.setRegisterPairToLong(row, lVal); 
+                        Coprocessor1.setRegisterPairToLong(row, lVal);
                      }
                      setDisplayAndModelValueAt(
                            NumberDisplayBaseChooser.formatDoubleNumber(lVal, valueBase), row, col);
@@ -442,7 +442,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      //  Assures that if changed during LoongArch program execution, the update will
                      //  occur only between LoongArch instructions.
                      synchronized (Globals.memoryAndRegistersLock) {
-                        Coprocessor1.setRegisterPairToDouble(row, dVal); 
+                        Coprocessor1.setRegisterPairToDouble(row, dVal);
                      }
                      setDisplayAndModelValueAt(
                            NumberDisplayBaseChooser.formatNumber(dVal, valueBase), row, col);						
@@ -451,7 +451,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   setDisplayAndModelValueAt(
                            NumberDisplayBaseChooser.formatNumber(Coprocessor1.getValue(row), valueBase), row, FLOAT_COLUMN);
                   setDisplayAndModelValueAt(
-                           NumberDisplayBaseChooser.formatNumber(Coprocessor1.getValue(row+1), valueBase), row+1, FLOAT_COLUMN);					 
+                           NumberDisplayBaseChooser.formatNumber(Coprocessor1.getValue(row+1), valueBase), row+1, FLOAT_COLUMN);
                }
             }
                 catch (NumberFormatException nfe) {

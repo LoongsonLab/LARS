@@ -57,8 +57,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 			cop1Tab.setVisible(true);
 			cop0Tab.setVisible(true);
          this.addTab("Registers", regsTab);
-			this.addTab("Coproc 1", cop1Tab);
-			this.addTab("Coproc 0", cop0Tab);
+			this.addTab("Floating Registers", cop1Tab);
+			this.addTab("Control States Registers", cop0Tab);
          this.setToolTipTextAt(0,"CPU registers");
 			this.setToolTipTextAt(1,"Coprocessor 1 (floating point unit) registers");
 			this.setToolTipTextAt(2,"selected Coprocessor 0 (exceptions and interrupts) registers");

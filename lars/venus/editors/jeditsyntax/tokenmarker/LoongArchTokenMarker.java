@@ -9,6 +9,7 @@
 
    package lars.venus.editors.jeditsyntax.tokenmarker;
 
+   import lars.loongarch.hardware.Coprocessor1;
    import lars.venus.editors.jeditsyntax.*;
    import lars.loongarch.instructions.*;
    import lars.assembler.*;
@@ -494,7 +495,7 @@
                cKeywords.add( "$"+i, Token.KEYWORD3 );  // also recognize $0, $1, $2, etc
             }
          	// add Coprocessor 1 (floating point) register file
-            lars.loongarch.hardware.Register[] coprocessor1RegisterFile = lars.loongarch.hardware.Coprocessor1.getRegisters();
+            lars.loongarch.hardware.Register[] coprocessor1RegisterFile = Coprocessor1.getRegisters();
             for (int i=0; i< coprocessor1RegisterFile.length; i++) {
                cKeywords.add( coprocessor1RegisterFile[i].getName(), Token.KEYWORD3 );
             }     
