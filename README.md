@@ -1,4 +1,4 @@
-# **LoongArch Assembler and Runtime Simulator**
+# **proj332-LoongArch Assembler and Runtime Simulator-龙芯汇编程序运行模拟器**
 
 语言:中文(Chinese)|[英文(English)][README(EN).md]
 
