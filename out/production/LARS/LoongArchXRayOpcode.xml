@@ -862,7 +862,7 @@
         <init>495</init>
         <end>533</end>
         <color_Itype>255#0#255</color_Itype>
-        <color_Rtype>255#0#255</color_Rtype>
+        <color_Rtype>255#0#0</color_Rtype>
         <color_Jtype>255#0#255</color_Jtype>
         <color_LOADtype>255#0#255</color_LOADtype>
         <color_STOREtype>255#0#255</color_STOREtype>
@@ -2284,7 +2284,7 @@
         <init>376</init>
         <end>488</end>
         <color_Itype>128#128#128</color_Itype>
-        <color_Rtype>128#128#128</color_Rtype>
+        <color_Rtype>255#0#0</color_Rtype>
         <color_Jtype>128#128#128</color_Jtype>
         <color_LOADtype>128#128#128</color_LOADtype>
         <color_STOREtype>255#0#0</color_STOREtype>
@@ -2302,7 +2302,7 @@
         <init>330</init>
         <end>322</end>
         <color_Itype>128#128#128</color_Itype>
-        <color_Rtype>128#128#128</color_Rtype>
+        <color_Rtype>255#0#0</color_Rtype>
         <color_Jtype>128#128#128</color_Jtype>
         <color_LOADtype>128#128#128</color_LOADtype>
         <color_STOREtype>255#0#0</color_STOREtype>
