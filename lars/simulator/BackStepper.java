@@ -162,7 +162,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                         Coprocessor0.updateRegister(step.param1, step.param2);
                         break;
                      case COPROC1_REGISTER_RESTORE :
-                        Coprocessor1.updateRegister(step.param1, step.param2);
+                        Coprocessor1.updateRegisterDouble(step.param1, step.param3);
                         break;
                      case COPROC1_CONDITION_CLEAR :
                         Coprocessor1.clearConditionFlag(step.param1);
@@ -288,7 +288,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	  * @param value The "restore" value to be stored there.
    	  * @return the argument value
    	  */
-       public int addCoprocessor1Restore(int register, int value) {
+       public long addCoprocessor1Restore(int register, long value) {
          backSteps.push(COPROC1_REGISTER_RESTORE, pc(), register, value);
          return value;
       }		
@@ -337,6 +337,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          private ProgramStatement ps;   // statement whose action is being "undone" here
          private int param1;  // first parameter required by that action
          private int param2;  // optional second parameter required by that action
+         private long param3; // Double parameter
          private boolean inDelaySlot; // true if instruction executed in "delay slot" (delayed branching enabled)
       
          // it is critical that BackStep object get its values by calling this method
@@ -369,7 +370,35 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          								 " parm1 "+param1+" parm2 "+param2);
          */
          }
-      }
+        private void assign(int act, int programCounter, int parm1, long parm3){
+            action = act;
+            pc     = programCounter;
+            try {
+                // Client does not have direct access to program statement, and rather than making all
+                // of them go through the methods below to obtain it, we will do it here.
+                // Want the program statement but do not want observers notified.
+                ps = Globals.memory.getStatementNoNotify(programCounter);
+            }
+            catch (Exception e) {
+                // The only situation causing this so far: user modifies memory or register
+                // contents through direct manipulation on the GUI, after assembling the program but
+                // before starting to run it (or after backstepping all the way to the start).
+                // The action will not be associated with any instruction, but will be carried out
+                // when popped.
+                ps = null;
+                pc = NOT_PC_VALUE; // Backstep method above will see this as flag to not set PC
+            }
+            param1 = parm1;
+            param3 = parm3;
+            inDelaySlot = Simulator.inDelaySlot(); // ADDED 25 June 2007
+         /*
+            System.out.println("backstep PUSH: action "+action+" pc "+lars.util.Binary.intToHexString(pc)+
+         		                   " source "+((ps==null)? "none":ps.getSource())+
+         								 " parm1 "+param1+" parm2 "+param2);
+         */
+        }
+
+    }
    	
    	// *****************************************************************************
    	// special purpose stack class for backstepping.  You've heard of circular queues
@@ -424,6 +453,23 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          	// Must use assign() method rather than series of assignment statements!
             stack[top].assign(act, programCounter, parm1, parm2);
          }
+
+           private synchronized void push(int act, int programCounter, int parm1, long parm3) {
+               if (size==0) {
+                   top=0;
+                   size++;
+               }
+               else if (size < capacity) {
+                   top = (top + 1) % capacity;
+                   size++;
+               }
+               else { // size == capacity.  The top moves up one, replacing oldest entry (goodbye!)
+                   top = (top + 1) % capacity;
+               }
+               // We'll re-use existing objects rather than create/discard each time.
+               // Must use assign() method rather than series of assignment statements!
+               stack[top].assign(act, programCounter, parm1, parm3);
+           }
       	
           private synchronized void push(int act, int programCounter, int parm1) {
             push(act, programCounter, parm1, 0);

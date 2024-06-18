@@ -50,6 +50,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    */
        public void simulate(ProgramStatement statement) throws ProcessingException {
          SystemIO.printString(new Float(Float.intBitsToFloat(
-                                Coprocessor1.getValue(12))).toString());
+                 (int)Coprocessor1.get32bitValue(12))).toString());
       }
    }

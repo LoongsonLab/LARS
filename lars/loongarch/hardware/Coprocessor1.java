@@ -48,26 +48,27 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 // storing into registers, and reassembled upon retrieval.
 
     public  class Coprocessor1 {
-      private static Register [] registers = 
-          { new Register("$f0", 0, 0),  new Register("$f1", 1, 0),
-         	new Register("$f2", 2, 0),  new Register("$f3", 3, 0),
-         	new Register("$f4", 4, 0),  new Register("$f5", 5, 0),
-         	new Register("$f6", 6, 0),  new Register("$f7", 7, 0),
-         	new Register("$f8", 8, 0),  new Register("$f9", 9, 0),
-         	new Register("$f10", 10, 0),new Register("$f11", 11, 0), 
-         	new Register("$f12", 12, 0),new Register("$f13", 13, 0),
-         	new Register("$f14", 14, 0),new Register("$f15", 15, 0),
-         	new Register("$f16", 16, 0),new Register("$f17", 17, 0),
-         	new Register("$f18", 18, 0),new Register("$f19", 19, 0),
-         	new Register("$f20", 20, 0),new Register("$f21", 21, 0),
-         	new Register("$f22", 22, 0),new Register("$f23", 23, 0),
-         	new Register("$f24", 24, 0),new Register("$f25", 25, 0),
-         	new Register("$f26", 26, 0),new Register("$f27", 27, 0),
-         	new Register("$f28", 28, 0),new Register("$f29", 29, 0),
-         	new Register("$f30", 30, 0),new Register("$f31", 31, 0)
+      private static FloatingRegister [] registers =
+          { new FloatingRegister("$f0", 0, 0),  new FloatingRegister("$f1", 1, 0),
+         	new FloatingRegister("$f2", 2, 0),  new FloatingRegister("$f3", 3, 0),
+         	new FloatingRegister("$f4", 4, 0),  new FloatingRegister("$f5", 5, 0),
+         	new FloatingRegister("$f6", 6, 0),  new FloatingRegister("$f7", 7, 0),
+         	new FloatingRegister("$f8", 8, 0),  new FloatingRegister("$f9", 9, 0),
+         	new FloatingRegister("$f10", 10, 0),new FloatingRegister("$f11", 11, 0),
+         	new FloatingRegister("$f12", 12, 0),new FloatingRegister("$f13", 13, 0),
+         	new FloatingRegister("$f14", 14, 0),new FloatingRegister("$f15", 15, 0),
+         	new FloatingRegister("$f16", 16, 0),new FloatingRegister("$f17", 17, 0),
+         	new FloatingRegister("$f18", 18, 0),new FloatingRegister("$f19", 19, 0),
+         	new FloatingRegister("$f20", 20, 0),new FloatingRegister("$f21", 21, 0),
+         	new FloatingRegister("$f22", 22, 0),new FloatingRegister("$f23", 23, 0),
+         	new FloatingRegister("$f24", 24, 0),new FloatingRegister("$f25", 25, 0),
+         	new FloatingRegister("$f26", 26, 0),new FloatingRegister("$f27", 27, 0),
+         	new FloatingRegister("$f28", 28, 0),new FloatingRegister("$f29", 29, 0),
+         	new FloatingRegister("$f30", 30, 0),new FloatingRegister("$f31", 31, 0)
            };
    	// The 8 condition flags will be stored in bits 0-7 for flags 0-7.
-      private static Register condition = new Register("cf",32, 0);	 
+      private static Register condition = new Register("cf",32, 0);
+	  private static FloatingRegister cfRegister=new FloatingRegister("fcc0",33,0);
       private static int numConditionFlags = 8;
    	
    	/**
@@ -144,12 +145,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	
        public static void setRegisterPairToDouble(int reg, double val) 
                                     throws InvalidRegisterAccessException {
-         if (reg % 2 != 0) {
-            throw new InvalidRegisterAccessException();
-         } 
-         long bits = Double.doubleToRawLongBits(val); 
-         registers[reg+1].setValue(Binary.highOrderLongToInt(bits));  // high order 32 bits
-         registers[reg].setValue(Binary.lowOrderLongToInt(bits)); // low order 32 bits
+         long bits = Double.doubleToRawLongBits(val);
+         registers[reg].setValue(bits); //
       }
    
    
@@ -179,11 +176,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	
        public static void setRegisterPairToLong(int reg, long val) 
                                     throws InvalidRegisterAccessException {
-         if (reg % 2 != 0) {
-            throw new InvalidRegisterAccessException();
-         } 
-         registers[reg+1].setValue(Binary.highOrderLongToInt(val));  // high order 32 bits
-         registers[reg].setValue(Binary.lowOrderLongToInt(val)); // low order 32 bits
+         registers[reg].setValue(Binary.lowOrderLongToInt(val));
       }
    
    
@@ -212,7 +205,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public static float getFloatFromRegister(int reg){
          float result = 0F;
          if(reg >= 0 && reg < registers.length) {
-            result = Float.intBitsToFloat(registers[reg].getValue());
+            result = Float.intBitsToFloat(registers[reg].getInt32Value());
          }
          return result;
       }
@@ -238,7 +231,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public static int getIntFromRegister(int reg){
          int result = 0;
          if(reg >= 0 && reg < registers.length) {
-            result = registers[reg].getValue();
+            result = (int)registers[reg].getInt32Value();
          }
          return result;
       }
@@ -265,10 +258,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public static double getDoubleFromRegisterPair(int reg) 
                                     throws InvalidRegisterAccessException {
          double result = 0.0;
-         if (reg % 2 != 0) {
-            throw new InvalidRegisterAccessException();
-         } 
-         long bits = Binary.twoIntsToLong(registers[reg+1].getValue(),registers[reg].getValue());
+         long bits = registers[reg].getValue();
          return Double.longBitsToDouble(bits);
       }
    
@@ -297,10 +287,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public static long getLongFromRegisterPair(int reg) 
                                     throws InvalidRegisterAccessException {
          double result = 0.0;
-         if (reg % 2 != 0) {
-            throw new InvalidRegisterAccessException();
-         } 
-         return Binary.twoIntsToLong(registers[reg+1].getValue(),registers[reg].getValue());
+         return registers[reg].getValue();
       }
    
    
@@ -325,8 +312,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	  *   @param val The desired int value for the register.
    	  **/
    	  
-       public static int updateRegister(int num, int val){
-         int old = 0;
+       public static long updateRegisterDouble(int num, long val){
+         long old = 0;
          for (int i=0; i< registers.length; i++){
             if(registers[i].getNumber()== num) {
                old = (Globals.getSettings().getBackSteppingEnabled())
@@ -337,6 +324,32 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
          return old;
       }
+
+	public static long updateRegisterFloat(int num, int val){
+		long old = 0;
+		for (int i=0; i< registers.length; i++){
+			if(registers[i].getNumber()== num) {
+				old = (Globals.getSettings().getBackSteppingEnabled())
+						? Globals.program.getBackStepper().addCoprocessor1Restore(num,registers[i].setValue(val))
+						: registers[i].setValue(val);
+				break;
+			}
+		}
+		return old;
+	}
+
+	public static long updateCFRegister(int num,int val){
+		long old = 0;
+		for (int i=0; i< registers.length; i++){
+			if(registers[i].getNumber()== num) {
+				old = (Globals.getSettings().getBackSteppingEnabled())
+						? Globals.program.getBackStepper().addCoprocessor1Restore(num,registers[i].setValue(val))
+						: registers[i].setValue(val);
+				break;
+			}
+		}
+		return old;
+	}
       
       /**
    	  *  Returns the value of the FPU register who's number is num.  Returns the
@@ -346,9 +359,13 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	  *   @return The int value of the given register.
    	  **/
    	
-       public static int getValue(int num){
+       public static long getValue(int num){
          return registers[num].getValue();
       }
+
+	  public static int get32bitValue(int num){
+		  return registers[num].getInt32Value();
+	  }
       		
       	/**
    		  *  For getting the number representation of the FPU register.
@@ -372,18 +389,26 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	  *   @return The set of registers.
    	  **/
    	
-       public static Register[] getRegisters(){
+       public static FloatingRegister[] getRegisters(){
          return registers;
       }
-      
-   	/**
-   	  *  Get register object corresponding to given name.  If no match, return null.
-   	  *   @param rName The FPU register name, must be "$f0" through "$f31".
-   	  *   @return The register object,or null if not found.
-   	  **/
+
+	/**
+	 * For return the cfr
+	 */
+		public static FloatingRegister getCfRegister(){
+			return cfRegister;
+		}
+
+	/**
+     * Get register object corresponding to given name.  If no match, return null.
+     *
+     * @param rName The FPU register name, must be "$f0" through "$f31".
+     * @return The register object,or null if not found.
+     **/
    	
-       public static Register getRegister(String rName) {
-         Register reg = null;
+       public static FloatingRegister getRegister(String rName) {
+         FloatingRegister reg = null;
          if (rName.charAt(0) == '$' && rName.length() > 1 && rName.charAt(1) == 'f') {
             try {
                    // check for register number 0-31.

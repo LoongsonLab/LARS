@@ -42,18 +42,29 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 		public static final int BADV = 7;
 		public static final int ESTAT = 5;
 		public static final int ERA = 6;
-		
-		public static final int EXCEPTION_LEVEL = 1;  // bit position in ESTAT register
+        public static final int FCSR0 =0;
+        public static final int FCSR1 =1;
+        public static final int FCSR2 =2;
+        public static final int FCSR3 =3;
+
+
+
+    public static final int EXCEPTION_LEVEL = 1;  // bit position in ESTAT register
 		// bits 8-15 (mask for interrupt levels) all set, bit 4 (user mode) set,
 		// bit 1 (exception level) not set, bit 0 (interrupt enable) set.
 		//public static final int DEFAULT_STATUS_VALUE = 0x0000FF11;
 
         public static final int  DEFAULT_STATUS_VALUE = 0x00000001;
+        public static final int  DEFAULT_FLOAT_STATUS_VALUE=0x00000000;
 
       private static Register [] registers = 
           { new Register("$7 (BADV)", 7, 0),
             new Register("$5 (ESTAT)", 5, DEFAULT_STATUS_VALUE),
-         	new Register("$6 (ERA)", 6, 0)
+         	new Register("$6 (ERA)", 6, 0),
+            new Register("FCSR0",0,DEFAULT_FLOAT_STATUS_VALUE),
+            new Register("FCSR1",1,DEFAULT_FLOAT_STATUS_VALUE),
+            new Register("FCSR2",2,DEFAULT_FLOAT_STATUS_VALUE),
+            new Register("FCSR3",3,DEFAULT_FLOAT_STATUS_VALUE),
            };
         												  
    	 
@@ -99,14 +110,28 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          int old = 0;
          for (int i=0; i< registers.length; i++){
             if(registers[i].getNumber()== num) {
-               old = (Globals.getSettings().getBackSteppingEnabled())
+                switch (registers[i].getName()) {
+                    case "FCSR1" ->
+                        //Enables域 更新FSR0的Enable域
+                            updateRegister(registers[FCSR0].getNumber(), ((registers[FCSR0].getValue() & 0xFFFFFFF0)) + val & 0x0000000F);
+                    case "FCSR2" -> {
+                        int Flags = val & 0x001F0000;
+                        int Cause = val & 0x1F000000;
+                        updateRegister(registers[FCSR0].getNumber(), (registers[FCSR0].getValue() & 0xE0E0FFFF) + Flags + Cause);
+                    }
+                    //0001 1111 0001 1111 0000 0000 0000 0000
+                    case "FCSR3" ->
+                            updateRegister(registers[FCSR0].getNumber(), (registers[FCSR0].getValue() & 0xFFFFFCFF) + val & 0x00000300);
+                }
+                //0000 0000 0000 0000 0000 0011 0000 0000
+                old = (Globals.getSettings().getBackSteppingEnabled())
                         ? Globals.program.getBackStepper().addCoprocessor0Restore(num,registers[i].setValue(val))
-                  		: registers[i].setValue(val);
+                        : registers[i].setValue(val);
                break;
             }
          }
          return old;
-			}
+        }
 
       
       /**

@@ -539,6 +539,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             reg.addObserver(thisLarsApp);
          }
       }
+
+       protected void addAsObserver(FloatingRegister reg) {
+           if (reg != null) {
+               reg.addObserver(thisLarsApp);
+           }
+       }
    
    	 
       /**
@@ -563,6 +569,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             reg.deleteObserver(thisLarsApp);
          }
       }
+
+       protected void deleteAsObserver(FloatingRegister reg) {
+           if (reg != null) {
+               reg.deleteObserver(thisLarsApp);
+           }
+       }
    	
    	/**
    	 * Query method to let you know if the tool/app is (or could be) currently 
