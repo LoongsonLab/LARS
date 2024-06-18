@@ -45,7 +45,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     
     public class Coprocessor1Window extends JPanel implements ActionListener, Observer { 
       private static JTable table;
-      private static Register [] registers;
+      private static FloatingRegister [] registers;
       private Object[][] tableData;
       private boolean highlighting;
       private int highlightRow;
@@ -131,18 +131,19 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          tableData = new Object[registers.length][3];
          for(int i=0; i< registers.length; i++){
             tableData[i][0]= registers[i].getName();
-            tableData[i][1]= NumberDisplayBaseChooser.formatFloatNumber(registers[i].getValue(),NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));//formatNumber(floatValue,NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));
-            if (i%2 == 0) { // even numbered double registers
+            //这里后面要更改
+            tableData[i][1]= NumberDisplayBaseChooser.formatFloatNumber(registers[i].getInt32Value(),NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));//formatNumber(floatValue,NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));
+            //if (i%2 == 0) { // even numbered double registers
                long longValue = 0;
                try {
                   longValue = Coprocessor1.getLongFromRegisterPair(registers[i].getName());
                } 
                    catch (InvalidRegisterAccessException e) {} // cannot happen since i must be even
                tableData[i][2]= NumberDisplayBaseChooser.formatDoubleNumber(longValue,NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));
-            } 
-            else {
+           // }
+/*            else {
                tableData[i][2] = "";
-            }
+            }*/
          }
          return tableData;
       }
@@ -192,7 +193,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public void updateRegisters(int base) {
          registers = Coprocessor1.getRegisters();
          for(int i=0; i< registers.length; i++){
-            updateFloatRegisterValue(registers[i].getNumber(), registers[i].getValue(), base);
+            updateFloatRegisterValue(registers[i].getNumber(), (int) registers[i].getInt32Value(), base);
             if (i%2 ==0) {
                updateDoubleRegisterValue(i, base);
             }

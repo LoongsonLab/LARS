@@ -79,6 +79,12 @@ public class FloatingRegister extends Observable {
         return value;
     }
 
+    //用于低位的读取,此时作为Float进行存储
+    public synchronized int getInt32Value(){
+        notifyAnyObservers(AccessNotice.READ);
+        return (int)value;
+    }
+
 
     /**
      *  Returns the value of the Register.  Observers are not notified.
@@ -115,9 +121,17 @@ public class FloatingRegister extends Observable {
       *   @return previous value of register
       */
 
+    public synchronized long setValue(long val){
+        long old = value;
+        value = val;
+        notifyAnyObservers(AccessNotice.WRITE);
+        return old;
+    }
+
     public synchronized long setValue(int val){
         long old = value;
         value = val;
+        value=(value<<32)>>32;//保证不会受到隐式转换的影响
         notifyAnyObservers(AccessNotice.WRITE);
         return old;
     }
@@ -128,7 +142,7 @@ public class FloatingRegister extends Observable {
        */
 
     public synchronized void resetValue(){
-    value = resetValue;
+        value = resetValue;
     }
 
      /**

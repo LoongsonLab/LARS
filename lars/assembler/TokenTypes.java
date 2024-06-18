@@ -176,8 +176,8 @@ public final class TokenTypes {
 
       // See if it is a floating point register
 
-      reg = Coprocessor1.getRegister(value);
-      if (reg != null)
+      FloatingRegister freg = Coprocessor1.getRegister(value);
+      if (freg != null)
          return TokenTypes.FP_REGISTER_NAME;
 
       // See if it is an immediate (constant) integer value

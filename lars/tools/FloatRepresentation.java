@@ -72,8 +72,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       private static final String instructionFontTag = "<font size=\"+0\" face=\"Verdana, Arial, Helvetica\" color=\"#000000\">";
       private static final int exponentBias = 127;  // 32 bit floating point exponent bias
    	
-      private Register attachedRegister = null;
-      private Register[] fpRegisters;
+      private FloatingRegister attachedRegister = null;
+      private FloatingRegister[] fpRegisters;
       private FloatRepresentation thisFloatTool;
    	// Panels to hold binary displays and decorations (labels, arrows)
       private JPanel binarySignDecoratedDisplay,
@@ -165,7 +165,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 */
        public void update(Observable register, Object accessNotice) {
          if (((AccessNotice)accessNotice).getAccessType()==AccessNotice.WRITE) {
-            updateDisplays(new FlavorsOfFloat().buildOneFromInt(attachedRegister.getValue()));
+            updateDisplays(new FlavorsOfFloat().buildOneFromInt(attachedRegister.getInt32Value()));
          }
       }
       	  	
@@ -361,7 +361,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      } 
                      else {
                         attachedRegister = fpRegisters[selectedIndex-1];
-                        updateDisplays(new FlavorsOfFloat().buildOneFromInt(attachedRegister.getValue()));
+                        updateDisplays(new FlavorsOfFloat().buildOneFromInt((int)attachedRegister.getValue()));
                         if (isObserving()) {
                            addAsObserver();
                         }
