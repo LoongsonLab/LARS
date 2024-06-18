@@ -96,6 +96,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          Exceptions.setRegisters(cause,Exceptions.E_SUB_CODE_0);
       }
 
+      public ProcessingException(ProgramStatement ps,String m,int cause,int roundoffModel){
+           this(ps,m);
+           Exceptions.setFloatingRegister(cause,roundoffModel);
+      }
+
    
    
    /**

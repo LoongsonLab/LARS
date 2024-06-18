@@ -978,6 +978,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,
                                            new AddressErrorException("address not aligned on doubleword boundary ",
                                                    Exceptions.ALIGN_EXCEPTION, RegisterFile.getValue(operands[1]) + operands[2]));
+                                   /*
+                                   if(){
+                                    throw new ProcessingException(statement，"异常信息"，异常，)
+                                   }
+
+                                    */
                                }
 
                                try

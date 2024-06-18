@@ -85,6 +85,19 @@ public class Exceptions {
 	public static final int E_SUB_CODE_0=0;
 	public static final int E_SUB_CODE_1=1;
 
+	//Float Exception
+	public static final int INEXACT=1<<24;
+	public static final int UNDERFLOW=1<<25;
+	public static final int OVERFLOW=1<<26;
+	public static final int DIVISION_BY_ZERO=1<<27;
+	public static final int INVALID_OPERATION=1<<28;
+
+	//Round Off model
+	public static final int ROUND_TIES_TO_EVEN=0;
+	public static final int ROUND_TOWARD_ZERO=1;
+	public static final int ROUND_TOWARDS_POSITIVE=2;
+	public static final int ROUND_TOWARDS_NEGATIVE=3;
+
 
 	
 	/**
@@ -94,22 +107,30 @@ public class Exceptions {
 	 *  @param ecode The cause code (see Exceptions for a list)
 	 */
 
-	//ESUBCODE=0;
+	//ESUBCODE=0; 运行时异常所使用的更新寄存器方法
 	public static void setRegisters(int ecode,int EsubCode) {
 	  // When exception occurred, PC had already been incremented so need to subtract 4 here.
 	  Coprocessor0.updateRegister(Coprocessor0.ERA, RegisterFile.getProgramCounter()-Instruction.INSTRUCTION_LENGTH);
 	  // Set EXL (Exception Level) bit, bit position 1, in ESTAT register to 1.
 	  //Coprocessor0.updateRegister(Coprocessor0.ESTAT, Binary.setBit(Coprocessor0.getValue(Coprocessor0.ESTAT), Coprocessor0.EXCEPTION_LEVEL));
 	  //6 7 8 9 10 21
-		//更新0位
-		Coprocessor0.updateRegister(Coprocessor0.ESTAT, 0);
-		Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT)|0b10));
-		//更新ecode
-	  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT))|(ecode<<16));
-	  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT))|(EsubCode<<22));
+		//对于非浮点异常的处理
+		  //更新0位
+		  Coprocessor0.updateRegister(Coprocessor0.ESTAT, 0);
+		  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT) | 0b10));
+		  //更新ecode
+		  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT)) | (ecode << 16));
+		  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT)) | (EsubCode << 22));
+	}
 
-
-
+	public static void setFloatingRegister(int exception,int roundoffModel){
+		//Enables更新
+		Coprocessor0.updateRegister(Coprocessor0.FCSR1,exception>>24);
+		//Cause Flags更新
+		// Flags 的具体记录功能尚未实现
+		Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception);
+		//写入模式更新
+		Coprocessor0.updateRegister(Coprocessor0.FCSR3,roundoffModel<<8);
 	}
 
 
@@ -125,6 +146,7 @@ public class Exceptions {
 	  setRegisters(cause);
 	}*/
 
+	//地址异常所使用的更新方法
 	public static void setRegisters(int ecode, int addr,int EsubCode) {
 		Coprocessor0.updateRegister(Coprocessor0.BADV,addr);
 		setRegisters(ecode,EsubCode);

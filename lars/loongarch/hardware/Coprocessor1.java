@@ -67,7 +67,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          	new FloatingRegister("$f30", 30, 0),new FloatingRegister("$f31", 31, 0)
            };
    	// The 8 condition flags will be stored in bits 0-7 for flags 0-7.
-      private static Register condition = new Register("cf",32, 0);	 
+      private static Register condition = new Register("cf",32, 0);
+	  private static FloatingRegister cfRegister=new FloatingRegister("fcc0",33,0);
       private static int numConditionFlags = 8;
    	
    	/**
@@ -336,6 +337,19 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 		}
 		return old;
 	}
+
+	public static long updateCFRegister(int num,int val){
+		long old = 0;
+		for (int i=0; i< registers.length; i++){
+			if(registers[i].getNumber()== num) {
+				old = (Globals.getSettings().getBackSteppingEnabled())
+						? Globals.program.getBackStepper().addCoprocessor1Restore(num,registers[i].setValue(val))
+						: registers[i].setValue(val);
+				break;
+			}
+		}
+		return old;
+	}
       
       /**
    	  *  Returns the value of the FPU register who's number is num.  Returns the
@@ -378,8 +392,15 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public static FloatingRegister[] getRegisters(){
          return registers;
       }
-      
-   	/**
+
+	/**
+	 * For return the cfr
+	 */
+		public static FloatingRegister getCfRegister(){
+			return cfRegister;
+		}
+
+	/**
      * Get register object corresponding to given name.  If no match, return null.
      *
      * @param rName The FPU register name, must be "$f0" through "$f31".
