@@ -311,7 +311,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	  *   @param val The desired int value for the register.
    	  **/
    	  
-       public static long updateRegister(int num, long val){
+       public static long updateRegisterDouble(int num, long val){
          long old = 0;
          for (int i=0; i< registers.length; i++){
             if(registers[i].getNumber()== num) {
@@ -323,6 +323,19 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
          return old;
       }
+
+	public static long updateRegisterFloat(int num, int val){
+		long old = 0;
+		for (int i=0; i< registers.length; i++){
+			if(registers[i].getNumber()== num) {
+				old = (Globals.getSettings().getBackSteppingEnabled())
+						? Globals.program.getBackStepper().addCoprocessor1Restore(num,registers[i].setValue(val))
+						: registers[i].setValue(val);
+				break;
+			}
+		}
+		return old;
+	}
       
       /**
    	  *  Returns the value of the FPU register who's number is num.  Returns the

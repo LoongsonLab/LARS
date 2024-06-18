@@ -242,12 +242,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
      * @param base the numerical base to use (currently 10 or 16)
      * @return a String equivalent of the value rendered appropriately.
      */
-       public static String formatFloatNumber(int value, int base) {
+       public static String formatFloatNumber(long value, int base) {
          if (base == NumberDisplayBaseChooser.HEXADECIMAL) {
-            return Binary.intToHexString(value);
+            return Long.toHexString(value);
          } 
          else {
-            return Float.toString(Float.intBitsToFloat(value));
+            return Float.toString(Float.intBitsToFloat((int)value));
          }
       }
    

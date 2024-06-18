@@ -67,12 +67,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          this.setLayout(new BorderLayout()); // table display will occupy entire width if widened
          table = new MyTippedJTable(new RegTableModel(setupWindow()));
          table.getColumnModel().getColumn(NAME_COLUMN).setPreferredWidth(20);
-         table.getColumnModel().getColumn(FLOAT_COLUMN).setPreferredWidth(70);
-         table.getColumnModel().getColumn(DOUBLE_COLUMN).setPreferredWidth(130);
+         table.getColumnModel().getColumn(FLOAT_COLUMN).setPreferredWidth(130);
+         //table.getColumnModel().getColumn(DOUBLE_COLUMN).setPreferredWidth(130);
       	// Display register values (String-ified) right-justified in mono font
          table.getColumnModel().getColumn(NAME_COLUMN).setCellRenderer(new RegisterCellRenderer(MonoRightCellRenderer.MONOSPACED_PLAIN_12POINT, SwingConstants.LEFT));
          table.getColumnModel().getColumn(FLOAT_COLUMN).setCellRenderer(new RegisterCellRenderer(MonoRightCellRenderer.MONOSPACED_PLAIN_12POINT, SwingConstants.RIGHT));
-         table.getColumnModel().getColumn(DOUBLE_COLUMN).setCellRenderer(new RegisterCellRenderer(MonoRightCellRenderer.MONOSPACED_PLAIN_12POINT, SwingConstants.RIGHT));
+         //table.getColumnModel().getColumn(DOUBLE_COLUMN).setCellRenderer(new RegisterCellRenderer(MonoRightCellRenderer.MONOSPACED_PLAIN_12POINT, SwingConstants.RIGHT));
          this.add(new JScrollPane(table, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER));
       	// Display condition flags in panel below the registers
          JPanel flagsPane = new JPanel(new BorderLayout());
@@ -132,16 +132,16 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          for(int i=0; i< registers.length; i++){
             tableData[i][0]= registers[i].getName();
             //这里后面要更改
-            tableData[i][1]= NumberDisplayBaseChooser.formatFloatNumber(registers[i].getInt32Value(),NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));//formatNumber(floatValue,NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));
-            //if (i%2 == 0) { // even numbered double registers
+            tableData[i][1]= NumberDisplayBaseChooser.formatDoubleNumber(registers[i].getValue(),NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));//formatNumber(floatValue,NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));
+/*            if (i%2 == 0) { // even numbered double registers
                long longValue = 0;
                try {
                   longValue = Coprocessor1.getLongFromRegisterPair(registers[i].getName());
                } 
                    catch (InvalidRegisterAccessException e) {} // cannot happen since i must be even
                tableData[i][2]= NumberDisplayBaseChooser.formatDoubleNumber(longValue,NumberDisplayBaseChooser.getBase(settings.getDisplayValuesInHex()));
-           // }
-/*            else {
+            }
+            else {
                tableData[i][2] = "";
             }*/
          }
@@ -193,10 +193,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public void updateRegisters(int base) {
          registers = Coprocessor1.getRegisters();
          for(int i=0; i< registers.length; i++){
-            updateFloatRegisterValue(registers[i].getNumber(), (int) registers[i].getInt32Value(), base);
-            if (i%2 ==0) {
-               updateDoubleRegisterValue(i, base);
-            }
+            updateFloatRegisterValue(registers[i].getNumber(),registers[i].getValue(), base);
+             //updateDoubleRegisterValue(i, base);
          }
          updateConditionFlagDisplay();
       }
@@ -214,8 +212,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 *   @param base the number base for display (e.g. 10, 16)
    	 **/
    	 
-       public void updateFloatRegisterValue(int number,int val, int base){
-         ((RegTableModel)table.getModel()).setDisplayAndModelValueAt(NumberDisplayBaseChooser.formatFloatNumber(val,base), number, FLOAT_COLUMN);
+       public void updateFloatRegisterValue(int number,long val, int base){
+         ((RegTableModel)table.getModel()).setDisplayAndModelValueAt(NumberDisplayBaseChooser.formatDoubleNumber(val,base), number, FLOAT_COLUMN);
       
       }
    
@@ -269,7 +267,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             	// Ideally, use the same highlighting technique as for Text Segment -- see
             	// AddressCellRenderer class in DataSegmentWindow.java.
                this.highlighting = true;
-               this.highlightCellForRegister((Register)observable);
+               this.highlightCellForRegister((FloatingRegister) observable);
                Globals.getGui().getRegistersPane().setSelectedComponent(this);            
             }
          }
@@ -279,7 +277,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       *  Highlight the row corresponding to the given register.  
    	*  @param register Register object corresponding to row to be selected.
    	*/
-       void highlightCellForRegister(Register register) {
+       void highlightCellForRegister(FloatingRegister register) {
          this.highlightRow = register.getNumber();
          table.tableChanged(new TableModelEvent(table.getModel()));
       	/*
@@ -344,7 +342,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	//  The table model.
    	
        class RegTableModel extends AbstractTableModel {
-         final String[] columnNames =  {"Name", "Float", "Double"};
+         final String[] columnNames =  {"Name", "Value"};
          Object[][] data;
       	
           public RegTableModel(Object[][] d){
@@ -397,37 +395,37 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          */
           public void setValueAt(Object value, int row, int col) {
             int valueBase = Globals.getGui().getMainPane().getExecutePane().getValueDisplayBase();
-            float fVal;
             double dVal;
             String sVal = (String) value;
             try {
                if (col == FLOAT_COLUMN) {
                   if (Binary.isHex(sVal)) {
                      // Avoid using Float.intBitsToFloat() b/c it may not preserve NaN value.
-                     int iVal = Binary.stringToInt(sVal);
+                     long iVal = Binary.stringToInt(sVal);
                      //  Assures that if changed during LoongArch program execution, the update will
                      //  occur only between LoongArch instructions.
                      synchronized (Globals.memoryAndRegistersLock) {
-                        Coprocessor1.updateRegister(row, iVal);
+                        Coprocessor1.updateRegisterDouble(row, iVal);
                      }
-                     data[row][col] = NumberDisplayBaseChooser.formatFloatNumber(iVal, valueBase);
+                     //此处一律认为键入值是Double
+                     data[row][col] = NumberDisplayBaseChooser.formatDoubleNumber(iVal, valueBase);
                   
                   } 
                   else { 
-                     fVal = Float.parseFloat(sVal);
+                     dVal = Double.parseDouble(sVal);
                      //  Assures that if changed during LoongArch program execution, the update will
                      //  occur only between LoongArch instructions.
                      synchronized (Globals.memoryAndRegistersLock) {
-                        Coprocessor1.setRegisterToFloat(row, fVal);
+                        Coprocessor1.setRegisterPairToDouble(row, dVal);
                      }
-                     data[row][col] = NumberDisplayBaseChooser.formatNumber(fVal, valueBase);					
+                     data[row][col] = NumberDisplayBaseChooser.formatNumber(dVal, valueBase);
                   }
                	// have to update corresponding double display
-                  int dReg = row - (row %2);
+/*                  int dReg = row - (row %2);
                   setDisplayAndModelValueAt(
-                           NumberDisplayBaseChooser.formatDoubleNumber(Coprocessor1.getLongFromRegisterPair(dReg),valueBase), dReg, DOUBLE_COLUMN);
+                           NumberDisplayBaseChooser.formatDoubleNumber(Coprocessor1.getLongFromRegisterPair(dReg),valueBase), dReg, DOUBLE_COLUMN);*/
                } 
-               else if (col == DOUBLE_COLUMN) {
+/*               else if (col == DOUBLE_COLUMN) {
                   if (Binary.isHex(sVal)) {
                      long lVal =Binary.stringToLong(sVal);
                      //  Assures that if changed during LoongArch program execution, the update will
@@ -453,7 +451,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                            NumberDisplayBaseChooser.formatNumber(Coprocessor1.getValue(row), valueBase), row, FLOAT_COLUMN);
                   setDisplayAndModelValueAt(
                            NumberDisplayBaseChooser.formatNumber(Coprocessor1.getValue(row+1), valueBase), row+1, FLOAT_COLUMN);
-               }
+               }*/
             }
                 catch (NumberFormatException nfe) {
                   data[row][col] = "INVALID";

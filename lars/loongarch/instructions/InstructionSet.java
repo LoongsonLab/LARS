@@ -917,9 +917,86 @@ public class InstructionSet {
                      }
                   }));
 
+       /////////////////////// Floating Point Instructions Start Here ////////////////
+
+       instructionList.add(
+               new BasicInstruction("fadd.s $f0,$f1,$f3",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.THREE_R_TYPE,
+                       "00000001000000001 ccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               float add1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float add2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               float sum = add1 + add2;
+                               // overflow detected when sum is positive or negative infinity.
+                  /*
+                  if (sum == Float.NEGATIVE_INFINITY || sum == Float.POSITIVE_INFINITY) {
+                    throw new ProcessingException(statement,"arithmetic overflow");
+                  }
+                  */
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(sum));
+                           }
+                       }));
+       instructionList.add(
+               new BasicInstruction("fld.s $f1,$t2,-1000",
+                       "Load word into Coprocessor 1 (FPU) : Set $f1 to 32-bit value from effective memory word address",
+                       BasicInstructionFormat.TWO_R_I12_TYPE,
+                       "0010101100 cccccccccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               try
+                               {
+                                   Coprocessor1.updateRegisterFloat(operands[0],
+                                           Globals.memory.getWord(
+                                                   RegisterFile.getValue(operands[1]) + operands[2]));
+                               }
+                               catch (AddressErrorException e)
+                               {
+                                   throw new ProcessingException(statement, e);
+                               }
+                           }
+                       }));
+       instructionList.add(
+               new BasicInstruction("fld.d $f1,$t2,-1000",
+                       "Load double word Coprocessor 1 (FPU)) : Set $f2 to 64-bit value from effective memory doubleword address",
+                       BasicInstructionFormat.TWO_R_I12_TYPE,
+                       "0010101110 cccccccccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               // IF statement added by DPS 13-July-2011.
+                               if (!Globals.memory.doublewordAligned(RegisterFile.getValue(operands[1]) + operands[2])) {
+                                   throw new ProcessingException(statement,
+                                           new AddressErrorException("address not aligned on doubleword boundary ",
+                                                   Exceptions.ALIGN_EXCEPTION, RegisterFile.getValue(operands[1]) + operands[2]));
+                               }
+
+                               try
+                               {//高低位拼接
+                                   Coprocessor1.updateRegisterDouble(operands[0],
+                                           Globals.memory.getWord(
+                                                   RegisterFile.getValue(operands[1]) + operands[2])+
+                                                   ((long)(Globals.memory.getWord(
+                                                   RegisterFile.getValue(operands[1]) + operands[2]+4))<<32));
+                               }
+                               catch (AddressErrorException e)
+                               {
+                                   throw new ProcessingException(statement, e);
+                               }
+                           }
+                       }));
 
 
-      addPseudoInstructions();
+       addPseudoInstructions();
 
       ////////////// GET AND CREATE LIST OF SYSCALL FUNCTION OBJECTS
       ////////////// ////////////////////

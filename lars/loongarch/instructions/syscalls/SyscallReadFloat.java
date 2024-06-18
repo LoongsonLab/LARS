@@ -61,6 +61,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   "invalid float input (syscall "+this.getNumber()+")",
 						Exceptions.SYSCALL_EXCEPTION);
             }
-         Coprocessor1.updateRegister(0, Float.floatToRawIntBits(floatValue));
+         Coprocessor1.updateRegisterDouble(0, Float.floatToRawIntBits(floatValue));
       }
    }

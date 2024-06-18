@@ -162,7 +162,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                         Coprocessor0.updateRegister(step.param1, step.param2);
                         break;
                      case COPROC1_REGISTER_RESTORE :
-                        Coprocessor1.updateRegister(step.param1, step.param3);
+                        Coprocessor1.updateRegisterDouble(step.param1, step.param3);
                         break;
                      case COPROC1_CONDITION_CLEAR :
                         Coprocessor1.clearConditionFlag(step.param1);
