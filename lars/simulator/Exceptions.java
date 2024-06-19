@@ -2,6 +2,8 @@ package lars.simulator;
 import lars.loongarch.hardware.*;
 import lars.loongarch.instructions.*;
 
+import java.math.BigDecimal;
+
 /*
 Copyright (c) 2003-2006,  Pete Sanderson and Kenneth Vollmar
 
@@ -181,9 +183,98 @@ public class Exceptions {
 		return -1;
 	}
 
-	//下面是对上溢出 下溢出 除零操作 和非法操作的判断
 
-	//判断是否
+
+
+	/**
+	 * Unless stated otherwise, if the rounded result of an operation is inexact—that is, it differs from what would
+	 * have been computed were both exponent range and precision unbounded—then the inexact exception shall
+	 * be signaled. The rounded or overflowed result shall be delivered to the destination
+	 * @param f1 the float algorithm result
+	 * @param f2 the true result (trans to BigDecimal and to do the algorithm)
+	 * @return isInexact
+	 */
+	//非精确判断
+	public static boolean isInexact(BigDecimal f1,BigDecimal f2){
+		return f1.compareTo(f2)!=0;
+	}
+
+
+	/**
+	 * a) roundTiesToEven and roundTiesToAway carry all overflows to ∞ with the sign of the intermediate
+	 * result.
+	 * b) roundTowardZero carries all overflows to the format’s largest finite number with the sign of the
+	 * intermediate result.
+	 * c) roundTowardNegative carries positive overflows to the format’s largest finite number, and carries
+	 * negative overflows to −∞.
+	 * @param f the number to check if overflow
+	 * @return isOverflow
+	 */
+
+	//上溢出判断
+	public static boolean isOverflowFloat(float f){
+		return f==Float.NEGATIVE_INFINITY | f==Float.POSITIVE_INFINITY;
+	}
+
+	public static boolean isOverflowDouble(double d){
+		return d==Double.NEGATIVE_INFINITY | d==Double.POSITIVE_INFINITY;
+	}
+
+
+	/** divide by zero
+	 * ― For division, when the divisor is zero and the dividend is a finite non-zero number, the sign of the
+	 * infinity is the exclusive OR of the operands’ signs (see 6.3).
+	 * ― For logB(0) when logBFormat is a floating-point format, the sign of the infinity is minus (−∞)
+	 */
+
+	public static boolean isDivisionByZero(double divisor){
+		return divisor==0;
+	}
+
+
+	//下溢出判断
+
+
+	/**
+	非法操作判断
+	(a) any general-computational or signaling-computational operation on a signaling NaN (see 6.2),
+	except for some conversions (see 5.12)
+	(b) multiplication: multiplication(0, ∞) or multiplication(∞, 0)
+	(c) fusedMultiplyAdd: fusedMultiplyAdd(0, ∞, c) or fusedMultiplyAdd(∞, 0, c) unless c is a quiet
+	NaN; if c is a quiet NaN then it is implementation defined whether the invalid operation exception
+	is signaled
+	(d) addition or subtraction or fusedMultiplyAdd: magnitude subtraction of infinities, such as:
+	addition(+∞, −∞)
+	(e) division: division(0, 0) or division(∞, ∞)
+	(f) remainder: remainder(x, y), when y is zero or x is infinite and neither is NaN
+	(g) squareRoot if the operand is less than zero
+	(h) quantize when the result does not fit in the destination format or when one operand is finite and the
+	other is infinite
+	 */
+
+	//判断NAN是静默的还是非静默的
+	public static boolean isFloatSNaN(float f){
+		return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==1;
+	}
+
+	public static boolean isFloatQNaN(float f){
+		return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==0;
+	}
+
+	public static boolean isDoubleSNaN(double f){
+		return Double.isNaN(f)&((Double.doubleToRawLongBits(f)>>51)&1)==1;
+	}
+
+	public static boolean isDoubleQNaN(double f){
+		return Double.isNaN(f)&((Double.doubleToRawLongBits(f)>>51)&1)==0;
+	}
+
+	//判断正负无穷直接调用库函数即可
+
+
+
+	//例外处理
+
 }  // Exceptions
 
 
