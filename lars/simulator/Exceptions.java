@@ -92,7 +92,7 @@ public class Exceptions {
 	public static final int DIVISION_BY_ZERO=1<<27;
 	public static final int INVALID_OPERATION=1<<28;
 
-	//Round Off model
+	//Round Off mode
 	public static final int ROUND_TIES_TO_EVEN=0;
 	public static final int ROUND_TOWARD_ZERO=1;
 	public static final int ROUND_TOWARDS_POSITIVE=2;
@@ -123,17 +123,6 @@ public class Exceptions {
 		  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT)) | (EsubCode << 22));
 	}
 
-	public static void setFloatingRegister(int exception,int roundoffModel){
-		//Enables更新
-		Coprocessor0.updateRegister(Coprocessor0.FCSR1,exception>>24);
-		//Cause Flags更新
-		// Flags 的具体记录功能尚未实现
-		Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception);
-		//写入模式更新
-		Coprocessor0.updateRegister(Coprocessor0.FCSR3,roundoffModel<<8);
-	}
-
-
 	/**
 	 *  Given LoongArch exception cause code and bad address, place the bad address into BADV
 	 *  register ($8) then call overloaded setRegisters with the cause code to do the rest.
@@ -152,4 +141,49 @@ public class Exceptions {
 		setRegisters(ecode,EsubCode);
 	}
 
+	/**
+	 * Floating CSR
+	 * @param exception	floating exception type
+	 * @param roundoffMode round off mode( ROUND_TIES_TO_EVEN / ROUND_TOWARD_ZERO / ROUND_TOWARDS_POSITIVE / ROUND_TOWARDS_NEGATIVE)
+	 */
+
+	public static void setFloatingRegister(int exception,int roundoffMode){
+		//Enables更新
+		Coprocessor0.updateRegister(Coprocessor0.FCSR1,exception>>24);
+		//Cause Flags更新
+		// Flags 的具体记录功能尚未实现
+		Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception+Coprocessor0.getValue(Coprocessor0.FCSR2)&0x001F0000);
+		//写入模式更新
+		Coprocessor0.updateRegister(Coprocessor0.FCSR3,roundoffMode<<8);
+	}
+
+	/**
+	 * To determine trap or not
+	 * @param exception flaoting exception type
+	 * @return what exception trap
+	 */
+
+	//判断是否进行trap in
+
+	//首先要收集指令中的例外产生->然后根据例外产生来判断哪些例外需要进行中断->然后进行中断或不中断
+	public static int isFloatingTrapIn(int[] exception){
+		for (int i = 0; i <exception.length ; i++) {
+			//if enable
+			if(((exception[i]>>24)&(Coprocessor0.getValue(Coprocessor0.FCSR0)))==1){
+				return exception[i];
+				//然后出去就进行陷入
+			}
+			//if disable
+			//即更新flags 和 cause并且根据读写的内容进行内容保存
+			//更新只对 1 2 3 进行 0 只做读取
+			Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception[i]+(exception[i]>>8)|Coprocessor0.getValue(Coprocessor0.FCSR0));
+		}
+		return -1;
+	}
+
+	//下面是对上溢出 下溢出 除零操作 和非法操作的判断
+
+	//判断是否
 }  // Exceptions
+
+
