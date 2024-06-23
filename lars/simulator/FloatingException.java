@@ -12,6 +12,17 @@ import lars.loongarch.hardware.Coprocessor0;
  * such as round off mode .
  */
 
+/*
+    指令对浮点例外的处理：
+    1.将浮点数转换为精度更高的quadruple四精度浮点数
+    2.利用四精度浮点数进行浮点运算
+    3.根据浮点运算后的中间结果，以及步骤2中的操作来判断例外
+    4.若不存在例外，则指令结束
+    5.若存在例外，判断哪些例外使能了
+    6.若存在例外使能，则直接陷入使能例外
+    7.若不存在例外使能，则根据例外对数据进行舍入写入
+ */
+
 public class FloatingException {
 
 
@@ -136,20 +147,14 @@ public class FloatingException {
     }
 
 
-    //下溢出判断
+    //下溢出判断(规格化下溢)
+    //只要得到的数据在规格化外，而不为零，那就是规格化下溢出
     public static boolean isUnderflowFloat(Quadruple intermediateResult){
-        long exp=((intermediateResult.toIeee754Longs()[0]&QUADRUPLE_EXPONENT_MASK)>>48)-QUADRUPLE_EXPONENT_BIAS;
-        long mant=(intermediateResult.toIeee754Longs()[0]&QUADRUPLE_MANTHI_MASK);
-
-        return exp == -126 && mant != 0;
+        return intermediateResult.compareTo(new Quadruple(Float.MIN_NORMAL)) < 0;
     }
 
     public static boolean isUnderflowDouble(Quadruple intermediateResult){
-        long exp=((intermediateResult.toIeee754Longs()[0]&QUADRUPLE_EXPONENT_MASK)>>48)-QUADRUPLE_EXPONENT_BIAS;
-        long mantHi=(intermediateResult.toIeee754Longs()[0]&QUADRUPLE_MANTHI_MASK);
-        long mantLo=(intermediateResult.toIeee754Longs()[0]);
-
-        return exp == -1022 && (mantHi!=0 && mantLo!=0);
+        return intermediateResult.compareTo(new Quadruple(Double.MIN_NORMAL)) < 0;
     }
 
 
@@ -196,6 +201,10 @@ public class FloatingException {
     //round off mode
     //double 有52位尾数
     //manthi有48位尾数 那在mantlo取4位即可
+    //舍入必是对规格化数进行的
+
+    //如果数据下溢，则不进行舍入
+    //数据下溢
     /**
      * round down
      * @param intermediateResult the intermediate result
@@ -203,12 +212,14 @@ public class FloatingException {
      */
 
     Double roundDownDouble(Quadruple intermediateResult){
+
         long[] intermediateResultLongs=intermediateResult.toIeee754Longs();
         long result=0;
         //signed
         result=intermediateResultLongs[0]&QUADRUPLE_SIGN_MASK;
         //exp
         long exp=((intermediateResultLongs[0]&QUADRUPLE_EXPONENT_MASK)>>48);
+        exp=exp-QUADRUPLE_EXPONENT_BIAS;
         //如果指数太大，超出了范围，就上溢了
         if(exp>=(1<<11)){
             if(result==0){
@@ -216,8 +227,10 @@ public class FloatingException {
             }
             return Double.NEGATIVE_INFINITY;
         }
-
-        exp=(exp<<52)&DOUBLE_EXPONENT_MASK;
+        //非规格化
+        //四精度 2^-1023 * 1.x
+        //双精度 2^-1022 * 0.1x
+        exp=((exp+DOUBLE_EXPONENT_BIAS)<<52)&DOUBLE_EXPONENT_MASK;
         result+=exp;
         //mant
         long mant=((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)<<4)+intermediateResultLongs[1]>>(64-4);
@@ -232,6 +245,7 @@ public class FloatingException {
         result=intermediateResult.isNegative()?FLOAT_SIGN_MASK:0;
         //exp
         int exp=(int)((intermediateResultLongs[0]&QUADRUPLE_EXPONENT_MASK)>>48);
+        exp=exp-FLOAT_EXPONENT_BIAS;
         //如果指数太大，超出了范围，就上溢了
         if(exp>=(1<<8)){
             if(result==0){
@@ -242,7 +256,7 @@ public class FloatingException {
         exp=(exp<<23)&FLOAT_EXPONENT_MASK;
         result+=exp;
         //mant
-        long mant=((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)>>(48-23));
+        int mant= (int) ((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)>>(48-23));
         result+=mant;
         return Float.intBitsToFloat(result);
     }
@@ -262,7 +276,7 @@ public class FloatingException {
             return result;
         }
         else{
-            return result+Double.MIN_VALUE;
+            return result+Double.MIN_NORMAL;
         }
     }
 
@@ -276,7 +290,7 @@ public class FloatingException {
             return result;
         }
         else{
-            return result+Float.MIN_VALUE;
+            return result+Float.MIN_NORMAL;
         }
 
     }
@@ -311,7 +325,7 @@ public class FloatingException {
         }
         //正数进一
         else{
-            return result+Double.MIN_VALUE;
+            return result+Double.MIN_NORMAL;
         }
     }
 
@@ -324,7 +338,7 @@ public class FloatingException {
             return result;
         }
         else{
-            return result+Float.MIN_VALUE;
+            return result+Float.MIN_NORMAL;
         }
     }
 
@@ -345,7 +359,7 @@ public class FloatingException {
         }
         //负数进一
         else{
-            return result+Double.MIN_VALUE;
+            return result+Double.MIN_NORMAL;
         }
     }
 
@@ -358,7 +372,7 @@ public class FloatingException {
             return result;
         }
         else{
-            return result+Float.MIN_VALUE;
+            return result+Float.MIN_NORMAL;
         }
     }
 
