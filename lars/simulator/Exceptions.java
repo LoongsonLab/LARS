@@ -1,4 +1,5 @@
 package lars.simulator;
+import lars.Quadruple;
 import lars.loongarch.hardware.*;
 import lars.loongarch.instructions.*;
 
@@ -87,18 +88,6 @@ public class Exceptions {
 	public static final int E_SUB_CODE_0=0;
 	public static final int E_SUB_CODE_1=1;
 
-	//Float Exception
-	public static final int INEXACT=1<<24;
-	public static final int UNDERFLOW=1<<25;
-	public static final int OVERFLOW=1<<26;
-	public static final int DIVISION_BY_ZERO=1<<27;
-	public static final int INVALID_OPERATION=1<<28;
-
-	//Round Off mode
-	public static final int ROUND_TIES_TO_EVEN=0;
-	public static final int ROUND_TOWARD_ZERO=1;
-	public static final int ROUND_TOWARDS_POSITIVE=2;
-	public static final int ROUND_TOWARDS_NEGATIVE=3;
 
 
 	
@@ -143,137 +132,6 @@ public class Exceptions {
 		setRegisters(ecode,EsubCode);
 	}
 
-	/**
-	 * Floating CSR
-	 * @param exception	floating exception type
-	 * @param roundoffMode round off mode( ROUND_TIES_TO_EVEN / ROUND_TOWARD_ZERO / ROUND_TOWARDS_POSITIVE / ROUND_TOWARDS_NEGATIVE)
-	 */
-
-	public static void setFloatingRegister(int exception,int roundoffMode){
-		//Enables更新
-		Coprocessor0.updateRegister(Coprocessor0.FCSR1,exception>>24);
-		//Cause Flags更新
-		// Flags 的具体记录功能尚未实现
-		Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception+Coprocessor0.getValue(Coprocessor0.FCSR2)&0x001F0000);
-		//写入模式更新
-		Coprocessor0.updateRegister(Coprocessor0.FCSR3,roundoffMode<<8);
-	}
-
-	/**
-	 * To determine trap or not
-	 * @param exception flaoting exception type
-	 * @return what exception trap
-	 */
-
-	//判断是否进行trap in
-
-	//首先要收集指令中的例外产生->然后根据例外产生来判断哪些例外需要进行中断->然后进行中断或不中断
-	public static int isFloatingTrapIn(int[] exception){
-		for (int i = 0; i <exception.length ; i++) {
-			//if enable
-			if(((exception[i]>>24)&(Coprocessor0.getValue(Coprocessor0.FCSR0)))==1){
-				return exception[i];
-				//然后出去就进行陷入
-			}
-			//if disable
-			//即更新flags 和 cause并且根据读写的内容进行内容保存
-			//更新只对 1 2 3 进行 0 只做读取
-			Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception[i]+(exception[i]>>8)|Coprocessor0.getValue(Coprocessor0.FCSR0));
-		}
-		return -1;
-	}
-
-
-
-
-	/**
-	 * Unless stated otherwise, if the rounded result of an operation is inexact—that is, it differs from what would
-	 * have been computed were both exponent range and precision unbounded—then the inexact exception shall
-	 * be signaled. The rounded or overflowed result shall be delivered to the destination
-	 * @param f1 the float algorithm result
-	 * @param f2 the true result (trans to BigDecimal and to do the algorithm)
-	 * @return isInexact
-	 */
-	//非精确判断
-	public static boolean isInexact(BigDecimal f1,BigDecimal f2){
-		return f1.compareTo(f2)!=0;
-	}
-
-
-	/**
-	 * a) roundTiesToEven and roundTiesToAway carry all overflows to ∞ with the sign of the intermediate
-	 * result.
-	 * b) roundTowardZero carries all overflows to the format’s largest finite number with the sign of the
-	 * intermediate result.
-	 * c) roundTowardNegative carries positive overflows to the format’s largest finite number, and carries
-	 * negative overflows to −∞.
-	 * @param f the number to check if overflow
-	 * @return isOverflow
-	 */
-
-	//上溢出判断
-	public static boolean isOverflowFloat(float f){
-		return f==Float.NEGATIVE_INFINITY | f==Float.POSITIVE_INFINITY;
-	}
-
-	public static boolean isOverflowDouble(double d){
-		return d==Double.NEGATIVE_INFINITY | d==Double.POSITIVE_INFINITY;
-	}
-
-
-	/** divide by zero
-	 * ― For division, when the divisor is zero and the dividend is a finite non-zero number, the sign of the
-	 * infinity is the exclusive OR of the operands’ signs (see 6.3).
-	 * ― For logB(0) when logBFormat is a floating-point format, the sign of the infinity is minus (−∞)
-	 */
-
-	public static boolean isDivisionByZero(double divisor){
-		return divisor==0;
-	}
-
-
-	//下溢出判断
-
-
-	/**
-	非法操作判断
-	(a) any general-computational or signaling-computational operation on a signaling NaN (see 6.2),
-	except for some conversions (see 5.12)
-	(b) multiplication: multiplication(0, ∞) or multiplication(∞, 0)
-	(c) fusedMultiplyAdd: fusedMultiplyAdd(0, ∞, c) or fusedMultiplyAdd(∞, 0, c) unless c is a quiet
-	NaN; if c is a quiet NaN then it is implementation defined whether the invalid operation exception
-	is signaled
-	(d) addition or subtraction or fusedMultiplyAdd: magnitude subtraction of infinities, such as:
-	addition(+∞, −∞)
-	(e) division: division(0, 0) or division(∞, ∞)
-	(f) remainder: remainder(x, y), when y is zero or x is infinite and neither is NaN
-	(g) squareRoot if the operand is less than zero
-	(h) quantize when the result does not fit in the destination format or when one operand is finite and the
-	other is infinite
-	 */
-
-	//判断NAN是静默的还是非静默的
-	public static boolean isFloatSNaN(float f){
-		return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==1;
-	}
-
-	public static boolean isFloatQNaN(float f){
-		return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==0;
-	}
-
-	public static boolean isDoubleSNaN(double f){
-		return Double.isNaN(f)&((Double.doubleToRawLongBits(f)>>51)&1)==1;
-	}
-
-	public static boolean isDoubleQNaN(double f){
-		return Double.isNaN(f)&((Double.doubleToRawLongBits(f)>>51)&1)==0;
-	}
-
-	//判断正负无穷直接调用库函数即可
-
-
-
-	//例外处理
 
 }  // Exceptions
 
