@@ -110,7 +110,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       public ProcessingException(ProgramStatement ps,String m,int cause,int roundoffMode){
 
           this(ps,m);
-           Exceptions.setFloatingRegister(cause,roundoffMode);
+           FloatingException.setFloatingRegister(cause,roundoffMode);
       }
 
    
