@@ -44,15 +44,19 @@ public class FloatingException {
     public static final int DOUBLE_EXPONENT_BIAS=0x3FF;
     public static final int FLOAT_EXPONENT_BIAS=0x7F;
 
-    public static final long QUADRUPLE_SIGN_MASK=    0x8000000000000000L;
-    public static final long QUADRUPLE_EXPONENT_MASK=0x7FFF000000000000L;
-    public static final long QUADRUPLE_MANTHI_MASK=  0x0000FFFFFFFFFFFFL;
-    public static final long QUADRUPLE_MANTLO_MASK=  0xFFFFFFFFFFFFFFFFL;
+    public static final long QUADRUPLE_SIGN_MASK=    0x8000_0000_0000_0000L;
+    public static final long QUADRUPLE_EXPONENT_MASK=0x7FFF_0000_0000_0000L;
+    public static final long QUADRUPLE_MANTHI_MASK=  0x0000_FFFF_FFFFF_FFFL;
+    public static final long QUADRUPLE_MANTLO_MASK=  0xFFFF_FFFF_FFFFF_FFFL;
 
-    public static final long DOUBLE_EXPONENT_MASK=   0x7FF0000000000000L;
+    public static final long DOUBLE_SIGN_MASK=       0x8000_0000_0000_0000L;
+    public static final long DOUBLE_EXPONENT_MASK=   0x7FF0_0000_0000_0000L;
 
-    public static final int FLOAT_SIGN_MASK = 0x80000000;
-    public static final int FLOAT_EXPONENT_MASK = 0x7F100000;
+    public static final int FLOAT_SIGN_MASK = 0x8000_0000;
+    public static final int FLOAT_EXPONENT_MASK = 0x7F80_0000;
+
+    public static final int FLOAT_SUBNORMAL_ROUND_OFF_NUMBER = 0x0000_0001;
+    public static final long DOUBLE_SUBNORMAL_ROUND_OFF_NUMBER=0x0000_0000_0000_0001L;
 
 
 
@@ -67,7 +71,7 @@ public class FloatingException {
         Coprocessor0.updateRegister(Coprocessor0.FCSR1,exception>>24);
         //Cause Flags更新
         // Flags 的具体记录功能尚未实现
-        Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception+Coprocessor0.getValue(Coprocessor0.FCSR2)&0x001F0000);
+        Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception+Coprocessor0.getValue(Coprocessor0.FCSR2)&0x001F_0000);
         //写入模式更新
         Coprocessor0.updateRegister(Coprocessor0.FCSR3,roundoffMode<<8);
     }
@@ -150,31 +154,50 @@ public class FloatingException {
     //下溢出判断(规格化下溢)
     //只要得到的数据在规格化外，而不为零，那就是规格化下溢出
     public static boolean isUnderflowFloat(Quadruple intermediateResult){
-        return intermediateResult.compareTo(new Quadruple(Float.MIN_NORMAL)) < 0;
+        return  !intermediateResult.isZero() && intermediateResult.abs().compareTo(new Quadruple(Float.MIN_NORMAL)) < 0;
     }
 
     public static boolean isUnderflowDouble(Quadruple intermediateResult){
-        return intermediateResult.compareTo(new Quadruple(Double.MIN_NORMAL)) < 0;
+        return !intermediateResult.isZero() && intermediateResult.abs().compareTo(new Quadruple(Double.MIN_NORMAL)) < 0;
     }
 
+    //判断是规格化是非规格化
+    public static boolean isNormal(double d){
+        if(Double.isNaN(d)|| Double.isInfinite(d)){
+            return false;
+        }
+        return d<Double.MIN_NORMAL && d>(-Double.MIN_NORMAL) && d!=0;
+    }
 
-
+    public static boolean isNormal(float f){
+        if(Float.isNaN(f)|| Float.isInfinite(f)){
+            return false;
+        }
+        return f<Float.MIN_NORMAL && f>(-Float.MIN_NORMAL) && f!=0;
+    }
 
     /**
-     非法操作判断
-     (a) any general-computational or signaling-computational operation on a signaling NaN (see 6.2),
-     except for some conversions (see 5.12)
-     (b) multiplication: multiplication(0, ∞) or multiplication(∞, 0)
-     (c) fusedMultiplyAdd: fusedMultiplyAdd(0, ∞, c) or fusedMultiplyAdd(∞, 0, c) unless c is a quiet
-     NaN; if c is a quiet NaN then it is implementation defined whether the invalid operation exception
-     is signaled
-     (d) addition or subtraction or fusedMultiplyAdd: magnitude subtraction of infinities, such as:
-     addition(+∞, −∞)
-     (e) division: division(0, 0) or division(∞, ∞)
-     (f) remainder: remainder(x, y), when y is zero or x is infinite and neither is NaN
-     (g) squareRoot if the operand is less than zero
-     (h) quantize when the result does not fit in the destination format or when one operand is finite and the
-     other is infinite
+     *非法操作判断
+     * <p>
+     *(a) any general-computational or signaling-computational operation on a signaling NaN (see 6.2),
+     *except for some conversions (see 5.12)
+     * <p>
+     *(b) multiplication: multiplication(0, ∞) or multiplication(∞, 0)
+     * <p>
+     *(c) fusedMultiplyAdd: fusedMultiplyAdd(0, ∞, c) or fusedMultiplyAdd(∞, 0, c) unless c is a quiet
+     *NaN; if c is a quiet NaN then it is implementation defined whether the invalid operation exception
+     *is signaled
+     * <p>
+     *(d) addition or subtraction or fusedMultiplyAdd: magnitude subtraction of infinities, such as:
+     *addition(+∞, −∞)
+     * <p>
+     *(e) division: division(0, 0) or division(∞, ∞)
+     * <p>
+     *(f) remainder: remainder(x, y), when y is zero or x is infinite and neither is NaN
+     *(g) squareRoot if the operand is less than zero
+     * <p>
+     *(h) quantize when the result does not fit in the destination format or when one operand is finite and the
+     *other is infinite
      */
 
     //判断NAN是静默的还是非静默的
@@ -194,6 +217,7 @@ public class FloatingException {
         return Double.isNaN(f)&((Double.doubleToRawLongBits(f)>>51)&1)==0;
     }
 
+
     //判断正负无穷直接调用库函数即可
 
 
@@ -205,14 +229,59 @@ public class FloatingException {
 
     //如果数据下溢，则不进行舍入
     //数据下溢
+
+
+    /**
+     * to choose the round off mode by the fsr round off mode
+     * <p>
+     * the default mode is round ties to even
+     * @param intermediateResult the intermediateResult
+     * @return the round off number
+     */
+    public static double getRoundOffResultDouble(Quadruple intermediateResult){
+        //0000 0300
+       switch ( (Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300) >> 8){
+           default ->{
+               return roundTiesToEvenDouble(intermediateResult);
+           }
+            case 1 -> {
+                return roundTowardZeroDouble(intermediateResult);
+            }
+            case 2 -> {
+                return roundTowardPositiveDouble(intermediateResult);
+            }
+            case 3 -> {
+               return roundTowardNegativeDouble(intermediateResult);
+            }
+       }
+    }
+
+    public static float getRoundOffResultFloat(Quadruple intermediateResult){
+        //0000 0300
+        switch ( (Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300) >> 8){
+            default ->{
+                return roundTiesToEvenFloat(intermediateResult);
+            }
+            case 1 -> {
+                return roundTowardZeroFloat(intermediateResult);
+            }
+            case 2 -> {
+                return roundTowardPositiveFloat(intermediateResult);
+            }
+            case 3 -> {
+                return roundTowardNegativeFloat(intermediateResult);
+            }
+        }
+    }
+
     /**
      * round down
      * @param intermediateResult the intermediate result
      * @return the round off result
      */
 
-    Double roundDownDouble(Quadruple intermediateResult){
 
+    public static double roundDownDouble(Quadruple intermediateResult){
         long[] intermediateResultLongs=intermediateResult.toIeee754Longs();
         long result=0;
         //signed
@@ -221,44 +290,141 @@ public class FloatingException {
         long exp=((intermediateResultLongs[0]&QUADRUPLE_EXPONENT_MASK)>>48);
         exp=exp-QUADRUPLE_EXPONENT_BIAS;
         //如果指数太大，超出了范围，就上溢了
-        if(exp>=(1<<11)){
+        if(exp> Double.MAX_EXPONENT){
             if(result==0){
                 return Double.POSITIVE_INFINITY;
             }
             return Double.NEGATIVE_INFINITY;
         }
-        //非规格化
-        //四精度 2^-1023 * 1.x
-        //双精度 2^-1022 * 0.1x
-        exp=((exp+DOUBLE_EXPONENT_BIAS)<<52)&DOUBLE_EXPONENT_MASK;
-        result+=exp;
-        //mant
-        long mant=((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)<<4)+intermediateResultLongs[1]>>(64-4);
-        result+=mant;
-        return Double.longBitsToDouble(result);
+        //如果指数太小
+        if(exp<Double.MIN_EXPONENT){
+            //如果非规格化数也无法表示，则直接返回0
+            if(intermediateResult.abs().compareTo(new Quadruple(Double.MIN_VALUE))<0){
+                return intermediateResult.isNegative()?-0.0:0.0;
+            }
+            //如果非规格化数可以表示，则进行非规格化构造
+            else{
+                /*
+                    四精度是 1.x
+                    双精度是 0.x
+                    双精度的指数是 -1022
+
+                    如果是 -1023
+                    则尾数位是0.1x
+                    如果是 -1024
+                    则尾数位是0.01x
+                    也就是说右移的位数是 -1022 - (指数)
+                 */
+                //mant
+                long mant=((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)<<3)+(1L<<51)+intermediateResultLongs[1]>>(64-3);
+                mant=mant>>(Double.MIN_EXPONENT-exp-1);
+                result+=mant;
+                return Double.longBitsToDouble(result);
+
+            }
+        }
+        //如果指数在规格化范围内。
+        else{
+            //非规格化
+            //四精度 2^-1023 * 1.x
+            //双精度 2^-1022 * 0.1x
+            exp=((exp+DOUBLE_EXPONENT_BIAS)<<52)&DOUBLE_EXPONENT_MASK;
+            result+=exp;
+            //mant
+            long mant=((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)<<4)+intermediateResultLongs[1]>>(64-4);
+            result+=mant;
+            return Double.longBitsToDouble(result);
+        }
+
     }
 
-    Float roundDownFloat(Quadruple intermediateResult){
+    public static float roundDownFloat(Quadruple intermediateResult){
         long[] intermediateResultLongs=intermediateResult.toIeee754Longs();
         int result=0;
         //signed
         result=intermediateResult.isNegative()?FLOAT_SIGN_MASK:0;
         //exp
         int exp=(int)((intermediateResultLongs[0]&QUADRUPLE_EXPONENT_MASK)>>48);
-        exp=exp-FLOAT_EXPONENT_BIAS;
+        exp=exp-QUADRUPLE_EXPONENT_BIAS;
         //如果指数太大，超出了范围，就上溢了
-        if(exp>=(1<<8)){
+        if(exp>Float.MAX_EXPONENT){
             if(result==0){
                 return Float.POSITIVE_INFINITY;
             }
             return Float.NEGATIVE_INFINITY;
         }
-        exp=(exp<<23)&FLOAT_EXPONENT_MASK;
-        result+=exp;
-        //mant
-        int mant= (int) ((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)>>(48-23));
-        result+=mant;
-        return Float.intBitsToFloat(result);
+        //如果指数太小
+        if(exp<Float.MIN_EXPONENT){
+            //如果非规格化数也无法表示，则直接返回0
+            if(intermediateResult.abs().compareTo(new Quadruple(Float.MIN_VALUE))<0){
+                return intermediateResult.isNegative()?-0:0;
+            }
+            //如果非规格化数可以表示，则进行非规格化构造
+            else{
+                /*
+                    四精度是 1.x
+                    单精度是 0.x
+                    双精度的指数是 -1022
+
+                    如果是 -127
+                    则尾数位是0.1x
+                    如果是 -128
+                    则尾数位是0.01x
+                    也就是说右移的位数是 -127 - (指数)-1
+                 */
+                //mant
+                int mant=(int) ((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)>>(48-22))+(1<<22);
+                mant=mant>>(Float.MIN_EXPONENT-exp-1);
+                result+=mant;
+                return Float.intBitsToFloat(result);
+            }
+        }
+        else{
+            exp=(exp<<23)&FLOAT_EXPONENT_MASK;
+            result+=exp;
+            //mant
+            int mant=(int) ((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)>>(48-23));
+            result+=mant;
+            return Float.intBitsToFloat(result);
+        }
+    }
+
+    /**
+     * get the round up number , which is the min bits of the floating point , to do the round up
+     * @param result the result to round up
+     * @return the round up number
+     */
+
+    public static long getRoundUpNumDouble(Double result){
+        long roundUpNum;
+        long resultInt=Double.doubleToRawLongBits(result);
+        long exp= ((resultInt&DOUBLE_EXPONENT_MASK) >> 23);
+        if(exp-52>0){
+            roundUpNum= (resultInt&DOUBLE_SIGN_MASK) +
+                    ((exp-52)<<52)+ (0x0000_0000_0000_0001L);
+        }
+        //如果exp-52=0 则刚好是2^-1022 即无需右移
+        else{
+            roundUpNum= (resultInt&DOUBLE_SIGN_MASK) +
+                    ((0x0008_0000_0000_0001L)>>(52-exp));
+        }
+        return roundUpNum;
+    }
+
+    public static int getRoundUpNumFloat(Float result){
+        int roundUpNum;
+        int resultInt=Float.floatToRawIntBits(result);
+        int exp= ((resultInt&FLOAT_EXPONENT_MASK) >> 23);
+        if(exp-23>0){
+            roundUpNum= (resultInt&FLOAT_SIGN_MASK) +
+                    ((exp-23)<<23)+ (0x0000_0001);
+        }
+        //如果exp-23=0 则刚好是2^-127 即无需右移
+        else{
+            roundUpNum= (resultInt&FLOAT_SIGN_MASK) +
+                    ((0x0040_0000)>>(23-exp));
+        }
+        return roundUpNum;
     }
 
     /**
@@ -267,32 +433,12 @@ public class FloatingException {
      * @return the round off result
      */
 
-    Double roundTiesToEvenDouble(Quadruple intermediateResult){
-        Double result= roundDownDouble(intermediateResult);
-        if (Double.isNaN(result)|Double.isInfinite(result))
-            return result;
-
-        if((intermediateResult.toIeee754Longs()[1]&0x0800000000000000L)==0){
-            return result;
-        }
-        else{
-            return result+Double.MIN_NORMAL;
-        }
+    public static double roundTiesToEvenDouble(Quadruple intermediateResult){
+        return intermediateResult.doubleValue();
     }
 
-    //23 位 16+23 0x0000 0000 01
-    Float roundTiesToEvenFloat(Quadruple intermediateResult){
-        Float result=roundDownFloat(intermediateResult);
-        if(Float.isNaN(result)|Float.isInfinite(result))
-            return result;
-
-        if((intermediateResult.toIeee754Longs()[0]&0x0000000001000000L)==0){
-            return result;
-        }
-        else{
-            return result+Float.MIN_NORMAL;
-        }
-
+    public static float roundTiesToEvenFloat(Quadruple intermediateResult){
+        return intermediateResult.floatValue();
     }
 
     /**
@@ -301,11 +447,11 @@ public class FloatingException {
      * @return the round off result
      */
 
-    Double roundTowardZeroDouble(Quadruple intermediateResult){
+    public static double roundTowardZeroDouble(Quadruple intermediateResult){
         return roundDownDouble(intermediateResult);
     }
 
-    Float roundTowardZeroFloat(Quadruple intermediateResult){
+    public static float roundTowardZeroFloat(Quadruple intermediateResult){
         return roundDownFloat(intermediateResult);
     }
 
@@ -315,8 +461,8 @@ public class FloatingException {
      * @return the round off result
      */
 
-    Double roundTowardPositiveDouble(Quadruple intermediateResult){
-        Double result= roundDownDouble(intermediateResult);
+    public static double roundTowardPositiveDouble(Quadruple intermediateResult){
+        double result= roundDownDouble(intermediateResult);
         if (Double.isNaN(result)|Double.isInfinite(result))
             return result;
         //如果是负数直接截尾
@@ -325,12 +471,18 @@ public class FloatingException {
         }
         //正数进一
         else{
-            return result+Double.MIN_NORMAL;
+            //如果是规格化正数
+            if(!isUnderflowDouble(intermediateResult)){
+                return result+Double.longBitsToDouble(getRoundUpNumDouble(result));
+            }
+            else{
+                return result+Double.MIN_VALUE;
+            }
         }
     }
 
-    Float roundTowardPositiveFloat(Quadruple intermediateResult){
-        Float result=roundDownFloat(intermediateResult);
+    public static float roundTowardPositiveFloat(Quadruple intermediateResult){
+        float result=roundDownFloat(intermediateResult);
         if(Float.isNaN(result)|Float.isInfinite(result))
             return result;
 
@@ -338,7 +490,13 @@ public class FloatingException {
             return result;
         }
         else{
-            return result+Float.MIN_NORMAL;
+            //如果是规格化正数
+            if(!isUnderflowDouble(intermediateResult)){
+                return result+Float.intBitsToFloat(getRoundUpNumFloat(result));
+            }
+            else{
+                return result+Float.MIN_VALUE;
+            }
         }
     }
 
@@ -348,8 +506,8 @@ public class FloatingException {
      * @return the round off result
      */
 
-    Double roundTowardNegativeDouble(Quadruple intermediateResult){
-        Double result= roundDownDouble(intermediateResult);
+    public static double roundTowardNegativeDouble(Quadruple intermediateResult){
+        double result= roundDownDouble(intermediateResult);
         if (Double.isNaN(result)|Double.isInfinite(result))
             return result;
 
@@ -359,12 +517,18 @@ public class FloatingException {
         }
         //负数进一
         else{
-            return result+Double.MIN_NORMAL;
+            //如果是规格化正数
+            if(!isUnderflowDouble(intermediateResult)){
+                return result-Double.longBitsToDouble(getRoundUpNumDouble(result));
+            }
+            else{
+                return result-Double.MIN_VALUE;
+            }
         }
     }
 
-    Float roundTowardNegativeFloat(Quadruple intermediateResult){
-        Float result=roundDownFloat(intermediateResult);
+    public static float roundTowardNegativeFloat(Quadruple intermediateResult){
+        float result=roundDownFloat(intermediateResult);
         if(Float.isNaN(result)|Float.isInfinite(result))
             return result;
 
@@ -372,7 +536,13 @@ public class FloatingException {
             return result;
         }
         else{
-            return result+Float.MIN_NORMAL;
+            //如果是规格化正数
+            if(!isUnderflowDouble(intermediateResult)){
+                return result+Float.intBitsToFloat(getRoundUpNumFloat(result));
+            }
+            else{
+                return result+Float.MIN_VALUE;
+            }
         }
     }
 
