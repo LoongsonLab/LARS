@@ -936,7 +936,8 @@ public class InstructionSet {
                                Quadruple add2=new Quadruple(src2);
 
                                //非法操作异常
-                               if(Float.isNaN(src1)||Float.isNaN(src2)
+
+                               if(FloatingException.isFloatSNaN(src1)||FloatingException.isFloatSNaN(src2)
                                        ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
                                        ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)){
                                     exception.add(FloatingException.INVALID_OPERATION);
@@ -965,7 +966,7 @@ public class InstructionSet {
                                }
 
                                //上溢异常
-                               if(FloatingException.isOverflowFloat(result)){
+                               if(FloatingException.isOverflowFloat(add1)){
                                    exception.add(FloatingException.OVERFLOW);
                                }
 

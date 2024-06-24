@@ -2,6 +2,7 @@ package lars.simulator;
 
 import lars.Quadruple;
 import lars.loongarch.hardware.Coprocessor0;
+import lars.loongarch.hardware.RegisterFile;
 
 import java.util.ArrayList;
 
@@ -150,17 +151,17 @@ public class FloatingException {
      * intermediate result.
      * c) roundTowardNegative carries positive overflows to the format’s largest finite number, and carries
      * negative overflows to −∞.
-     * @param f the number to check if overflow
+     * @param intermediateResult the number to check if overflow
      * @return isOverflow
      */
 
     //上溢出判断
-    public static boolean isOverflowFloat(float f){
-        return f==Float.NEGATIVE_INFINITY | f==Float.POSITIVE_INFINITY;
+    public static boolean isOverflowFloat(Quadruple intermediateResult){
+        return intermediateResult.abs().compareTo(new Quadruple(Float.MAX_VALUE))>0;
     }
 
-    public static boolean isOverflowDouble(double d){
-        return d==Double.NEGATIVE_INFINITY | d==Double.POSITIVE_INFINITY;
+    public static boolean isOverflowDouble(Quadruple intermediateResult){
+        return intermediateResult.abs().compareTo(new Quadruple(Double.MAX_VALUE))>0;
     }
 
 
@@ -225,6 +226,8 @@ public class FloatingException {
      *other is infinite
      */
 
+    //todo 对于指令的Nan和Inf情况的舍入，以及例外判断情况仍未实现。
+    //按理来说程序不会无缘无故提供一个sNan
     //判断NAN是静默的还是非静默的
     public static boolean isFloatSNaN(float f){
         return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==1;
@@ -307,6 +310,8 @@ public class FloatingException {
 
 
     public static double roundDownDouble(Quadruple intermediateResult){
+        if(intermediateResult.isNaN())
+            return Double.NaN;
         long[] intermediateResultLongs=intermediateResult.toIeee754Longs();
         long result=0;
         //signed
@@ -364,6 +369,8 @@ public class FloatingException {
     }
 
     public static float roundDownFloat(Quadruple intermediateResult){
+        if(intermediateResult.isNaN())
+            return Float.NaN;
         long[] intermediateResultLongs=intermediateResult.toIeee754Longs();
         int result=0;
         //signed
@@ -473,11 +480,27 @@ public class FloatingException {
      */
 
     public static double roundTowardZeroDouble(Quadruple intermediateResult){
-        return roundDownDouble(intermediateResult);
+        double result=roundDownDouble(intermediateResult);
+        if(result==Double.NEGATIVE_INFINITY){
+            return -Double.MAX_VALUE;
+        }
+        else if(result==Double.POSITIVE_INFINITY){
+            return Double.MAX_VALUE;
+        }
+
+        return result;
     }
 
     public static float roundTowardZeroFloat(Quadruple intermediateResult){
-        return roundDownFloat(intermediateResult);
+        float result=roundDownFloat(intermediateResult);
+        if(result==Float.NEGATIVE_INFINITY){
+            return -Float.MAX_VALUE;
+        }
+        else if(result== Double.POSITIVE_INFINITY){
+            return Float.MAX_VALUE;
+        }
+
+        return result;
     }
 
     /**
@@ -488,8 +511,18 @@ public class FloatingException {
 
     public static double roundTowardPositiveDouble(Quadruple intermediateResult){
         double result= roundDownDouble(intermediateResult);
-        if (Double.isNaN(result)|Double.isInfinite(result))
+        //Nan
+        if (Double.isNaN(result)){
             return result;
+        }
+        //Inf
+        if(result==Double.POSITIVE_INFINITY){
+            return Double.POSITIVE_INFINITY;
+        }
+        if(result==Double.NEGATIVE_INFINITY){
+            return -Double.MAX_VALUE;
+        }
+
         //如果是负数直接截尾
         if(intermediateResult.isNegative()){
             return result;
@@ -508,9 +541,18 @@ public class FloatingException {
 
     public static float roundTowardPositiveFloat(Quadruple intermediateResult){
         float result=roundDownFloat(intermediateResult);
-        if(Float.isNaN(result)|Float.isInfinite(result))
+        //Nan
+        if (Float.isNaN(result)){
             return result;
-
+        }
+        //Inf
+        if(result==Float.POSITIVE_INFINITY){
+            return Float.POSITIVE_INFINITY;
+        }
+        if(result==Float.NEGATIVE_INFINITY){
+            return -Float.MAX_VALUE;
+        }
+        //如果是负数直接截尾
         if(intermediateResult.isNegative()){
             return result;
         }
@@ -533,8 +575,17 @@ public class FloatingException {
 
     public static double roundTowardNegativeDouble(Quadruple intermediateResult){
         double result= roundDownDouble(intermediateResult);
-        if (Double.isNaN(result)|Double.isInfinite(result))
+        //Nan
+        if (Double.isNaN(result)){
             return result;
+        }
+        //Inf
+        if(result==Double.NEGATIVE_INFINITY){
+            return Double.NEGATIVE_INFINITY;
+        }
+        if(result==Double.POSITIVE_INFINITY){
+            return Double.MAX_VALUE;
+        }
 
         //如果是正数直接截尾
         if(!intermediateResult.isNegative()){
@@ -554,8 +605,18 @@ public class FloatingException {
 
     public static float roundTowardNegativeFloat(Quadruple intermediateResult){
         float result=roundDownFloat(intermediateResult);
-        if(Float.isNaN(result)|Float.isInfinite(result))
+        //Nan
+        if (Float.isNaN(result)){
             return result;
+        }
+        //Inf
+        if(result==Float.NEGATIVE_INFINITY){
+            return Float.NEGATIVE_INFINITY;
+        }
+
+        if(result==Float.POSITIVE_INFINITY){
+            return Float.MAX_VALUE;
+        }
 
         if(!intermediateResult.isNegative()){
             return result;
