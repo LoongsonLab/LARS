@@ -522,9 +522,9 @@ public class FloatingException {
         if(result==Double.NEGATIVE_INFINITY){
             return -Double.MAX_VALUE;
         }
-
+        //如果截尾后是精确的，那就直接返回
         //如果是负数直接截尾
-        if(intermediateResult.isNegative()){
+        if(intermediateResult.isNegative()||intermediateResult.compareTo(new Quadruple(result))==0){
             return result;
         }
         //正数进一
@@ -553,7 +553,7 @@ public class FloatingException {
             return -Float.MAX_VALUE;
         }
         //如果是负数直接截尾
-        if(intermediateResult.isNegative()){
+        if(intermediateResult.isNegative()||intermediateResult.compareTo(new Quadruple(result))==0){
             return result;
         }
         else{
@@ -588,7 +588,7 @@ public class FloatingException {
         }
 
         //如果是正数直接截尾
-        if(!intermediateResult.isNegative()){
+        if(!intermediateResult.isNegative()||intermediateResult.compareTo(new Quadruple(result))==0){
             return result;
         }
         //负数进一
@@ -618,7 +618,7 @@ public class FloatingException {
             return Float.MAX_VALUE;
         }
 
-        if(!intermediateResult.isNegative()){
+        if(!intermediateResult.isNegative()||intermediateResult.compareTo(new Quadruple(result))==0){
             return result;
         }
         else{
