@@ -929,16 +929,63 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
                                int[] operands = statement.getOperands();
-                               float add1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float add2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
-                               float sum = add1 + add2;
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               Quadruple add1=new Quadruple(src1);
+                               Quadruple add2=new Quadruple(src2);
+
+                               //非法操作异常
+                               if(Float.isNaN(src1)||Float.isNaN(src2)
+                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
+                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)){
+                                    exception.add(FloatingException.INVALID_OPERATION);
+                               }
+
+                               //进行运算
+                               add1.add(add2);
+                               //运算后舍入
+                               float result=FloatingException.getRoundOffResultFloat(add1);
+                               //舍入后进行异常判断
+
+                               //创建异常数组
+                                //异常捕获
+
+                               //非精确异常
+                               if(FloatingException.isInexact(add1,new Quadruple(result))){
+                                   exception.add(FloatingException.INEXACT);
+                               }
+
+                               //下溢异常
+                               if(FloatingException.isUnderflowDouble(add1)){
+                                   if(FloatingException.isInexact(add1,new Quadruple(result))
+                                   ||(Coprocessor0.getValue(Coprocessor0.FCSR1)&0x0000_0002)!=0){
+                                       exception.add(FloatingException.UNDERFLOW);
+                                   }
+                               }
+
+                               //上溢异常
+                               if(FloatingException.isOverflowFloat(result)){
+                                   exception.add(FloatingException.OVERFLOW);
+                               }
+
+                               //除0异常 没有
+
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+
+
+
                                // overflow detected when sum is positive or negative infinity.
                   /*
                   if (sum == Float.NEGATIVE_INFINITY || sum == Float.POSITIVE_INFINITY) {
                     throw new ProcessingException(statement,"arithmetic overflow");
                   }
                   */
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(sum));
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
                            }
                        }));
        instructionList.add(

@@ -113,15 +113,15 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                 switch (registers[i].getName()) {
                     case "FCSR1" ->
                         //Enables域 更新FSR0的Enable域
-                            updateRegister(registers[FCSR0].getNumber(), ((registers[FCSR0].getValue() & 0xFFFFFFF0)) + val & 0x0000000F);
+                            updateRegister(FCSR0, ((getValue(FCSR0) & 0xFFFFFFF0)) + val & 0x0000000F);
                     case "FCSR2" -> {
                         int Flags = val & 0x001F0000;
                         int Cause = val & 0x1F000000;
-                        updateRegister(registers[FCSR0].getNumber(), (registers[FCSR0].getValue() & 0xE0E0FFFF) + Flags + Cause);
+                        updateRegister(FCSR0, (getValue(FCSR0)  & 0xE0E0FFFF) + Flags + Cause);
                     }
                     //0001 1111 0001 1111 0000 0000 0000 0000
                     case "FCSR3" ->
-                            updateRegister(registers[FCSR0].getNumber(), (registers[FCSR0].getValue() & 0xFFFFFCFF) + val & 0x00000300);
+                            updateRegister(FCSR0, (getValue(FCSR0) & 0xFFFFFCFF) + val & 0x00000300);
                 }
                 //0000 0000 0000 0000 0000 0011 0000 0000
                 old = (Globals.getSettings().getBackSteppingEnabled())

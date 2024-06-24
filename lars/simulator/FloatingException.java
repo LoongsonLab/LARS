@@ -3,6 +3,8 @@ package lars.simulator;
 import lars.Quadruple;
 import lars.loongarch.hardware.Coprocessor0;
 
+import java.util.ArrayList;
+
 
 /**
  * The FloatingException is provided some methods to check the exception
@@ -85,20 +87,42 @@ public class FloatingException {
     //判断是否进行trap in
 
     //首先要收集指令中的例外产生->然后根据例外产生来判断哪些例外需要进行中断->然后进行中断或不中断
-    public static int isFloatingTrapIn(int[] exception){
-        for (int i = 0; i <exception.length ; i++) {
+    public static int isFloatingTrapIn(ArrayList<Integer> exception){
+        for (int i = 0; i <exception.size() ; i++) {
             //if enable
-            if(((exception[i]>>24)&(Coprocessor0.getValue(Coprocessor0.FCSR0)))==1){
-                return exception[i];
+            if(((exception.get(i)>>24)&(Coprocessor0.getValue(Coprocessor0.FCSR0)))==1){
+                return exception.get(i);
                 //然后出去就进行陷入
             }
             //if disable
             //即更新flags 和 cause并且根据读写的内容进行内容保存
             //更新只对 1 2 3 进行 0 只做读取
-            Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception[i]+(exception[i]>>8)|Coprocessor0.getValue(Coprocessor0.FCSR0));
+            Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception.get(i)+(exception.get(i)>>8)|Coprocessor0.getValue(Coprocessor0.FCSR0));
         }
 
         return -1;
+    }
+
+    public static String getExceptionMessage(int exception){
+
+        switch (exception){
+            case INEXACT -> {
+                return "arithmetic not exact.";
+            }
+            case UNDERFLOW -> {
+                return "arithmetic underflow.";
+            }
+            case OVERFLOW -> {
+                return "arithmetic overflow.";
+            }
+            case DIVISION_BY_ZERO -> {
+                return "the divisor can not be zero.";
+            }
+            case INVALID_OPERATION -> {
+                return "invalid operation.";
+            }
+        }
+        return "a except exception.";
     }
 
     //计算的时候先转换成相应的高精度进行计算->计算完后将对应的高精度值进行取舍->将取舍后的值再次转换为高精度
@@ -159,6 +183,7 @@ public class FloatingException {
 
     public static boolean isUnderflowDouble(Quadruple intermediateResult){
         return !intermediateResult.isZero() && intermediateResult.abs().compareTo(new Quadruple(Double.MIN_NORMAL)) < 0;
+
     }
 
     //判断是规格化是非规格化
