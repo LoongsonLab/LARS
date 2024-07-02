@@ -48,6 +48,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 // storing into registers, and reassembled upon retrieval.
 
     public  class Coprocessor1 {
+
       private static FloatingRegister [] registers =
           { new FloatingRegister("$f0", 0, 0),  new FloatingRegister("$f1", 1, 0),
          	new FloatingRegister("$f2", 2, 0),  new FloatingRegister("$f3", 3, 0),
@@ -70,6 +71,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       private static Register condition = new Register("cf",32, 0);
 	  private static FloatingRegister cfRegister=new FloatingRegister("fcc0",33,0);
       private static int numConditionFlags = 8;
+	  public static int cfrNum=33;
    	
    	/**
    	  *  Method for displaying the register values for debugging.
@@ -327,29 +329,24 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 	public static long updateRegisterFloat(int num, int val){
 		long old = 0;
-		for (int i=0; i< registers.length; i++){
-			if(registers[i].getNumber()== num) {
-				old = (Globals.getSettings().getBackSteppingEnabled())
-						? Globals.program.getBackStepper().addCoprocessor1Restore(num,registers[i].setValue(val))
-						: registers[i].setValue(val);
-				break;
+		if(num<32){
+			for (int i=0; i< registers.length; i++){
+				if(registers[i].getNumber()== num) {
+					old = (Globals.getSettings().getBackSteppingEnabled())
+							? Globals.program.getBackStepper().addCoprocessor1Restore(num,registers[i].setValue(val))
+							: registers[i].setValue(val);
+					break;
+				}
 			}
+		}
+		else{
+			old = (Globals.getSettings().getBackSteppingEnabled())
+					? Globals.program.getBackStepper().addCoprocessor1Restore(num,cfRegister.setValue(val))
+					: cfRegister.setValue(val);
 		}
 		return old;
 	}
 
-	public static long updateCFRegister(int num,int val){
-		long old = 0;
-		for (int i=0; i< registers.length; i++){
-			if(registers[i].getNumber()== num) {
-				old = (Globals.getSettings().getBackSteppingEnabled())
-						? Globals.program.getBackStepper().addCoprocessor1Restore(num,registers[i].setValue(val))
-						: registers[i].setValue(val);
-				break;
-			}
-		}
-		return old;
-	}
       
       /**
    	  *  Returns the value of the FPU register who's number is num.  Returns the

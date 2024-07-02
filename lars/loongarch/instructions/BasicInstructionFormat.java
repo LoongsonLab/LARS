@@ -58,6 +58,7 @@ public class BasicInstructionFormat {
     public static final BasicInstructionFormat I26_TYPE= new BasicInstructionFormat();
     public static final BasicInstructionFormat SYSCALL= new BasicInstructionFormat();
 
+    public static final BasicInstructionFormat FLOAT_COMPARE_TYPE=new BasicInstructionFormat();
     
     // private default constructor prevents objects of this class other than those above.
     private BasicInstructionFormat() {

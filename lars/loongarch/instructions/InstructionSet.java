@@ -5,6 +5,7 @@ import lars.loongarch.hardware.*;
 import lars.loongarch.instructions.syscalls.*;
 import lars.*;
 
+import java.math.RoundingMode;
 import java.util.*;
 import java.io.*;
 
@@ -1273,6 +1274,115 @@ public class InstructionSet {
                            }
                        }));
        //---------------------------------------FCMP.cond.{S/D}----------------------------------------------//
+       //该指令可能需要在token阶段额外处理
+       instructionList.add(
+               new BasicInstruction("fcmp.caf.s -1000,$f1,$f2",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000100000 ccccc bbbbb 00 aa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                                Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                           }
+                       }));
+
+       //---------------------------------------FCVT.S.D / FCVT.D.S----------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("fcvt.s.d $f0,$f1",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011001000110 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               float result=(float) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+
+       //---------------------------------------FFINT.{S/D}.W / FTINT.W.{S/D}----------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("ffint.s.w $f0,$f1",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011101000100 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               int src1=Coprocessor1.get32bitValue(operands[1]);
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               float result=(float) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+
+       //---------------------------------------FTINT{RM/RP/RZ/RNE}.W.{S/D}----------------------------------------------//
+       //定点数？
+/*       instructionList.add(
+               new BasicInstruction("ftintrm.w.s $f0,$f1",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011001000110 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               float result=(float) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));*/
+       //---------------------------------------FTINT{RM/RP/RZ/RNE}.W.{S/D}----------------------------------------------//
 
        instructionList.add(
                new BasicInstruction("fld.s $f1,$t2,-1000",

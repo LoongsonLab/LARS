@@ -1,5 +1,5 @@
 .data 
-	fib:.word 0x7F810000
+	fib:.word 0x007FFFFF
 	pi:.float 3.14
 .text
 
@@ -14,7 +14,7 @@
 	la $t1,fib
 	#fadd.s $f0,$f1,$f3
 	fld.s $f1,$t1,0
-	fadd.s $f2,$f1,$f1
+	fadd.s $f2,$f3,$f1
 	fadd.s $f2,$f2,$f1
 	fadd.s $f2,$f2,$f1
 	fadd.s $f2,$f2,$f1
