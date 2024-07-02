@@ -919,6 +919,8 @@ public class InstructionSet {
 
        /////////////////////// Floating Point Instructions Start Here ////////////////
 
+
+       //---------------------------------------F{ADD/SUB/MUL/DIV}.{S/D}----------------------------------------------//
        instructionList.add(
                new BasicInstruction("fadd.s $f0,$f1,$f3",
                        "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
@@ -932,63 +934,346 @@ public class InstructionSet {
                                ArrayList<Integer> exception = new ArrayList<>();
                                float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
                                float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
-                               Quadruple add1=new Quadruple(src1);
-                               Quadruple add2=new Quadruple(src2);
+                               Quadruple operator1=new Quadruple(src1);
+                               Quadruple operator2=new Quadruple(src2);
 
                                //非法操作异常
 
-                               if(FloatingException.isFloatSNaN(src1)||FloatingException.isFloatSNaN(src2)
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
                                        ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)){
                                     exception.add(FloatingException.INVALID_OPERATION);
                                }
 
                                //进行运算
-                               add1.add(add2);
+                               operator2.add(operator1);
                                //运算后舍入
-                               float result=FloatingException.getRoundOffResultFloat(add1);
-                               //舍入后进行异常判断
-
-                               //创建异常数组
-                                //异常捕获
-
-                               //非精确异常
-                               if(FloatingException.isInexact(add1,new Quadruple(result))){
-                                   exception.add(FloatingException.INEXACT);
-                               }
-
-                               //下溢异常
-                               if(FloatingException.isUnderflowDouble(add1)){
-                                   if(FloatingException.isInexact(add1,new Quadruple(result))
-                                   ||(Coprocessor0.getValue(Coprocessor0.FCSR1)&0x0000_0002)!=0){
-                                       exception.add(FloatingException.UNDERFLOW);
-                                   }
-                               }
-
-                               //上溢异常
-                               if(FloatingException.isOverflowFloat(add1)){
-                                   exception.add(FloatingException.OVERFLOW);
-                               }
-
-                               //除0异常 没有
-
+                               float result=FloatingException.getRoundOffResultFloat(operator2);
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
 
-
-
-                               // overflow detected when sum is positive or negative infinity.
-                  /*
-                  if (sum == Float.NEGATIVE_INFINITY || sum == Float.POSITIVE_INFINITY) {
-                    throw new ProcessingException(statement,"arithmetic overflow");
-                  }
-                  */
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isContainQNaN(src1,src2)){
+                                  result=FloatingException.getPriorityQNaN(src1,src2);
+                              }
                                Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
                            }
                        }));
+
+       //---------------------------------------F{MADD/MSUB/NMADD/NMSUB}.{S/D}----------------------------------------------//
+
+       //f0 = f1*f2 + f3
+       instructionList.add(
+               new BasicInstruction("fmadd.s $f0,$f1,$f2,$f3",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.FOUR_R_TYPE,
+                       "000010000001 ddddd ccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               //创建异常数组
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               float src3=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[3]));
+                               Quadruple operator1=new Quadruple(src1);
+                               Quadruple operator2=new Quadruple(src2);
+                               Quadruple operator3=new Quadruple(src3);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)
+                                       ||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isSNaN(src3) //对SNan的操作
+                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY) //正负无穷相加
+                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)
+                                       ||(Float.isInfinite(src1*src2)&&src3==0)){//0和无穷做乘法
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行运算
+                               operator2.multiply(operator1);
+                               operator2.add(operator3);
+                               //运算后舍入
+                               float result=FloatingException.getRoundOffResultFloat(operator2);
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isContainQNaN(src1,src2,src3)){
+                                   result=FloatingException.getPriorityQNaN(src1,src2,src3);
+                               }
+
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+
+       //---------------------------------------F{MAX/MIN}.{S/D}----------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("fmax.s $f0,$f1,$f2",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.THREE_R_TYPE,
+                       "00000001000010001 ccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               //创建异常数组
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               Quadruple operator1=new Quadruple(src1);
+                               Quadruple operator2=new Quadruple(src2);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)
+                                       ||FloatingException.isSNaN(src2)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行运算
+                               operator2.assignMax(operator1);
+                               //运算后舍入
+                               float result=FloatingException.getRoundOffResultFloat(operator2);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isContainQNaN(src1,src2)){
+                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+
+
+       //---------------------------------------F{MAXA/MINA}.{S/D}----------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("fmaxa.s $f0,$f1,$f2",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.THREE_R_TYPE,
+                       "00000001000011001 ccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               //创建异常数组
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               Quadruple operator1=new Quadruple(src1);
+                               Quadruple operator2=new Quadruple(src2);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)
+                                       ||FloatingException.isSNaN(src2)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               operator2.abs();
+                               operator1.abs();
+                               //进行运算
+                               operator2.assignMax(operator1);
+                               //运算后舍入
+                               float result;
+                               if(operator2.equals(operator2.abs())){
+                                   result=FloatingException.getRoundOffResultFloat(new Quadruple(src2));
+                                   operator2=new Quadruple(src2);
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               }
+                               else{
+                                   result=FloatingException.getRoundOffResultFloat(new Quadruple(src1));
+                                   operator1=new Quadruple(src1);
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               }
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isContainQNaN(src1,src2)){
+                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+
+       //---------------------------------------F{ABS/NEG}.{S/D}----------------------------------------------//
+
+       instructionList.add(
+               new BasicInstruction("fabs.s $f0,$f1",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100000001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               //创建异常数组
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行运算
+                               operator1.abs();
+                               //运算后舍入
+                               float result=FloatingException.getRoundOffResultFloat(operator1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isQNaN(src1)){
+                                   result=src1;
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+       //---------------------------------------F{SQRT/RECIP/RSQRT}.{S/D}----------------------------------------------//
+
+       instructionList.add(
+               new BasicInstruction("fsqrt.s $f0,$f1",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100010001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               //创建异常数组
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行运算
+                               operator1.sqrt();
+                               //运算后舍入
+                               float result=FloatingException.getRoundOffResultFloat(operator1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isQNaN(src1)){
+                                   result=src1;
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+       //---------------------------------------FCOPYSIGN.{S/D}----------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("fcopysign.s $f0,$f1,$f2",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.THREE_R_TYPE,
+                       "00000001000100101 ccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               //创建异常数组
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               Quadruple operator1=new Quadruple(src1);
+                               Quadruple operator2=new Quadruple(src2);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)
+                                       ||FloatingException.isSNaN(src2)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行运算
+                               //如果符号不同就取反
+                               if((operator1.isNegative()&&!operator2.isNegative())
+                                       ||(!operator1.isNegative()&&operator2.isNegative())){
+                                   operator1.negate();
+                               }
+                               //运算后舍入
+                               float result=FloatingException.getRoundOffResultFloat(operator1);
+
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isContainQNaN(src1,src2)){
+                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+       //---------------------------------------FCLASS.{S/D}----------------------------------------------//
+
+       instructionList.add(
+               new BasicInstruction("fsqrt.s $f0,$f1",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100001101  bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //进行运算
+                               int result=0;
+                               int positiveBias=2;
+                               int negativeBias=2+4;
+                               boolean isPositive=((Float.floatToRawIntBits(src1)&FloatingException.FLOAT_SIGN_MASK)==0);
+                               //SNan
+                               if(FloatingException.isSNaN(src1)){
+                                   result=1;
+                               }
+                               //QNan
+                               else if(FloatingException.isQNaN(src1)){
+                                   result=1<<1;
+                               }
+                               //positive
+                               else{
+                                    if(Float.isInfinite(src1)){
+                                        result=1<<((isPositive?positiveBias:negativeBias));
+                                    }
+                                    else if((Float.floatToRawIntBits(src1)&FloatingException.FLOAT_EXPONENT_MASK)!=0){
+                                        result=1<<((isPositive?positiveBias:negativeBias)+1);
+                                    }
+                                    else if((Float.floatToRawIntBits(src1)&FloatingException.FLOAT_EXPONENT_MASK)==0&&src1!=0){
+                                        result=1<<((isPositive?positiveBias:negativeBias)+2);
+                                    }
+                                    else{
+                                        result=1<<((isPositive?positiveBias:negativeBias)+3);
+                                    }
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+       //---------------------------------------FCMP.cond.{S/D}----------------------------------------------//
+
        instructionList.add(
                new BasicInstruction("fld.s $f1,$t2,-1000",
                        "Load word into Coprocessor 1 (FPU) : Set $f1 to 32-bit value from effective memory word address",

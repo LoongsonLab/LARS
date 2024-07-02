@@ -2,7 +2,6 @@ package lars.simulator;
 
 import lars.Quadruple;
 import lars.loongarch.hardware.Coprocessor0;
-import lars.loongarch.hardware.RegisterFile;
 
 import java.util.ArrayList;
 
@@ -188,14 +187,14 @@ public class FloatingException {
     }
 
     //判断是规格化是非规格化
-    public static boolean isNormal(double d){
+    public static boolean isSubNormal(double d){
         if(Double.isNaN(d)|| Double.isInfinite(d)){
             return false;
         }
         return d<Double.MIN_NORMAL && d>(-Double.MIN_NORMAL) && d!=0;
     }
 
-    public static boolean isNormal(float f){
+    public static boolean isSubNormal(float f){
         if(Float.isNaN(f)|| Float.isInfinite(f)){
             return false;
         }
@@ -226,24 +225,105 @@ public class FloatingException {
      *other is infinite
      */
 
-    //todo 对于指令的Nan和Inf情况的舍入，以及例外判断情况仍未实现。
     //按理来说程序不会无缘无故提供一个sNan
     //判断NAN是静默的还是非静默的
-    public static boolean isFloatSNaN(float f){
+    public static boolean isSNaN(float f){
         return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==1;
     }
 
-    public static boolean isFloatQNaN(float f){
+    public static boolean isQNaN(float f){
         return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==0;
     }
 
-    public static boolean isDoubleSNaN(double f){
+    public static boolean isSNaN(double f){
         return Double.isNaN(f)&((Double.doubleToRawLongBits(f)>>51)&1)==1;
     }
 
-    public static boolean isDoubleQNaN(double f){
+    public static boolean isQNaN(double f){
         return Double.isNaN(f)&((Double.doubleToRawLongBits(f)>>51)&1)==0;
     }
+
+
+    //使用getPriorityQNan之前需要判断是否存在QNan
+    public static boolean isContainQNaN(float fa,float fj,float fk){
+        return isQNaN(fa)|| isQNaN(fj)|| isQNaN(fk);
+    }
+
+    public static boolean isContainQNaN(float fa,float fj){
+        return isQNaN(fa)|| isQNaN(fj);
+    }
+
+    public static float getPriorityQNaN(float fa,float fj,float fk){
+        if(isQNaN(fa))
+            return fa;
+        if(isQNaN(fj))
+            return fj;
+        if(isQNaN(fk))
+            return fk;
+        return 0;
+    }
+
+    public static float getPriorityQNaN(float fa,float fj){
+        if(isQNaN(fa))
+            return fa;
+        if(isQNaN(fj))
+            return fj;
+        return 0;
+    }
+
+    public static boolean isContainQNaN(double fa,double fj,double fk){
+        return isQNaN(fa)|| isQNaN(fj)|| isQNaN(fk);
+    }
+
+    public static boolean isContainQNaN(double fa,double fj){
+        return isQNaN(fa)|| isQNaN(fj);
+    }
+
+    public static double getPriorityQNaN(double fa,double fj,double fk){
+        if(isQNaN(fa))
+            return fa;
+        if(isQNaN(fj))
+            return fj;
+        if(isQNaN(fk))
+            return fk;
+        return 0;
+    }
+
+    public static double getPriorityQNaN(double fa,double fj){
+        if(isQNaN(fa))
+            return fa;
+        if(isQNaN(fj))
+            return fj;
+        return 0;
+    }
+
+    //获取例外列表 （此方法不包含非法操作例外和除零例外的获取，只对舍入结果和中间结果判断相关例外有效）
+
+    public static ArrayList<Integer> getExceptionList(Quadruple result,Quadruple intermediateResult){
+        ArrayList<Integer> exception=new ArrayList<>();
+        //非精确
+        if(FloatingException.isInexact(intermediateResult,result)){
+            exception.add(FloatingException.INEXACT);
+        }
+
+        //下溢异常
+        if(FloatingException.isUnderflowDouble(intermediateResult)){
+            //如果是精确的 cause就不置为1
+            //如果是非精确的 cause就置为1
+            //如果是陷入的 无论是否精确都要置为1
+            if(FloatingException.isInexact(intermediateResult,result)
+                    ||(Coprocessor0.getValue(Coprocessor0.FCSR1)&0x0000_0002)!=0){
+                exception.add(FloatingException.UNDERFLOW);
+            }
+        }
+
+        //上溢异常
+        if(FloatingException.isOverflowFloat(intermediateResult)){
+            exception.add(FloatingException.OVERFLOW);
+        }
+        return exception;
+    }
+
 
 
     //判断正负无穷直接调用库函数即可
