@@ -1,6 +1,9 @@
 package lars.simulator;
+import lars.Quadruple;
 import lars.loongarch.hardware.*;
 import lars.loongarch.instructions.*;
+
+import java.math.BigDecimal;
 
 /*
 Copyright (c) 2003-2006,  Pete Sanderson and Kenneth Vollmar
@@ -85,18 +88,6 @@ public class Exceptions {
 	public static final int E_SUB_CODE_0=0;
 	public static final int E_SUB_CODE_1=1;
 
-	//Float Exception
-	public static final int INEXACT=1<<24;
-	public static final int UNDERFLOW=1<<25;
-	public static final int OVERFLOW=1<<26;
-	public static final int DIVISION_BY_ZERO=1<<27;
-	public static final int INVALID_OPERATION=1<<28;
-
-	//Round Off model
-	public static final int ROUND_TIES_TO_EVEN=0;
-	public static final int ROUND_TOWARD_ZERO=1;
-	public static final int ROUND_TOWARDS_POSITIVE=2;
-	public static final int ROUND_TOWARDS_NEGATIVE=3;
 
 
 	
@@ -123,17 +114,6 @@ public class Exceptions {
 		  Coprocessor0.updateRegister(Coprocessor0.ESTAT, (Coprocessor0.getValue(Coprocessor0.ESTAT)) | (EsubCode << 22));
 	}
 
-	public static void setFloatingRegister(int exception,int roundoffModel){
-		//Enables更新
-		Coprocessor0.updateRegister(Coprocessor0.FCSR1,exception>>24);
-		//Cause Flags更新
-		// Flags 的具体记录功能尚未实现
-		Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception);
-		//写入模式更新
-		Coprocessor0.updateRegister(Coprocessor0.FCSR3,roundoffModel<<8);
-	}
-
-
 	/**
 	 *  Given LoongArch exception cause code and bad address, place the bad address into BADV
 	 *  register ($8) then call overloaded setRegisters with the cause code to do the rest.
@@ -152,4 +132,7 @@ public class Exceptions {
 		setRegisters(ecode,EsubCode);
 	}
 
+
 }  // Exceptions
+
+

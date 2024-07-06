@@ -96,9 +96,21 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          Exceptions.setRegisters(cause,Exceptions.E_SUB_CODE_0);
       }
 
-      public ProcessingException(ProgramStatement ps,String m,int cause,int roundoffModel){
-           this(ps,m);
-           Exceptions.setFloatingRegister(cause,roundoffModel);
+    /**
+     *
+     * Constructor for ProcessingException to handle runtime floating exceptions
+     * if The enables is not positive , do not trap in
+     *
+     * @param ps a ProgramStatement of statement causing runtime exception
+     * @param m a String containing specialized error message
+     * @param cause exception cause (see Exceptions class for list)
+     * @param roundoffMode round off mode
+     */
+
+      public ProcessingException(ProgramStatement ps,String m,int cause,int roundoffMode){
+
+          this(ps,m);
+           FloatingException.setFloatingRegister(cause,roundoffMode);
       }
 
    

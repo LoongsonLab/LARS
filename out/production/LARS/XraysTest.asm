@@ -1,6 +1,6 @@
 .data 
-	fib:.word 12
-	pi:.double 3.14
+	fib:.word 0x007FFFFF
+	pi:.float 3.14
 .text
 
 	#sub.w $t1,$t2,$t3
@@ -11,7 +11,10 @@
 	#div.w $t1,$t2,$t3
 	#bl 1
 	#beq $t1,$t2,1
-	la $t1,pi
+	la $t1,fib
 	#fadd.s $f0,$f1,$f3
-	fld.d $f1,$t1,0
-	fadd.s $f2,$f1,$f1
+	fld.s $f1,$t1,0
+	fadd.s $f2,$f3,$f1
+	fadd.s $f2,$f2,$f1
+	fadd.s $f2,$f2,$f1
+	fadd.s $f2,$f2,$f1
