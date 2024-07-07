@@ -227,6 +227,7 @@ public class FloatingException {
 
     //按理来说程序不会无缘无故提供一个sNan
     //判断NAN是静默的还是非静默的
+    //Sign NaN
     public static boolean isSNaN(float f){
         return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==1;
     }
