@@ -931,9 +931,15 @@ public class InstructionSet {
                        {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
+                               // sqrt(-1)
+                               //QNan SNan
+                               //静默非数 发信非数
+                               //operands
                                int[] operands = statement.getOperands();
+                               //exception
                                ArrayList<Integer> exception = new ArrayList<>();
                                float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               //double src3=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
                                float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
@@ -943,6 +949,7 @@ public class InstructionSet {
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
                                        ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)){
+
                                     exception.add(FloatingException.INVALID_OPERATION);
                                }
 
@@ -950,6 +957,9 @@ public class InstructionSet {
                                operator2.add(operator1);
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
+                               //获取异常
+                               //第一个参数是 舍入结果 result
+                               //第二个参数是 未舍入的中间结果 operator2
                                exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
@@ -960,7 +970,8 @@ public class InstructionSet {
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
                                if(FloatingException.isContainQNaN(src1,src2)){
                                   result=FloatingException.getPriorityQNaN(src1,src2);
-                              }
+                               }
+
                                Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
                            }
                        }));
