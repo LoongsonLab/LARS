@@ -411,7 +411,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                         if(row==CFRegister_Row){
                             synchronized (Globals.memoryAndRegistersLock) {
                                 int flag=iVal==0?0:1;
-                                Coprocessor1.updateCFRegister(CFRegister_Row,flag);
+                                Coprocessor1.updateRegisterFloat(CFRegister_Row,flag);
                                 data[row][col]=NumberDisplayBaseChooser.formatNumber(iVal,10);
                             }
 
@@ -430,7 +430,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                         if(row==CFRegister_Row){
                             synchronized (Globals.memoryAndRegistersLock) {
                                 int flag=dVal==0?0:1;
-                                Coprocessor1.updateCFRegister(CFRegister_Row,flag);
+                                Coprocessor1.updateRegisterFloat(CFRegister_Row,flag);
                                 data[row][col]=NumberDisplayBaseChooser.formatNumber(flag,10);
                             }
 

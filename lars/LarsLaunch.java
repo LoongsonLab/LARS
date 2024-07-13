@@ -642,8 +642,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                long lvalue = 0;
                boolean hasDouble = false;
                try {
-                  dvalue = Coprocessor1.getDoubleFromRegisterPair(reg);
-                  lvalue = Coprocessor1.getLongFromRegisterPair(reg);
+                  dvalue = Coprocessor1.getDoubleFromRegister(reg);
+                  lvalue = Coprocessor1.get64bitValue(reg);
                   hasDouble = true;
                } 
                   catch (InvalidRegisterAccessException irae) { }
