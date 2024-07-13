@@ -77,7 +77,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             try
             {
             JOptionPane.showMessageDialog(null,
-                  message + Double.toString(  Coprocessor1.getDoubleFromRegisterPair("$f12") ),
+                  message + Double.toString(  Coprocessor1.getDoubleFromRegister("$f12") ),
                   null,
                   JOptionPane.INFORMATION_MESSAGE );
             }
