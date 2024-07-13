@@ -64,7 +64,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 						 Exceptions.SYSCALL_EXCEPTION);
             }
          long longValue = Double.doubleToRawLongBits(doubleValue);	
-         Coprocessor1.updateRegisterDouble(1, Binary.highOrderLongToInt(longValue));
-         Coprocessor1.updateRegisterDouble(0, Binary.lowOrderLongToInt(longValue));
+         Coprocessor1.updateRegisterDouble(0, longValue);
       }
    }
