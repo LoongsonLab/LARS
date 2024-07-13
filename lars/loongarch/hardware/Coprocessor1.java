@@ -257,7 +257,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	  *   @throws InvalidRegisterAccessException if register ID is invalid or odd-numbered.
    	  **/
    	
-       public static double getDoubleFromRegisterPair(int reg)
+       public static double getDoubleFromRegister(int reg)
                                     throws InvalidRegisterAccessException {
          double result = 0.0;
          long bits = registers[reg].getValue();
@@ -272,9 +272,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	  *   @throws InvalidRegisterAccessException if register ID is invalid or odd-numbered.
    	  **/
    	   
-       public static double getDoubleFromRegisterPair(String reg)
+       public static double getDoubleFromRegister(String reg)
                                     throws InvalidRegisterAccessException {
-         return getDoubleFromRegisterPair(getRegisterNumber(reg));
+         return getDoubleFromRegister(getRegisterNumber(reg));
       }   
       
    
