@@ -13,7 +13,7 @@ LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch
 
 ### 1.1 项目特点
 
-- 基于LoongArch 32位精简指令集实现(暂未实现浮点指令)
+- 基于LoongArch 32位精简指令集实现
 - 支持Mars的部分syscall指令
 - 支持LoongArch 32位精简指令集相关的伪指令
 - 支持多种拓展工具，如数据通路模拟，分支拓展记录等

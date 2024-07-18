@@ -474,17 +474,6 @@ public class FloatingException {
             }
             //如果非规格化数可以表示，则进行非规格化构造
             else{
-                /*
-                    四精度是 1.x
-                    单精度是 0.x
-                    双精度的指数是 -1022
-
-                    如果是 -127
-                    则尾数位是0.1x
-                    如果是 -128
-                    则尾数位是0.01x
-                    也就是说右移的位数是 -127 - (指数)-1
-                 */
                 //mant
                 int mant=(int) ((intermediateResultLongs[0]&QUADRUPLE_MANTHI_MASK)>>(48-22))+(1<<22);
                 mant=mant>>(Float.MIN_EXPONENT-exp-1);

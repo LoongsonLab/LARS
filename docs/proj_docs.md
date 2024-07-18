@@ -165,11 +165,11 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 
 ##### 4.2.3.1 控制状态寄存器(CSR)
 
-​	由于LARS是软件层面的应用，所以只对汇编程序中可能出现的中断和例外进行处理。因此只选择三个CSR进行中断和例外的处理。
+由于LARS是软件层面的应用，所以只对汇编程序中可能出现的中断和例外进行处理。因此只选择三个CSR进行中断和例外的处理。
 
 ###### 4.2.3.1.1 CSR.ESTAT
 
-​	记录进入中断和异常后的状态，利用Ecode和EsubCode记录中断和例外的类型。
+记录进入中断和异常后的状态，利用Ecode和EsubCode记录中断和例外的类型。
 
 例外状态寄存器定义
 
@@ -183,7 +183,7 @@ Ecode编码定义
 
 ###### 4.2.3.1.2 CSR.ERA
 
-​	在发生例外后，将发生的指令PC记录到CSR.ERA。
+在发生例外后，将发生的指令PC记录到CSR.ERA。
 
 例外返回地址寄存器定义
 
@@ -191,21 +191,155 @@ Ecode编码定义
 
 ###### 4.2.3.1.3 CSR.BADV
 
-​	在与地址相关的中断发生后，将错误的地址位置放入CSR.BADV寄存器。
+在与地址相关的中断发生后，将错误的地址位置放入CSR.BADV寄存器。
 
 出错虚地址寄存器定义
 
 ![CSR.BADV](./picture/CSR.BADV.png)
 
-##### 4.2.3.2 中断例外前端显示
+##### 4.2.3.2 浮点例外和中断
 
-​	在中断和例外发生的时候，更新CSR的内容，并且显示。
+###### 4.2.3.2.1 浮点控制状态寄存器(FCSR)
 
-​	如下图是一个ADEM例外。
+对于浮点指令，其存在一套特有的控制状态寄存器，用以控制浮点指令操作中关于浮点例外的处理。
+
+根据LoongArch32的指令集手册，可以得知浮点例外有以下五种。
+
+| 例外名称 |                   |
+| -------- | ----------------- |
+| 不精确   | Inexact           |
+| 下溢     | Underflow         |
+| 上溢     | Overflow          |
+| 除零     | Division by Zero  |
+| 非法操作 | Invalid Operation |
+
+浮点状态寄存器是用于存放浮点例外相关的信息的寄存器，其中包含了如下的码段以表示相应的信息。
+
+![fcsr](./picture/fcsr.png)
+
+因此，在捕获到相应的浮点例外后，FCSR的相应码域会进行对应的更新和修改。
+
+在代码实现中，FCSR0是作为只读寄存器，在更新的时候，对FCSR1到FCSR3的更新会同步更新FCSR0；在读取的时候，只对FCSR0进行相应码域的读取。下面是更新寄存器的主要代码实现。
+
+```java
+ switch (registers[i].getName()) {
+                    case "FCSR1" ->
+                        //Enables域 更新FSR0的Enable域
+                            updateRegister(FCSR0, ((getValue(FCSR0) & 0xFFFFFFF0)) + val & 0x0000000F);
+                    case "FCSR2" -> {
+                        int Flags = val & 0x001F0000;
+                        int Cause = val & 0x1F000000;
+                        updateRegister(FCSR0, (getValue(FCSR0)  & 0xE0E0FFFF) + Flags + Cause);
+                    }
+                    //0001 1111 0001 1111 0000 0000 0000 0000
+                    case "FCSR3" ->
+                            updateRegister(FCSR0, (getValue(FCSR0) & 0xFFFFFCFF) + val & 0x00000300);
+                }
+```
+
+###### 4.2.3.2.2 浮点例外捕获
+
+浮点例外的处理依赖于浮点例外的捕获，Lars中对每一条指令都实现了对应的浮点例外捕获。
+
+以下将以fadd.s指令作为例子进行讲述。
+
+```java
+instructionList.add(
+               new BasicInstruction("fadd.s $f0,$f1,$f3",
+                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       BasicInstructionFormat.THREE_R_TYPE,
+                       "00000001000000001 ccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               //operands
+                               int[] operands = statement.getOperands();
+                               //exception
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               Quadruple operator1=new Quadruple(src1);
+                               Quadruple operator2=new Quadruple(src2);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
+                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)){
+
+                                    exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行运算
+                               operator2.add(operator1);
+                               //运算后舍入
+                               float result=FloatingException.getRoundOffResultFloat(operator2);
+                               //获取异常
+                               //第一个参数是 舍入结果 result
+                               //第二个参数是 未舍入的中间结果 operator2
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isContainQNaN(src1,src2)){
+                                  result=FloatingException.getPriorityQNaN(src1,src2);
+                               }
+
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+```
+
+在fadd.s指令中，其分别对**非法操作、不精确、下溢出、上溢出**四种例外进行了检测。
+
+对于非法操作，该指令只需要检测是否存在发信非数和(-inf,+inf)的运算；
+
+对于另外三种和运算精确度和舍入结果有关的例外，Lars中都依照一个高精度运算后舍入，利用舍入结果和高精度运算后的结果进行判断来捕获例外。
+
+在fadd.s指令中，首先将源操作数src1和src2高精度化，将其转换为一个以128位表示的浮点数类Quadruple，其中这个浮点数有三个字段，即：
+
+| 码段    | 含义   |
+| ------- | ------ |
+| 127     | 符号位 |
+| 126-112 | 指数域 |
+| 111-0   | 尾数域 |
+
+并且Quadruple的128位浮点是满足IEEE754的计算法则。
+
+然后，将src1和src2的高精度化后的数字进行高精度的运算，在运算结束后，得到一个高精度的中间结果**intermediateResult**。
+
+利用此高精度的中间结果进行舍入，得到舍入结果**result**。
+
+再将这两个结果进行比较，得到**不精确例外**的捕获结果；然后判断舍入结果是否上溢或下溢，得到**上溢例外**和**下溢例外**的捕获结果。
+
+最后，根据Nan优先级判断是否存在Nan，进行Nan的选择，最终得到运算结果。
+
+###### 4.2.3.2.3 浮点例外处理
+
+对于浮点例外，其有两种处理方式，一种是该例外使能的处理，另一种是该例外不使能的处理。
+
+在例外捕获完成后，将捕获到的例外序列进行判断，若其中存在使能的例外，即将程序陷入中断，停止程序运行。
+
+存在不使能的例外，则按照LoongArch32手册的相应规则进行舍入，将对应的缺省结果写入浮点寄存器。
+
+![浮点缺省](./picture/浮点缺省.png)
+
+Lars中利用代码实现了不同舍入模式的手动舍入方式，以确保舍入的精确。
+
+以RNE舍入为例，Lars利用Java语言浮点数的舍入为RNE舍入的特性，直接利用相应的舍入函数进行舍入。
+
+对于其他的舍入，Lars先进行去尾舍入，若是RZ舍入，则直接将去尾舍入作为结果；若为RP舍入，则向正数进位；RM舍入同理。
+
+##### 4.2.3.3 中断例外前端显示
+
+在中断和例外发生的时候，更新CSR的内容，并且显示。
+
+如下图是一个ADEM例外。
 
 ![ADEM](./picture/ADEM.png)
 
-​	同时在运行终端同时显示错误指令位置和中断类型。
+同时在运行终端同时显示错误指令位置和中断类型。
 
 ![ADEM-OI](./picture/ADEM-OI.png)
 
@@ -739,91 +873,53 @@ Mars原本支持MIPS架构，而LoongArch与MIPS是两种不同的处理器架�
 
 ## 8. 分工和协作
 
-​	项目以队伍Mars2Lars_NUAAers的成员为主，在指导老师的支持和帮助下分工协作完成。
-
-### 8.1 指令集相关代码编写
-
-​	初步编写与调试：熊浩然、杨余松
-
-​	验收测试与修改：冼俊杰
-
-### 8.2 前端界面实现
-
-​	核心代码分析与编写：冼俊杰、熊浩然
-
-​	优化与测试：冼俊杰
-
-### 8.3 帮助文档的编写
-
-​	帮助文档编撰：杨余松
-
-​	帮助文档验收与矫正：冼俊杰
-
-### 8.4 伪指令拓展
-
-​	伪指令编写：杨余松
-
-​	伪指令测试与修改：冼俊杰
-
-### 8.5 扩展功能实现
-
-​	拓展功能代码编写：冼俊杰
-
-​	拓展功能相关文档编写：熊浩然
-
-​	拓展功能测试与修改：冼俊杰
+| 项目工作          | 开发人员       |
+| ----------------- | -------------- |
+| 指令集实现        | 熊浩然、杨余松 |
+| 前端界面实现      | 冼俊杰         |
+| 帮助文档编写      | 熊浩然、杨余松 |
+| 伪指令拓展编写    | 熊浩然         |
+| 拓展功能实现      | 冼俊杰、杨余松 |
+| 中断例外实现      | 冼俊杰         |
+| 测试工作及Git管理 | 冼俊杰         |
 
 ## 9. 提交仓库目录和文件描述
 
 ### 9.1 仓库目录
 
-​	https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
+https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 ### 9.2 文件描述
 
 #### 9.2.1 根目录文件
 
-表1:
-
-| 文件/目录  | 描述                             |
-| :--------: | :------------------------------- |
-|   /.idea   | 存放idea项目配置文件             |
-|   /help    | 存放LARS帮助文件中的文档         |
-|  /images   | 存放LARS所用到的图片、图标资源   |
-|   /lars    | LARS的主要实现代码               |
-| /simulator | 对LARS汇编程序进行运行模拟的实现 |
-|   /tools   | LARS拓展工具功能的实现           |
-| /META-INF  | 打包Jar包时自动生成的配置文件    |
-|    /out    | 运行文件                         |
-|   /test    | 存放指令集测试汇编程序           |
-
-表2(续表1):
-
-|        文件/目录        | 描述                    |
-| :---------------------: | ----------------------- |
-|          /docs          | 存放项目文件            |
-|        Lars.jar         | Lars打包的Jar包文件     |
-|        Lars.java        | Lars的启动主类          |
-| LoongArchXRayOpcode.xml | 存放X-ray工具相关的信息 |
-|      PseudoOps.txt      | 定义伪指令的文件        |
-
-#### 9.2.2 lars目录文件
-
-| 文件/目录  | 描述                                                     |
-| ---------- | -------------------------------------------------------- |
-| /assembler | 实现LoongArch 32汇编程序编译过程的代码                   |
-| /loongarch | 实现LoongArch 32架构的核心代码，包含硬件模拟，指令集模拟 |
-| /simulator | 实现LoongArch 32汇编程序运行过程的代码                   |
-| /tools     | 实现拓展工具的代码                                       |
-| /util      | 自定便于代码编写的方法类代码                             |
-| /venus     | 前端GUI实现代码                                          |
-
-#### 9.2.3 docs目录文件
-
-| 文件/目录    | 描述             |
-| ------------ | ---------------- |
-| /picture     | 项目文件所需图片 |
-| proj_docs.md | 项目文件         |
+```
+|————Lars
+	|————.idea 	#存放idea项目配置文件
+	|————help  	#存放LARS帮助文件中的文档
+	|————images	#存放LARS所用到的图片、图标资源
+	|————lars	#LARS的主要实现代码
+		|————assembler #实现LoongArch 32汇编程序编译过程的代码
+		|————loongarch #实现LoongArch 32架构的核心代码，包含硬件模拟，指令集模拟
+			|————dump          #内存转储模拟
+			|————hardware      #硬件模拟
+			|____instructions  #指令集模拟
+		|————simulator #实现LoongArch 32汇编程序运行过程的代码
+		|————tools     #实现拓展工具的代码
+		|————util      #自定便于代码编写的方法类代码
+		|____venus     #前端GUI实现代码
+	|————META-INF	#打包Jar包时自动生成的配置文件
+	|————out	    #运行文件
+	|————test	    #存放指令集测试汇编程序
+	|————docs	    #存放项目文档
+		|————picture 	    #存放项目文档所需图片
+		|————proj_docs.pdf   #项目文档的pdf格式
+		|____proj_docs.md    #项目文档的markdown格式
+	|————Lars.jar    #Lars打包的Jar包文件
+	|————Lars.java   #Lars的启动主类
+	|————LoongArchXRayOpcode.xml  #存放X-ray工具相关的信息
+	|____PseudoOps.txt			 #定义伪指令的文件
+```
 
 ## 10. 比赛收获
 
