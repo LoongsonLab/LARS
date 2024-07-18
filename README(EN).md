@@ -8,7 +8,7 @@ The LoongArch Assembler and Runtime Simulator (hereinafter referred to as LARS) 
 
 ## 2. Feature
 
-- Based on LoongArch 32-bit instruction set(only for integer instruction set).
+- Based on LoongArch 32-bit instruction set.
 - Supports several system call functions of MARS.
 - Supports commonly used pseudo-instructions of LoongArch 32-bit.
 - Supports certain exception handling mechanisms related to the LoongArch architecture.
