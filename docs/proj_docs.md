@@ -1,4 +1,4 @@
-# **LoongArch汇编教学系统设计文档**
+# LoongArch汇编教学系统设计文档**
 
 ## 1. 目标描述
 
@@ -30,23 +30,40 @@
 
 ### 3.1 设计逻辑框架
 
-![Lars汇编模拟器](./picture/Lars汇编模拟器.png)
+<div align="center">
+    <figure>
+        <img src="./picture/Lars汇编模拟器.png" alt="Lars设计逻辑框架" />
+        <figcaption>
+            <p>
+               	 图1.Lars设计逻辑框架
+            </p>
+        </figcaption>
+    </figure>
+</div>
 
 ### 3.2 设计开发框架
-
 
 Lars沿用Mars的java.swing的图形库进行设计，依据该图形库，Lars的开发框架为**MVC（Model View Controller）**设计框架，即将Lars主要分成模型，视图，控制器三部分进行开发。
 
 
 
-![image-20240502175204011](./picture/MVC框架图.png)
+<div align="center">
+    <figure>
+        <img src="./picture/MVC框架图.png" alt="描述文字" />
+        <figcaption>
+            <p>
+               	 图2. MVC框架图
+            </p>
+        </figcaption>
+    </figure>
+</div>
+
+
 
 ### 3.3 设计物理框架
 
 
 Lars作为本地运行的汇编模拟器，只涉及到用户本身的计算机。
-
-
 
 ## 4. 开发计划
 
@@ -82,7 +99,16 @@ IntelliJ IDEA 2023.1.3
 
 指令集的格式根据LoongArch32精简指令集文档信息进行实现，分为9种典型的指令集格式，但对部分指令格式与典型的指令集格式有所不同，所以在编码的过程中，为其增加额外的指令格式符。
 
-![LoongArch32位精简指令集的9种典型指令格式](./picture/9种典型指令格式.png)
+<div align="center">
+    <figure>
+        <img src="./picture/9种典型指令格式.png" alt="龙芯架构32位精简版经典指令编码格式" />
+        <figcaption>
+            <p>
+               	 图3. 龙芯架构32位精简版经典指令编码格式示意图
+            </p>
+        </figcaption>
+    </figure>
+</div>
 
 开发过程中的指令格式代码实现：
 
@@ -157,9 +183,18 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 
 官方文档所提供的伪指令：
 
-![image-20240427121551399](picture/伪指令.png)
+<div align="center">
+    <figure>
+        <img src="./picture/伪指令.png" alt="伪指令" />
+        <figcaption>
+            <p>
+               	 图4. 龙芯架构32位部分伪指令示意图
+            </p>
+        </figcaption>
+    </figure>
+</div>
 
-部分指令沿用Mars的写法，但对其进行LoongArch化的修改。
+并且提供了其他更便于汇编程序编写的伪指令，如la作为快速读取地址的指令。
 
 #### 4.2.3 中断和例外
 
@@ -171,23 +206,249 @@ Lars实现了部分汇编程序编写过程中常用的一些伪指令，如
 
 记录进入中断和异常后的状态，利用Ecode和EsubCode记录中断和例外的类型。
 
-例外状态寄存器定义
+<style>
+table {
+  width: 100%;
+  border-collapse: collapse; /* 移除单元格之间的边距 */
+}
+table, th, td {
+  border: 1px solid black;
+}
+th, td {
+  text-align: center; /* 水平居中 */
+  vertical-align: middle; /* 垂直居中 */
+  padding: 10px;
+}
+</style>
+<table border="1">
+     <caption>表1.ESTAT码域作用</caption>
+    <tr>
+        <th>位</th>
+        <th>名字</th>
+        <th>读写</th>
+        <th>描述</th>
+    </tr>
+    <tr>
+        <td>1:0</td>
+        <td>IS[1:0]</td>
+        <td>RW</td>
+        <td>
+            两个软件中断的状态位。比特0和1分别对应SWI0和 SWI1。</br>
+			软件中断的设置也是通过这两位完成，软件写1置中断写0清中断。
+    	</td>
+    </tr>
+        <tr>
+        <td>9:2</td>
+        <td>IS[9:2]</td>
+        <td>R</td>
+            <td>8个硬中断(HWI0~HWI7)的中断状态位。高电平有效。</br>在线中断模式下,硬件仅是逐拍采样各个中断源并将其状态记录与此。</br>此时对于所有中断须为电平中断的要求，是由中断源负责保证，并不在此处维护。</td>
+    </tr>
+        <tr>
+        <td>10</td>
+        <td>0</td>
+        <td>RO</td>
+        <td>保留域。读返回 0，且软件不允许改变其值。</td>
+    </tr>
+        <tr>
+        <td>11</td>
+        <td>IS[11]</td>
+        <td>R</td>
+        <td>定时器中断(TI)的中断状态位。高电平有效。在线中断模式下，硬件仅是逐拍采样各个中断源并将其状态记录与此。此时对于所有中断须为电平中断的要求，是由中断源负责保证，并不在此处维护。</td>
+    </tr>
+        <tr>
+        <td>12</td>
+        <td>IS[12]</td>
+        <td>R</td>
+        <td>核间中断(IPI)的中断状态位。高电平有效。在线中断模式下，硬件仅是逐拍采样各个中断源并将其状态记录与此。此时对于所有中断须为电平中断的要求，是由中断源负责保证，并不在此处维护。</td>
+    </tr>
+        <tr>
+        <td>15:13</td>
+        <td>0</td>
+        <td>R0</td>
+        <td>保留域。读返回0，且软件不允许改变其值。</td>
+    </tr>
+    </tr>
+        <tr>
+        <td>21:16</td>
+        <td>Ecode</td>
+        <td>R</td>
+        <td>例外类型一级编码。触发例外时，硬件会根据例外类型将表7-7中Ecode 栏定义的数值写入该域。</td>
+    </tr>
+    </tr>
+        <tr>
+        <td>30:22</td>
+        <td>EsubCode</td>
+        <td>R</td>
+        <td>例外类型二级编码。触发例外时，硬件会根据例外类型将表7-7中EsubCode 栏定义的数值写入该域。</td>
+    </tr>
+    </tr>
+        <tr>
+        <td>31</td>
+        <td>0</td>
+        <td>R0</td>
+        <td>保留域。读返回 0，且软件不允许改变其值。</td>
+    </tr>
+</table>
 
-![CSR.ESTAT定义](./picture/CSR.ESTAT.png)
-
-Ecode编码定义
-
-![Ecode-1](./picture/Ecode-1.png)
-
-![Ecode-2](./picture/Ecode-2.png)
+<style>
+table {
+  width: 100%;
+  border-collapse: collapse; /* 移除单元格之间的边距 */
+}
+table, th, td {
+  border: 1px solid black;
+}
+th, td {
+  text-align: center; /* 水平居中 */
+  vertical-align: middle; /* 垂直居中 */
+  padding: 10px;
+}
+</style>
+<table border="1">
+     <caption>表2.例外类型表</caption>
+    <tr>
+        <th>Ecode</th>
+        <th>EsubCode</th>
+        <th>例外代号</th>
+        <th>例外类型</th>
+    </tr>
+    <tr>
+        <td>0x0</td>
+        <td>0</td>
+        <td>INT</td>
+        <td>中断。</td>
+    </tr>
+    <tr>
+        <td>0x1</td>
+        <td>0</td>
+        <td>PIL</td>
+        <td>load 操作页无效例外</td>
+    </tr>
+        <tr>
+        <td>0x2</td>
+        <td>0</td>
+        <td>PIS</td>
+        <td>store 操作页无效例外</td>
+    </tr>
+        <tr>
+        <td>0x3</td>
+        <td>0</td>
+        <td>PIF</td>
+        <td>取指操作页无效例外</td>
+    </tr>
+        <tr>
+        <td>0x4</td>
+        <td>0</td>
+        <td>PME</td>
+        <td>页修改例外</td>
+    </tr>
+    <tr>
+        <td>0x7</td>
+        <td>0</td>
+        <td>PPI</td>
+        <td>页特权等级不合规例外</td>
+    </tr>
+    <tr>
+        <td>0x8</td>
+        <td>0</td>
+        <td>ADEF</td>
+        <td>取指地址错例外</td>
+    </tr>
+        <tr>
+        <td>0x8</td>
+        <td>1</td>
+        <td>ADEM</td>
+        <td>访存指令地址错例外</td>
+    </tr>
+        <tr>
+        <td>0x9</td>
+        <td>0</td>
+        <td>ALE</td>
+        <td>地址非对齐例外</td>
+    </tr>
+        <tr>
+        <td>0xB</td>
+        <td>0</td>
+        <td>SYS</td>
+        <td>系统调用例外</td>
+    </tr>
+        <tr>
+        <td>0xC</td>
+        <td>0</td>
+        <td>BRK</td>
+        <td>断点例外</td>
+    </tr> 
+        <tr>
+        <td>0xD</td>
+        <td>0</td>
+        <td>INE</td>
+        <td>指令不存在例外</td>
+    </tr>
+        <tr>
+        <td>0xE</td>
+        <td>0</td>
+        <td>IPE</td>
+        <td>指令特权等级错例外</td>
+    </tr>    
+        <tr>
+        <td>0xF</td>
+        <td>0</td>
+        <td>FPD</td>
+        <td>浮点指令未使能例外</td>
+    </tr>
+        <tr>
+        <td>0x12</td>
+        <td>0</td>
+        <td>FPE</td>
+        <td>基础浮点指令例外</td>
+    </tr> 
+        <tr>
+        <td>0x1A-0x3E</td>
+        <td></td>
+        <td></td>
+        <td>保留编码</td>
+    </tr>
+        <tr>
+        <td>0x3F</td>
+        <td>0</td>
+        <td>TLBR</td>
+        <td>TLB 重填例外</td>
+    </tr>  
+</table>
 
 ###### 4.2.3.1.2 CSR.ERA
 
 在发生例外后，将发生的指令PC记录到CSR.ERA。
 
-例外返回地址寄存器定义
-
-![CSR.ERA](./picture/CSR.ERA.png)
+<style>
+table {
+  width: 100%;
+  border-collapse: collapse; /* 移除单元格之间的边距 */
+}
+table, th, td {
+  border: 1px solid black;
+}
+th, td {
+  text-align: center; /* 水平居中 */
+  vertical-align: middle; /* 垂直居中 */
+  padding: 10px;
+}
+</style>
+<table border="1">
+     <caption>表3.例外返回地址寄存器码域定义表</caption>
+    <tr>
+        <th>位</th>
+        <th>名字</th>
+        <th>读写</th>
+        <th>描述</th>
+    </tr>
+    <tr>
+        <td>GRLEN-1:0</td>
+        <td>PC</td>
+        <td>RW</td>
+        <td>触发例外时，硬件会将触发例外的指令的PC记录到这里。</td>
+    </tr>
+</table>
 
 ###### 4.2.3.1.3 CSR.BADV
 
@@ -195,7 +456,35 @@ Ecode编码定义
 
 出错虚地址寄存器定义
 
-![CSR.BADV](./picture/CSR.BADV.png)
+<style>
+table {
+  width: 100%;
+  border-collapse: collapse; /* 移除单元格之间的边距 */
+}
+table, th, td {
+  border: 1px solid black;
+}
+th, td {
+  text-align: center; /* 水平居中 */
+  vertical-align: middle; /* 垂直居中 */
+  padding: 10px;
+}
+</style>
+<table border="1">
+     <caption>表3.例外返回地址寄存器码域定义表</caption>
+    <tr>
+        <th>位</th>
+        <th>名字</th>
+        <th>读写</th>
+        <th>描述</th>
+    </tr>
+    <tr>
+        <td>GRLEN-1:0</td>
+        <td>VAddr</td>
+        <td>RW</td>
+        <td>当触发TLB重填例外和地址错误相关例外时，硬件将出错的虚地址记录于此。</td>
+    </tr>
+</table>
 
 ##### 4.2.3.2 浮点例外和中断
 
@@ -890,8 +1179,6 @@ Mars原本支持MIPS架构，而LoongArch与MIPS是两种不同的处理器架�
 https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 
 ### 9.2 文件描述
-
-#### 9.2.1 根目录文件
 
 ```
 |————Lars
