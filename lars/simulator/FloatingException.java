@@ -107,19 +107,19 @@ public class FloatingException {
 
         switch (exception){
             case INEXACT -> {
-                return "arithmetic not exact.";
+                return "arithmetic not exact.";//算术不精确
             }
             case UNDERFLOW -> {
-                return "arithmetic underflow.";
+                return "arithmetic underflow.";//算数下溢
             }
             case OVERFLOW -> {
-                return "arithmetic overflow.";
+                return "arithmetic overflow.";//算数溢出
             }
             case DIVISION_BY_ZERO -> {
-                return "the divisor can not be zero.";
+                return "the divisor can not be zero.";//除数不能为零
             }
             case INVALID_OPERATION -> {
-                return "invalid operation.";
+                return "invalid operation.";//不合理操作
             }
         }
         return "a except exception.";
