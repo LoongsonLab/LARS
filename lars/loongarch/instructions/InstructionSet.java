@@ -1395,6 +1395,288 @@ public class InstructionSet {
                        }));*/
        //---------------------------------------FTINT{RM/RP/RZ/RNE}.W.{S/D}----------------------------------------------//
 
+        //---------------------------------------浮点搬运指令----------------------------------------------//
+//---------------------------------------FMOV.{S/D}----------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("fmov.s $f0,$f1",
+                       "Single precision assignment: Set a 32bit value of $f0 to a 32bit single-precision floating-point value of $f1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100100101 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               //创建异常数组
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //赋值
+                               float result=FloatingException.getRoundOffResultFloat(operator1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isQNaN(src1)){
+                                   result=src1;
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fmov.d $f0,$f1",
+                       "Double precision assignment: Set a 64bit value of $f0 to a 64bit double-precision floating-point value of $f1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100100110 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               //创建异常数组
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //赋值
+                               double result=FloatingException.getRoundOffResultDouble(operator1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               //判断是否有Nan的存在 选择最优先的Nan作为结果
+                               if(FloatingException.isQNaN(src1)){
+                                   result=src1;
+                               }
+                               Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                           }
+                       }));
+//---------------------------------------FSEL----------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("fsel $f0,$f1,$f2,$t1",
+                       "Conditional assignment: If the value of $t1 is equal to 0, the value of $f1 is written to $f0, otherwise the value of $f2 is written to $f0",
+                       BasicInstructionFormat.FOUR_R_TYPE,
+                       "000011010000 00 ddd ccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               int fj = operands[1];
+                               int fk = operands[2];
+                               int ca = operands[3];
+                               if (ca == 0) {
+                                   Quadruple operator1 = new Quadruple(fj);
+                                   double result=FloatingException.getRoundOffResultDouble(operator1);
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               } else {
+                                   Quadruple operator2 = new Quadruple(fk);
+                                   double result=FloatingException.getRoundOffResultDouble(operator2);
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
+                           }
+                       }));
+//---------------------------------------MOVGR2FR.W,MOVGR2FRH.W----------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("movgr2fr.w $f0,$t1",
+                       "Low 32bit assignment: The $t1 value is written into the low 32 bit of $f0, and the $f0 high 32 bit value is uncertain if the $f0 bit width is 64 bits",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100101001 bbbbb aaaaa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               int rjValue = RegisterFile.getValue(operands[1]);
+                               //将rj的值的低32位写入到浮点寄存器fd中
+                               Coprocessor1.updateRegisterDouble(operands[0], rjValue & 0xFFFFFFFF);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("movgr2frh.w $f0,$t1",
+                       "High 32bit assignment: When the $t1 value is written to the high 32 bit of $f0, the low 32 bit value of $f0 is unchanged",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100101011 bbbbb aaaaa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               int rjValue = RegisterFile.getValue(operands[1]);
+                               //从浮点寄存器fd获取低32位值
+                               int fdLow = Coprocessor1.get32bitValue(operands[0]);
+                               //将rj的值的高32位写入到浮点寄存器fd中
+                               int fdHigh = (rjValue & 0xFFFFFFFF) << 32 | (fdLow & 0xFFFFFFFF);
+                               Coprocessor1.updateRegisterDouble(operands[0], fdHigh);
+                           }
+                       }));
+//---------------------------------------MOVFR2GR.S,MOVFRH2GR.S----------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("movfr2gr.s $t1,$f2",
+                       "Floating point low 32 bits are assigned to general register: Set the low 32 bits of $f2 to $t1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100101101 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               int low32Bits = Float.floatToIntBits(Coprocessor1.get32bitValue(operands[1]));
+                               RegisterFile.updateRegister(operands[0], low32Bits);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("movfrh2gr.s $t1,$f2",
+                       "Floating point high 32 bits are assigned to general register: Set the high 32 bits of $f2 to $t1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100101111 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               int high32Bits = Float.floatToIntBits(Coprocessor1.get64bitValue(operands[1]) >> 32);
+                               RegisterFile.updateRegister(operands[0], high32Bits);
+                           }
+                       }));
+//---------------------------------------MOVGR2FCSR,MOVFCSR2GR 待定---------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("movgr2fcsr $f0,$f1",
+                       "Floating point control state register assignment: Set the 32-bit value of the register indicated by $f0 to $f1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100110000 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("movfcsr2gr $f0,$f1",
+                       "floating point control status register does not exist: If the register indicated by $f1 does not exist, the result is uncertain",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100110010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+
+                           }
+                       }));
+//---------------------------------------MOVFR2CF,MOVCF2FR---------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("movfr2cf $t0,$f1",
+                       "The lowest one bit assignment of the floating point register: Set the lowest bit value of the floating point register $f1 to $t0",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100110100 bbbbb 00 aaa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               int lowestBit = Coprocessor1.get32bitValue(operands[1]) & 0x1; //获取浮点寄存器$f1的最低一位的值
+                               Coprocessor0.updateRegister(operands[0], lowestBit);           //将最低一位的值写入条件标志寄存器$cd
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("movcf2fr $f0,$t1",
+                       "The lowest one-bit assignment of the condition flag register: Set the value of the floating-point register $t1 to the lowest bit of $f0",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100110101 00 bbb aaaaa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               int lowestBit = Coprocessor0.getValue(operands[1]) & 0x1;
+                               int fdValue = Coprocessor1.get32bitValue(operands[0]);
+                               int updatedFdValue = (fdValue & 0xFFFFFFFE) | lowestBit;
+                               Coprocessor1.updateRegisterFloat(operands[0], updatedFdValue);
+                           }
+                       }));
+//---------------------------------------MOVGR2CF,MOVCF2GR---------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("movgr2cf $t0,$t1",
+                       "The lowest one-bit assignment of the common register: Set the lowest bit value of the common register $t1 to $t0",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100110110 bbbbb 00 aaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               int lowestBit = RegisterFile.getValue(operands[1]) & 0x1;
+                               Coprocessor0.updateRegister(operands[0], lowestBit);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("movcf2gr $t0,$t1",
+                       "The lowest one-bit value is assigned to the universal register: Set the value of the common register $t1 to the lowest bit of $t0 ",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100010100110110 00 bbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               int lowestBit = Coprocessor0.getValue(operands[1]) & 0x1;
+                               RegisterFile.updateRegister(operands[0], lowestBit);
+                           }
+                       }));
+       //---------------------------------------浮点分支指令----------------------------------------------//
+//---------------------------------------BCEQZ,BCNEZ---------------------------------------------//
+       instructionList.add(
+               new BasicInstruction("bceqz $t1,label",
+                       ": Equals to 0 to branch to the target address: Set $t1 to Program Counter (return address) then jump to statement at the address of the immediate number plus register ",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "010010 bbbbb bbbbb bbbbb b 00 aaa bbbbb",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               int cj = operands[0];
+                               if (cj == 0) {
+                                   int offs21 = (operands[1] << 2) & 0xFFFFF;        // 左移2位并截取21位
+                                   int pc = RegisterFile.getProgramCounter();
+                                   int targetAddress = pc + (offs21 << 11 >> 11);    // 符号扩展后计算目标地址
+                                   RegisterFile.updateRegister(targetAddress, RegisterFile.getProgramCounter());
+                               }
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("bcnez $t1,label",
+                       ": Not equals to 0 to branch to the target address: Set $t1 to Program Counter (return address) then jump to statement at the address of the immediate number plus register",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "010010 bbbbb bbbbb bbbbb b 01 aaa bbbbb",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               int cj = operands[0];
+                               if (cj != 0) {
+                                   int offs21 = (operands[1] << 2) & 0xFFFFF;
+                                   int pc = RegisterFile.getProgramCounter();
+                                   int targetAddress = pc + (offs21 << 11 >> 11);
+                                   RegisterFile.updateRegister(targetAddress, RegisterFile.getProgramCounter());
+                               }
+                           }
+                       }));
+       //---------------------------------------浮点普通访存指令----------------------------------------------//
+//----------------------------------FLD.{S/D},FST.{S/D}----------------------------------------------//
        instructionList.add(
                new BasicInstruction("fld.s $f1,$t2,-1000",
                        "Load word into Coprocessor 1 (FPU) : Set $f1 to 32-bit value from effective memory word address",
@@ -1417,6 +1699,7 @@ public class InstructionSet {
                                }
                            }
                        }));
+
        instructionList.add(
                new BasicInstruction("fld.d $f1,$t2,-1000",
                        "Load double word Coprocessor 1 (FPU)) : Set $f2 to 64-bit value from effective memory doubleword address",
@@ -1436,17 +1719,15 @@ public class InstructionSet {
                                    if(){
                                     throw new ProcessingException(statement，"异常信息"，异常，)
                                    }
-
                                     */
                                }
-
                                try
                                {//高低位拼接
                                    Coprocessor1.updateRegisterDouble(operands[0],
                                            Globals.memory.getWord(
                                                    RegisterFile.getValue(operands[1]) + operands[2])+
                                                    ((long)(Globals.memory.getWord(
-                                                   RegisterFile.getValue(operands[1]) + operands[2]+4))<<32));
+                                                           RegisterFile.getValue(operands[1]) + operands[2]+4))<<32));
                                }
                                catch (AddressErrorException e)
                                {
@@ -1455,6 +1736,44 @@ public class InstructionSet {
                            }
                        }));
 
+       instructionList.add(
+               new BasicInstruction("fst.s $f1,$t2,-1000",
+                       "Store word from Coprocessor 1(FPU) to memory:Load low 32 bits in $f0 to memory",
+                       BasicInstructionFormat.TWO_R_I12_TYPE,
+                       "0010101101 cccccccccccc bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               try {
+                                   int memoryAddress = RegisterFile.getValue(operands[1]) + operands[2];
+                                   int data = Coprocessor1.get32bitValue(operands[0]) & 0xFFFFFFFF;
+                                   Globals.memory.setWord(memoryAddress, data);
+                               } catch (AddressErrorException e) {
+                                   throw new ProcessingException(statement, e);
+                               }
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fst.d $f1,$t2,-1000",
+                       "Store double word from Coprocessor 1(FPU) to memory: Store 64 bits in $f1 to memory",
+                       BasicInstructionFormat.TWO_R_I12_TYPE,
+                       "0010101111 cccccccccccc bbbbb aaaaa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               try {
+                                   int memoryAddress = RegisterFile.getValue(operands[1]) + operands[2];
+                                   long data = Coprocessor1.get64bitValue(operands[0]);
+                                   Globals.memory.setDoubleWord(memoryAddress, data);
+                               } catch (AddressErrorException e) {
+                                   throw new ProcessingException(statement, e);
+                               }
+                           }
+                       }));
+
+   }
 
        addPseudoInstructions();
 
@@ -1745,3 +2064,7 @@ public class InstructionSet {
       }
    }
 }
+
+
+
+
