@@ -49,7 +49,7 @@
 
 <div align="center">
     <figure>
-        <img src="./picture/MVC框架图.png" alt="描述文字" />
+        <img src="./picture/MVC.png" alt="描述文字" />
         <figcaption>
             <p>
                	 图2. MVC框架图
@@ -57,6 +57,7 @@
         </figcaption>
     </figure>
 </div>
+
 
 
 
@@ -104,7 +105,7 @@ IntelliJ IDEA 2023.1.3
 
 <div align="center">
     <figure>
-        <img src="./picture/9种典型指令格式.png" alt="龙芯架构32位精简版经典指令编码格式" />
+        <img src="./picture/9种典型指令格式.jpg" alt="龙芯架构32位精简版经典指令编码格式" />
         <figcaption>
             <p>
                	 图3. 龙芯架构32位精简版经典指令编码格式示意图
@@ -112,6 +113,7 @@ IntelliJ IDEA 2023.1.3
         </figcaption>
     </figure>
 </div>
+
 
 开发过程中的指令格式代码实现：
 
