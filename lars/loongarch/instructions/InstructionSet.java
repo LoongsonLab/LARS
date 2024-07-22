@@ -70,7 +70,7 @@ public class InstructionSet {
    /**
     * Adds all instructions to the set. A given extended instruction may have
     * more than one Instruction object, depending on how many formats it can have.
-    * 
+    *
     * @see Instruction
     * @see BasicInstruction
     * @see ExtendedInstruction
@@ -902,7 +902,7 @@ public class InstructionSet {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
                         RegisterFile.updateRegister(operands[0], RegisterFile.getStableCounterHighRegister().getValue());
-                           
+
                      }
                   }));
       instructionList.add(
@@ -914,7 +914,7 @@ public class InstructionSet {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
                         RegisterFile.updateRegister(operands[0], RegisterFile.getStableCounterLowRegister().getValue());
-                           
+
                      }
                   }));
 
@@ -1038,8 +1038,8 @@ public class InstructionSet {
 
                                //非法操作异常
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
-                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)) {
+                                       ||(src1==Float.POSITIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
+                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.NEGATIVE_INFINITY)) {
 
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
@@ -1084,8 +1084,8 @@ public class InstructionSet {
 
                                //非法操作异常
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||(src1==Double.NEGATIVE_INFINITY&&src2==Double.POSITIVE_INFINITY)
-                                       ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.POSITIVE_INFINITY)){
+                                       ||(src1==Double.POSITIVE_INFINITY&&src2==Double.POSITIVE_INFINITY)
+                                       ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.NEGATIVE_INFINITY)){
 
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
@@ -1131,9 +1131,8 @@ public class InstructionSet {
 
                                //非法操作异常
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
-                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)) {
-
+                                       ||(src1==0&&Float.isInfinite(src2))
+                                       ||(src2==0&&Float.isInfinite(src1))){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
 
@@ -1177,9 +1176,8 @@ public class InstructionSet {
 
                                //非法操作异常
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||(src1==Double.NEGATIVE_INFINITY&&src2==Double.POSITIVE_INFINITY)
-                                       ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.POSITIVE_INFINITY)){
-
+                                       ||(src1==0&&Double.isInfinite(src2))
+                                       ||(src2==0&&Double.isInfinite(src1))){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
 
@@ -1224,8 +1222,8 @@ public class InstructionSet {
 
                                //非法操作异常
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
-                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)) {
+                                       ||(Float.isInfinite(src1)&&Float.isInfinite(src2))
+                                       ||(src1==0&&src2==0)) {
 
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
@@ -1270,11 +1268,12 @@ public class InstructionSet {
 
                                //非法操作异常
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||(src1==Double.NEGATIVE_INFINITY&&src2==Double.POSITIVE_INFINITY)
-                                       ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.POSITIVE_INFINITY)){
+                                       ||(Double.isInfinite(src1)&&Double.isInfinite(src2))
+                                       ||(src1==0&&src2==0)) {
 
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
+
 
                                //进行运算
                                operator2.divide(operator1);
@@ -1323,9 +1322,10 @@ public class InstructionSet {
                                if(FloatingException.isSNaN(src1)
                                        ||FloatingException.isSNaN(src2)
                                        ||FloatingException.isSNaN(src3) //对SNan的操作
-                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY) //正负无穷相加
-                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)
-                                       ||(Float.isInfinite(src1*src2)&&src3==0)){//0和无穷做乘法
+                                       ||(Float.isInfinite(src1)&&src2==0) //0和无穷做乘法
+                                       ||(Float.isInfinite(src2)&&src1==0)
+                                       ||(src2*src1==Float.POSITIVE_INFINITY&&src3==Float.NEGATIVE_INFINITY)
+                                       ||(src2*src1==Float.NEGATIVE_INFINITY&&src3==Float.POSITIVE_INFINITY)){//正负无穷做加法
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1349,6 +1349,7 @@ public class InstructionSet {
                            }
                        }));
 
+       //f0 = f1*f2 - f3
        instructionList.add(
                new BasicInstruction("fmadd.d $f0,$f1,$f2,$f3",
                        "Floating point operation multiply and add double precision: Set $f0 to the double-precision floating point value obtained by multiplying $f1 by $f2 and adding $f3",
@@ -1371,9 +1372,10 @@ public class InstructionSet {
                                if(FloatingException.isSNaN(src1)
                                        ||FloatingException.isSNaN(src2)
                                        ||FloatingException.isSNaN(src3) //对SNan的操作
-                                       ||(src1==Double.NEGATIVE_INFINITY&&src2==Double.POSITIVE_INFINITY) //正负无穷相加
-                                       ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.POSITIVE_INFINITY)
-                                       ||(Double.isInfinite(src1*src2)&&src3==0)){//0和无穷做乘法
+                                       ||(Double.isInfinite(src1)&&src2==0) //0和无穷做乘法
+                                       ||(Double.isInfinite(src2)&&src1==0)
+                                       ||(src2*src1==Double.POSITIVE_INFINITY&&src3==Double.NEGATIVE_INFINITY)
+                                       ||(src2*src1==Double.NEGATIVE_INFINITY&&src3==Double.POSITIVE_INFINITY)){//正负无穷做加法
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1419,9 +1421,10 @@ public class InstructionSet {
                                if(FloatingException.isSNaN(src1)
                                        ||FloatingException.isSNaN(src2)
                                        ||FloatingException.isSNaN(src3) //对SNan的操作
-                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY) //正负无穷相加
-                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)
-                                       ||(Float.isInfinite(src1*src2)&&src3==0)){//0和无穷做乘法
+                                       ||(Float.isInfinite(src1)&&src2==0) //0和无穷做乘法
+                                       ||(Float.isInfinite(src2)&&src1==0)
+                                       ||(src2*src1==Float.POSITIVE_INFINITY&&src3==Float.POSITIVE_INFINITY)
+                                       ||(src2*src1==Float.NEGATIVE_INFINITY&&src3==Float.NEGATIVE_INFINITY)){//正负无穷做加法
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1467,9 +1470,10 @@ public class InstructionSet {
                                if(FloatingException.isSNaN(src1)
                                        ||FloatingException.isSNaN(src2)
                                        ||FloatingException.isSNaN(src3) //对SNan的操作
-                                       ||(src1==Double.NEGATIVE_INFINITY&&src2==Double.POSITIVE_INFINITY) //正负无穷相加
-                                       ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.POSITIVE_INFINITY)
-                                       ||(Double.isInfinite(src1*src2)&&src3==0)){//0和无穷做乘法
+                                       ||(Double.isInfinite(src1)&&src2==0) //0和无穷做乘法
+                                       ||(Double.isInfinite(src2)&&src1==0)
+                                       ||(src2*src1==Double.POSITIVE_INFINITY&&src3==Double.POSITIVE_INFINITY)
+                                       ||(src2*src1==Double.NEGATIVE_INFINITY&&src3==Double.NEGATIVE_INFINITY)){//正负无穷做加法
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1515,9 +1519,10 @@ public class InstructionSet {
                                if(FloatingException.isSNaN(src1)
                                        ||FloatingException.isSNaN(src2)
                                        ||FloatingException.isSNaN(src3) //对SNan的操作
-                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY) //正负无穷相加
-                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)
-                                       ||(Float.isInfinite(src1*src2)&&src3==0)){//0和无穷做乘法
+                                       ||(Float.isInfinite(src1)&&src2==0) //0和无穷做乘法
+                                       ||(Float.isInfinite(src2)&&src1==0)
+                                       ||(src2*src1==Float.POSITIVE_INFINITY&&src3==Float.NEGATIVE_INFINITY)
+                                       ||(src2*src1==Float.NEGATIVE_INFINITY&&src3==Float.POSITIVE_INFINITY)){//正负无穷做加法
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1564,9 +1569,10 @@ public class InstructionSet {
                                if(FloatingException.isSNaN(src1)
                                        ||FloatingException.isSNaN(src2)
                                        ||FloatingException.isSNaN(src3) //对SNan的操作
-                                       ||(src1==Double.NEGATIVE_INFINITY&&src2==Double.POSITIVE_INFINITY) //正负无穷相加
-                                       ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.POSITIVE_INFINITY)
-                                       ||(Double.isInfinite(src1*src2)&&src3==0)){//0和无穷做乘法
+                                       ||(Double.isInfinite(src1)&&src2==0) //0和无穷做乘法
+                                       ||(Double.isInfinite(src2)&&src1==0)
+                                       ||(src2*src1==Double.POSITIVE_INFINITY&&src3==Double.NEGATIVE_INFINITY)
+                                       ||(src2*src1==Double.NEGATIVE_INFINITY&&src3==Double.POSITIVE_INFINITY)){//正负无穷做加法
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1613,9 +1619,10 @@ public class InstructionSet {
                                if(FloatingException.isSNaN(src1)
                                        ||FloatingException.isSNaN(src2)
                                        ||FloatingException.isSNaN(src3) //对SNan的操作
-                                       ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY) //正负无穷相加
-                                       ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)
-                                       ||(Float.isInfinite(src1*src2)&&src3==0)){//0和无穷做乘法
+                                       ||(Float.isInfinite(src1)&&src2==0) //0和无穷做乘法
+                                       ||(Float.isInfinite(src2)&&src1==0)
+                                       ||(src2*src1==Float.POSITIVE_INFINITY&&src3==Float.POSITIVE_INFINITY)
+                                       ||(src2*src1==Float.NEGATIVE_INFINITY&&src3==Float.NEGATIVE_INFINITY)){//正负无穷做加法
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1662,9 +1669,10 @@ public class InstructionSet {
                                if(FloatingException.isSNaN(src1)
                                        ||FloatingException.isSNaN(src2)
                                        ||FloatingException.isSNaN(src3) //对SNan的操作
-                                       ||(src1==Double.NEGATIVE_INFINITY&&src2==Double.POSITIVE_INFINITY) //正负无穷相加
-                                       ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.POSITIVE_INFINITY)
-                                       ||(Double.isInfinite(src1*src2)&&src3==0)){//0和无穷做乘法
+                                       ||(Double.isInfinite(src1)&&src2==0) //0和无穷做乘法
+                                       ||(Double.isInfinite(src2)&&src1==0)
+                                       ||(src2*src1==Double.POSITIVE_INFINITY&&src3==Double.POSITIVE_INFINITY)
+                                       ||(src2*src1==Double.NEGATIVE_INFINITY&&src3==Double.NEGATIVE_INFINITY)){//正负无穷做加法
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1887,7 +1895,7 @@ public class InstructionSet {
                                }
                                else{
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src1));
-                                   operator1=new Quadruple(src1);
+                                   operator2=new Quadruple(src1);
                                    exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
                                }
                                int ex=FloatingException.isFloatingTrapIn(exception);
@@ -1936,7 +1944,7 @@ public class InstructionSet {
                                }
                                else{
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src1));
-                                   operator1=new Quadruple(src1);
+                                   operator2=new Quadruple(src1);
                                    exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
                                }
                                int ex=FloatingException.isFloatingTrapIn(exception);
@@ -1985,7 +1993,7 @@ public class InstructionSet {
                                }
                                else{
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src1));
-                                   operator1=new Quadruple(src1);
+                                   operator2=new Quadruple(src1);
                                    exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
                                }
                                int ex=FloatingException.isFloatingTrapIn(exception);
@@ -2034,7 +2042,7 @@ public class InstructionSet {
                                }
                                else{
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src1));
-                                   operator1=new Quadruple(src1);
+                                   operator2=new Quadruple(src1);
                                    exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
                                }
                                int ex=FloatingException.isFloatingTrapIn(exception);
@@ -2741,7 +2749,7 @@ public class InstructionSet {
        //---------------------------------------FTINT{RM/RP/RZ/RNE}.W.{S/D}----------------------------------------------//
 
         //---------------------------------------浮点搬运指令----------------------------------------------//
-//---------------------------------------FMOV.{S/D}----------------------------------------------//
+       //---------------------------------------FMOV.{S/D}----------------------------------------------//
        instructionList.add(
                new BasicInstruction("fmov.s $f0,$f1",
                        "Single precision assignment: Set a 32bit value of $f0 to a 32bit single-precision floating-point value of $f1",
@@ -2751,29 +2759,8 @@ public class InstructionSet {
                        {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
-                               //创建异常数组
                                int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //赋值
-                               float result=FloatingException.getRoundOffResultFloat(operator1);
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               Coprocessor1.updateRegisterFloat(operands[0], Coprocessor1.get32bitValue(operands[1]));
                            }
                        }));
 
@@ -2788,32 +2775,13 @@ public class InstructionSet {
                            {
                                //创建异常数组
                                int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //赋值
-                               double result=FloatingException.getRoundOffResultDouble(operator1);
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
-                               }
-                               Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               Coprocessor1.updateRegisterDouble(operands[0], Coprocessor1.get64bitValue(operands[1]));
                            }
                        }));
-//---------------------------------------FSEL----------------------------------------------//
+                //---------------------------------------FSEL----------------------------------------------//
+       //todo 标志寄存器？
        instructionList.add(
-               new BasicInstruction("fsel $f0,$f1,$f2,$t1",
+               new BasicInstruction("fsel $f0,$f1,$f2,t3",
                        "Conditional assignment: If the value of $t1 is equal to 0, the value of $f1 is written to $f0, otherwise the value of $f2 is written to $f0",
                        BasicInstructionFormat.FOUR_R_TYPE,
                        "000011010000 00 ddd ccccc bbbbb aaaaa",
@@ -2822,21 +2790,14 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
                                int[] operands = statement.getOperands();
-                               int fj = operands[1];
-                               int fk = operands[2];
-                               int ca = operands[3];
-                               if (ca == 0) {
-                                   Quadruple operator1 = new Quadruple(fj);
-                                   double result=FloatingException.getRoundOffResultDouble(operator1);
-                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               if (Coprocessor1.getCfRegister().getValue() == 0) {
+                                   Coprocessor1.updateRegisterDouble(operands[0], Coprocessor1.get64bitValue(operands[1]));
                                } else {
-                                   Quadruple operator2 = new Quadruple(fk);
-                                   double result=FloatingException.getRoundOffResultDouble(operator2);
-                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                                   Coprocessor1.updateRegisterDouble(operands[0], Coprocessor1.get64bitValue(operands[2]));
                                }
                            }
                        }));
-//---------------------------------------MOVGR2FR.W,MOVGR2FRH.W----------------------------------------------//
+                //---------------------------------------MOVGR2FR.W,MOVGR2FRH.W----------------------------------------------//
        instructionList.add(
                new BasicInstruction("movgr2fr.w $f0,$t1",
                        "Low 32bit assignment: The $t1 value is written into the low 32 bit of $f0, and the $f0 high 32 bit value is uncertain if the $f0 bit width is 64 bits",
@@ -2845,7 +2806,7 @@ public class InstructionSet {
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
-                               int rjValue = RegisterFile.getValue(operands[1]);
+                               long rjValue = RegisterFile.getValue(operands[1]);
                                //将rj的值的低32位写入到浮点寄存器fd中
                                Coprocessor1.updateRegisterDouble(operands[0], rjValue & 0xFFFFFFFF);
                            }
@@ -2859,11 +2820,11 @@ public class InstructionSet {
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
-                               int rjValue = RegisterFile.getValue(operands[1]);
+                               long rjValue = RegisterFile.getValue(operands[1]);
                                //从浮点寄存器fd获取低32位值
                                int fdLow = Coprocessor1.get32bitValue(operands[0]);
                                //将rj的值的高32位写入到浮点寄存器fd中
-                               int fdHigh = (rjValue & 0xFFFFFFFF) << 32 | (fdLow & 0xFFFFFFFF);
+                               long fdHigh = ((rjValue)<<32) + (fdLow & 0xFFFFFFFF);
                                Coprocessor1.updateRegisterDouble(operands[0], fdHigh);
                            }
                        }));
@@ -2897,9 +2858,10 @@ public class InstructionSet {
                                RegisterFile.updateRegister(operands[0], high32Bits);
                            }
                        }));
-//---------------------------------------MOVGR2FCSR,MOVFCSR2GR 待定---------------------------------------------//
+        //---------------------------------------MOVGR2FCSR,MOVFCSR2GR---------------------------------------------//
+        //todo 要修改token 以读取fcsr
        instructionList.add(
-               new BasicInstruction("movgr2fcsr $f0,$f1",
+               new BasicInstruction("movgr2fcsr $f0,$t1",
                        "Floating point control state register assignment: Set the 32-bit value of the register indicated by $f0 to $f1",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110000 bbbbb aaaaa",
@@ -2907,12 +2869,21 @@ public class InstructionSet {
                        {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
-
+                               int[] operands = statement.getOperands();
+                               if(operands[0]!=0){
+                                   Coprocessor0.updateRegister(operands[0],RegisterFile.getValue(operands[1]));
+                               }
+                               else{
+                                   Coprocessor0.updateRegister(1,RegisterFile.getValue(operands[1]));
+                                   Coprocessor0.updateRegister(2,RegisterFile.getValue(operands[1]));
+                                   Coprocessor0.updateRegister(3,RegisterFile.getValue(operands[1]));
+                               }
+                               RegisterFile.updateRegister(RegisterFile.getValue(operands[1]),1);
                            }
                        }));
 
        instructionList.add(
-               new BasicInstruction("movfcsr2gr $f0,$f1",
+               new BasicInstruction("movfcsr2gr $t0,$f1",
                        "floating point control status register does not exist: If the register indicated by $f1 does not exist, the result is uncertain",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110010 bbbbb aaaaa",
@@ -2920,10 +2891,12 @@ public class InstructionSet {
                        {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
-
+                               int[] operands = statement.getOperands();
+                               RegisterFile.updateRegister(operands[0],Coprocessor0.getValue(operands[1]));
                            }
                        }));
-//---------------------------------------MOVFR2CF,MOVCF2FR---------------------------------------------//
+            //---------------------------------------MOVFR2CF,MOVCF2FR---------------------------------------------//
+       //todo 标志寄存器？
        instructionList.add(
                new BasicInstruction("movfr2cf $t0,$f1",
                        "The lowest one bit assignment of the floating point register: Set the lowest bit value of the floating point register $f1 to $t0",
@@ -2951,7 +2924,7 @@ public class InstructionSet {
                                Coprocessor1.updateRegisterFloat(operands[0], updatedFdValue);
                            }
                        }));
-//---------------------------------------MOVGR2CF,MOVCF2GR---------------------------------------------//
+            //---------------------------------------MOVGR2CF,MOVCF2GR---------------------------------------------//
        instructionList.add(
                new BasicInstruction("movgr2cf $t0,$t1",
                        "The lowest one-bit assignment of the common register: Set the lowest bit value of the common register $t1 to $t0",
@@ -3066,7 +3039,7 @@ public class InstructionSet {
                                    }
                                     */
                                }
-                               try
+                               try//小端编址，高字节存放在低地址
                                {//高低位拼接
                                    Coprocessor1.updateRegisterDouble(operands[0],
                                            Globals.memory.getWord(
@@ -3111,14 +3084,15 @@ public class InstructionSet {
                                try {
                                    int memoryAddress = RegisterFile.getValue(operands[1]) + operands[2];
                                    long data = Coprocessor1.get64bitValue(operands[0]);
-                                   Globals.memory.setDoubleWord(memoryAddress, data);
+                                   Globals.memory.setWord(memoryAddress, (int)(data));
+                                   Globals.memory.setWord(memoryAddress+4,(int)(data>>32));
                                } catch (AddressErrorException e) {
                                    throw new ProcessingException(statement, e);
                                }
                            }
                        }));
 
-   }
+
 
        addPseudoInstructions();
 
@@ -3244,7 +3218,7 @@ public class InstructionSet {
     * Given an operator mnemonic, will return the corresponding Instruction
     * object(s)
     * from the instruction set. Uses straight linear search technique.
-    * 
+    *
     * @param name operator mnemonic (e.g. addi, sw,...)
     * @return list of corresponding Instruction object(s), or null if not found.
     */
@@ -3265,7 +3239,7 @@ public class InstructionSet {
     * Given a string, will return the Instruction object(s) from the instruction
     * set whose operator mnemonic prefix matches it. Case-insensitive. For example
     * "s" will match "sw", "sh", "sb", etc. Uses straight linear search technique.
-    * 
+    *
     * @param name a string
     * @return list of matching Instruction object(s), or null if none match.
     */
