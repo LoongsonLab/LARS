@@ -1045,11 +1045,11 @@ public class InstructionSet {
                                }
 
                                //进行运算
-                               operator2.subtract(operator1);
+                               operator1.subtract(operator2);
                                //运算后舍入
-                               float result=FloatingException.getRoundOffResultFloat(operator2);
+                               float result=FloatingException.getRoundOffResultFloat(operator1);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1091,11 +1091,11 @@ public class InstructionSet {
                                }
 
                                //进行运算
-                               operator2.subtract(operator1);
+                               operator1.subtract(operator2);
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultDouble(operator2);
+                               double result=FloatingException.getRoundOffResultDouble(operator1);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1229,11 +1229,11 @@ public class InstructionSet {
                                }
 
                                //进行运算
-                               operator2.divide(operator1);
+                               operator1.divide(operator2);
                                //运算后舍入
-                               float result=FloatingException.getRoundOffResultFloat(operator2);
+                               float result=FloatingException.getRoundOffResultFloat(operator1);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1276,11 +1276,11 @@ public class InstructionSet {
 
 
                                //进行运算
-                               operator2.divide(operator1);
+                               operator1.divide(operator2);
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultDouble(operator2);
+                               double result=FloatingException.getRoundOffResultDouble(operator1);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){

@@ -449,7 +449,8 @@ public class ProgramStatement {
       } else {
          result += blanks.substring(0, 16 - result.length()) + "0x" + Integer.toString(this.binaryStatement, 16);
       }
-      result += blanks.substring(0, 40 - result.length()) + ";  "; // this.source;
+
+      result += blanks.substring(0, 44 - result.length()) + ";  "; // this.source;
 
 
       if (operands != null) {
