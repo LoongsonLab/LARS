@@ -4334,6 +4334,321 @@ public class InstructionSet {
                            }
                        }));
 
+       instructionList.add(
+               new BasicInstruction("ftint.s.w $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011011000001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftint.d.w $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011011000010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result=(int) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0],result);
+                           }
+                       }));
+
+
+       //---------------------------------------FTINT{RM/RP/RZ/RNE}.W.{S/D}----------------------------------------------//
+       //向负无穷方向舍入
+       instructionList.add(
+               new BasicInstruction("ftintrm.w.s $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round towards negative infinity)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010000001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) Math.floor(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftintrm.w.d $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round towards negative infinity)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010000010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) Math.floor(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       //向正无穷方向舍入
+       instructionList.add(
+               new BasicInstruction("ftintrp.w.s $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round towards positive infinity)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010010001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) Math.ceil(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftintrp.w.d $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round towards positive infinity)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010010010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) Math.ceil(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       //向零方向舍入
+       instructionList.add(
+               new BasicInstruction("ftintrz.w.s $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round towards zero)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010100001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftintrz.w.d $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round towards zero)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010100010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       //向最近的偶数方向舍入
+       instructionList.add(
+               new BasicInstruction("ftintrne.w.s $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round to the nearest even)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010110001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= InstructionSet.roundToNearestEven(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftintrne.w.d $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round to the nearest even)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010110010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= InstructionSet.roundToNearestEven(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+
         //---------------------------------------浮点搬运指令----------------------------------------------//
        //---------------------------------------FMOV.{S/D}----------------------------------------------//
        instructionList.add(
@@ -4638,259 +4953,6 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                Coprocessor1.updateRegisterFloat(operands[0],result);
-                           }
-                       }));
-
-       //---------------------------------------FTINT{RM/RP/RZ/RNE}.W.{S/D}----------------------------------------------//
-       //向负无穷方向舍入
-       instructionList.add(
-               new BasicInstruction("ftintrm.w.s $f0,$f1",
-                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round towards negative infinity)",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011010000001 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result= (int) Math.floor(src1);
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], result);
-                           }
-                       }));
-
-       instructionList.add(
-               new BasicInstruction("ftintrm.w.d $f0,$f1",
-                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round towards negative infinity)",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011010000010 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result= (int) Math.floor(src1);
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], result);
-                           }
-                       }));
-
-       //向正无穷方向舍入
-       instructionList.add(
-               new BasicInstruction("ftintrp.w.s $f0,$f1",
-                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round towards positive infinity)",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011010010001 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result= (int) Math.ceil(src1);
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], result);
-                           }
-                       }));
-
-       instructionList.add(
-               new BasicInstruction("ftintrp.w.d $f0,$f1",
-                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round towards positive infinity)",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011010010010 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result= (int) Math.ceil(src1);
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], result);
-                           }
-                       }));
-
-       //向零方向舍入
-       instructionList.add(
-               new BasicInstruction("ftintrz.w.s $f0,$f1",
-                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round towards zero)",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011010100001 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result= (int) src1;
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], result);
-                           }
-                       }));
-
-       instructionList.add(
-               new BasicInstruction("ftintrz.w.d $f0,$f1",
-                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round towards zero)",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011010100010 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result= (int) src1;
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], result);
-                           }
-                       }));
-
-       //向最近的偶数方向舍入
-       instructionList.add(
-               new BasicInstruction("ftintrne.w.s $f0,$f1",
-                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round to the nearest even)",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011010110001 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result= InstructionSet.roundToNearestEven(src1);
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], result);
-                           }
-                       }));
-
-       instructionList.add(
-               new BasicInstruction("ftintrne.w.d $f0,$f1",
-                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round to the nearest even)",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011010110010 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result= InstructionSet.roundToNearestEven(src1);
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], result);
                            }
                        }));
 
