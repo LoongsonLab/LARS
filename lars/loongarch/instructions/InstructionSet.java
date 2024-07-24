@@ -2631,54 +2631,1644 @@ public class InstructionSet {
 
        //---------------------------------------FCMP.cond.{S/D}----------------------------------------------//
        //该指令可能需要在token阶段额外处理
+       //CAF 0x0
        instructionList.add(
-               new BasicInstruction("fcmp.caf.s -1000,$f1,$f2",
-                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : Set Coprocessor 1 condition flag specified by immediate to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000100000 ccccc bbbbb 00 aa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                                Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               Quadruple operator1 = new Quadruple(src1);
+                               Quadruple operator2 = new Quadruple(src2);
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //判断比较结果
+                               Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
                            }
                        }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : Set Coprocessor 1 condition flag specified by immediate to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001000000 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               Quadruple operator1 = new Quadruple(src1);
+                               Quadruple operator2 = new Quadruple(src2);
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //判断比较结果
+                               Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                           }
+                       }));
+
+       //CUN 0x8
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000101000 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001001000 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //CEQ 0x4
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000100100 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1==src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001000100 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1==src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //CEQ 0xC
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is equal or incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000101100 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1==src2 || FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is equal or incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001001100 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1==src2 || FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //CLT 0x2
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000100010 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1<src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001000010 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1<src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //CULT 0xA
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000101010 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1<src2 || FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001001010 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp =true;
+                               }
+                               //进行判断
+                               if(src1<src2 || FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //CLE 0x6
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001000110 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1<=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001000110 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1<=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //CULE 0xE
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000101110 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1<=src2 || FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001001110 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1<=src2 || FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //CNE 0x10
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000110000 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1!=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001010000 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1!=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //COR 0x14
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000110100 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=true;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=false;
+                               }
+                               //进行判断
+                               if(FloatingException.isContainQNaN(src1,src2)){
+                                   temp=false;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001010100 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=true;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=false;
+                               }
+                               //进行判断
+                               if(FloatingException.isContainQNaN(src1,src2)){
+                                   temp=false;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //CUNE 0x18
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is incomparable or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000111000 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1!=src2 || FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is comparable or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001011000 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1!=src2 || FloatingException.isContainQNaN(src1,src2)){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SAF 0x1
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : Set Coprocessor 1 condition flag specified by immediate to alse",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000100001 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : Set Coprocessor 1 condition flag specified by immediate to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001000001 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                           }
+                       }));
+
+       //SUN 0x9
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000101001 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001001001 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SEQ 0x5
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000100101 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1==src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001000101 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1==src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SUEQ 0xD
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is incomparable or equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000101101 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1==src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is incomparable or equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001001101 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1==src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SLT 0x3
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000100011 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1<src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001000011 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1<src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SULT 0xB
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000101011 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1<src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001001011 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1<src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SLE 0x7
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000100111 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1<=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001000111 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1<=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SULE 0xF
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000101111 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1<=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001001111 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1<=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SNE 0x11
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is not equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000110001 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1!=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is not equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001010001 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //进行判断
+                               if(src1!=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SOR 0x15
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000110101 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=true;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=false;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001010101 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=true;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=false;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
+       //SUNE 0x19
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+                       "Floating point comparison single precision : If $f1 is incomparable to or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100000111001 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1!=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+                       "Floating point comparison double precision : If $f1 is incomparable to or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
+                       BasicInstructionFormat.FLOAT_COMPARE_TYPE,
+                       "00001100001011001 ccccc bbbbb 00 aa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               boolean temp=false;
+                               //发信异常检测和静默异常检测
+                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
+                               }
+                               //进行判断
+                               if(src1!=src2){
+                                   temp=true;
+                               }
+                               //异常判断
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                               }
+                               //写回
+                               if(temp){
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               }
+                           }
+                       }));
+
 
        //---------------------------------------FCVT.S.D / FCVT.D.S----------------------------------------------//
        instructionList.add(
                new BasicInstruction("fcvt.s.d $f0,$f1",
-                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       "Floating point transformation single precision : Set $f0 to single-precision floating point value of $f1",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100011001000110 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
+                       new SimulationCode() {
+                            public void simulate(ProgramStatement statement) throws ProcessingException {
+                            int[] operands = statement.getOperands();
+                            ArrayList<Integer> exception = new ArrayList<>();
+                            double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                            Quadruple operator1 = new Quadruple(src1);
+                            //非法操作异常
+                                if (FloatingException.isSNaN(src1)) {
+                                    exception.add(FloatingException.INVALID_OPERATION);
+                                }
+                                //运算后舍入
+                                float result = (float) src1;
+                                //获取例外列表
+                                exception.addAll(FloatingException.getExceptionList(new Quadruple(result), operator1));
+                                //送入异常判断
+                                int ex = FloatingException.isFloatingTrapIn(exception);
+                                if (ex != -1) {
+                                    throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
+                                }
+                                Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                            }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("fcvt.d.s $f0,$f1",
+                       "Floating point transformation double precision : Set $f0 to double-precision floating point value of $f1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011001001001 bbbbb aaaaa",
+                       new SimulationCode() {
+                           public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get32bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1 = new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if (FloatingException.isSNaN(src1)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
-                               float result=(float) src1;
+                               double result = src1;
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result), operator1));
                                //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               int ex = FloatingException.isFloatingTrapIn(exception);
+                               if (ex != -1) {
+                                   throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
                            }
                        }));
+
 
        //---------------------------------------FFINT.{S/D}.W / FTINT.W.{S/D}----------------------------------------------//
        instructionList.add(
                new BasicInstruction("ffint.s.w $f0,$f1",
-                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+                       "Floating point transformation from integer : Set $f0 to single-precision floating point value of $f1",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100011101000100 bbbbb aaaaa",
                        new SimulationCode()
@@ -2706,28 +4296,25 @@ public class InstructionSet {
                            }
                        }));
 
-       //---------------------------------------FTINT{RM/RP/RZ/RNE}.W.{S/D}----------------------------------------------//
-       //定点数？
-/*       instructionList.add(
-               new BasicInstruction("ftintrm.w.s $f0,$f1",
-                       "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3",
+       instructionList.add(
+               new BasicInstruction("ffint.d.w $f0,$f1",
+                       "Floating point transformation from integer : Set $f0 to double-precision floating point value of $f1",
                        BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011001000110 bbbbb aaaaa",
+                       "0000000100011101001000 bbbbb aaaaa",
                        new SimulationCode()
                        {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get32bitValue(operands[1]));
+                               int src1=Coprocessor1.get32bitValue(operands[1]);
                                Quadruple operator1=new Quadruple(src1);
-
                                //非法操作异常
                                if(FloatingException.isSNaN(src1)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
-                               float result=(float) src1;
+                               double result=(double) src1;
                                //获取例外列表
                                exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
                                //送入异常判断
@@ -2735,11 +4322,325 @@ public class InstructionSet {
                                if(ex!=-1){
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
                            }
-                       }));*/
-       //---------------------------------------FTINT{RM/RP/RZ/RNE}.W.{S/D}----------------------------------------------//
+                       }));
 
+       instructionList.add(
+               new BasicInstruction("ftint.s.w $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011011000001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftint.d.w $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011011000010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result=(int) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0],result);
+                           }
+                       }));
+
+       //---------------------------------------FTINT{RM/RP/RZ/RNE}.W.{S/D}----------------------------------------------//
+       //向负无穷方向舍入
+       instructionList.add(
+               new BasicInstruction("ftintrm.w.s $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round towards negative infinity)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010000001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) Math.floor(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftintrm.w.d $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round towards negative infinity)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010000010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) Math.floor(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       //向正无穷方向舍入
+       instructionList.add(
+               new BasicInstruction("ftintrp.w.s $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round towards positive infinity)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010010001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) Math.ceil(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftintrp.w.d $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round towards positive infinity)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010010010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) Math.ceil(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       //向零方向舍入
+       instructionList.add(
+               new BasicInstruction("ftintrz.w.s $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round towards zero)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010100001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftintrz.w.d $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round towards zero)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010100010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= (int) src1;
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       //向最近的偶数方向舍入
+       instructionList.add(
+               new BasicInstruction("ftintrne.w.s $f0,$f1",
+                       "Floating point transformation from single precision : Set $f0 to integer value of $f1 (round to the nearest even)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010110001 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= InstructionSet.roundToNearestEven(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+       instructionList.add(
+               new BasicInstruction("ftintrne.w.d $f0,$f1",
+                       "Floating point transformation from double precision : Set $f0 to integer value of $f1 (round to the nearest even)",
+                       BasicInstructionFormat.TWO_R_TYPE,
+                       "0000000100011010110010 bbbbb aaaaa",
+                       new SimulationCode()
+                       {
+                           public void simulate(ProgramStatement statement) throws ProcessingException
+                           {
+                               int[] operands = statement.getOperands();
+                               ArrayList<Integer> exception = new ArrayList<>();
+                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               Quadruple operator1=new Quadruple(src1);
+
+                               //非法操作异常
+                               if(FloatingException.isSNaN(src1)){
+                                   exception.add(FloatingException.INVALID_OPERATION);
+                               }
+                               //运算后舍入
+                               int result= InstructionSet.roundToNearestEven(src1);
+                               //获取例外列表
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               //送入异常判断
+                               int ex=FloatingException.isFloatingTrapIn(exception);
+                               if(ex!=-1){
+                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
+                               }
+                               Coprocessor1.updateRegisterFloat(operands[0], result);
+                           }
+                       }));
+
+
+       //-----------------------------------------------------------------------------------------------------//
        instructionList.add(
                new BasicInstruction("fld.s $f1,$t2,-1000",
                        "Load word into Coprocessor 1 (FPU) : Set $f1 to 32-bit value from effective memory word address",
@@ -3089,4 +4990,33 @@ public class InstructionSet {
          return (BasicInstruction) matchMap.get(match);
       }
    }
+
+    /**
+     * Function to round to the nearest even.
+     * @param value a single-precision floating-point number.
+     * @return inValue, which is rounded to the nearest even number from a single-precision floating-point number.
+     */
+    public static int roundToNearestEven(float value) {
+        int intValue = (int) Math.round(value);
+        float fraction = value - (float) intValue;
+        if (fraction == 0.5f || fraction == -0.5f) {
+            return intValue % 2 == 0 ? intValue : intValue - 1;
+        }
+        return intValue;
+    }
+
+    /**
+     * Function to round to the nearest even.
+     * @param value a double-precision floating-point number.
+     * @return inValue, which is rounded to the nearest even number from a double-precision floating-point number.
+     */
+    public static int roundToNearestEven(double value) {
+        long longValue = Math.round(value);
+        double fraction = value - (double) longValue;
+        if (fraction == 0.5 || fraction == -0.5) {
+            return (int) (longValue % 2 == 0 ? longValue : longValue - 1);
+        }
+        return (int) longValue;
+    }
+
 }
