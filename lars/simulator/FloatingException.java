@@ -628,7 +628,7 @@ public class FloatingException {
         }
         else{
             //如果是规格化正数
-            if(!isUnderflowDouble(intermediateResult)){
+            if(!isUnderflowFloat(intermediateResult)){
                 return result+Float.intBitsToFloat(getRoundUpNumFloat(result));
             }
             else{
