@@ -2641,7 +2641,7 @@ public class InstructionSet {
        //该指令可能需要在token阶段额外处理
        //CAF 0x0
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.caf.s 1,$f1,$f2",
                        "Floating point comparison single precision : Set Coprocessor 1 condition flag specified by immediate to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000100000 ccccc bbbbb 00 aa",
@@ -2668,7 +2668,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.caf.d 1,$f1,$f2",
                        "Floating point comparison double precision : Set Coprocessor 1 condition flag specified by immediate to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001000000 ccccc bbbbb 00 aa",
@@ -2696,7 +2696,7 @@ public class InstructionSet {
 
        //CUN 0x8
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cun.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000101000 ccccc bbbbb 00 aa",
@@ -2733,7 +2733,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cun.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001001000 ccccc bbbbb 00 aa",
@@ -2769,7 +2769,7 @@ public class InstructionSet {
 
        //CEQ 0x4
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.ceq.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000100100 ccccc bbbbb 00 aa",
@@ -2805,7 +2805,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.ceq.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001000100 ccccc bbbbb 00 aa",
@@ -2839,9 +2839,9 @@ public class InstructionSet {
                            }
                        }));
 
-       //CEQ 0xC
+       //CUEQ 0xC
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cueq.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal or incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000101100 ccccc bbbbb 00 aa",
@@ -2878,7 +2878,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cueq.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal or incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001001100 ccccc bbbbb 00 aa",
@@ -2915,7 +2915,7 @@ public class InstructionSet {
 
        //CLT 0x2
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.clt.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000100010 ccccc bbbbb 00 aa",
@@ -2951,7 +2951,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.clt.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001000010 ccccc bbbbb 00 aa",
@@ -2987,7 +2987,7 @@ public class InstructionSet {
 
        //CULT 0xA
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cult.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000101010 ccccc bbbbb 00 aa",
@@ -3024,7 +3024,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cult.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001001010 ccccc bbbbb 00 aa",
@@ -3061,7 +3061,7 @@ public class InstructionSet {
 
        //CLE 0x6
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cle.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001000110 ccccc bbbbb 00 aa",
@@ -3097,7 +3097,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cle.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001000110 ccccc bbbbb 00 aa",
@@ -3133,7 +3133,7 @@ public class InstructionSet {
 
        //CULE 0xE
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cule.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000101110 ccccc bbbbb 00 aa",
@@ -3170,7 +3170,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cule.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001001110 ccccc bbbbb 00 aa",
@@ -3207,7 +3207,7 @@ public class InstructionSet {
 
        //CNE 0x10
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cne.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000110000 ccccc bbbbb 00 aa",
@@ -3243,7 +3243,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cne.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001010000 ccccc bbbbb 00 aa",
@@ -3279,7 +3279,7 @@ public class InstructionSet {
 
        //COR 0x14
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cor.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000110100 ccccc bbbbb 00 aa",
@@ -3316,7 +3316,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cor.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001010100 ccccc bbbbb 00 aa",
@@ -3353,7 +3353,7 @@ public class InstructionSet {
 
        //CUNE 0x18
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cune.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000111000 ccccc bbbbb 00 aa",
@@ -3390,7 +3390,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cune.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is comparable or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001011000 ccccc bbbbb 00 aa",
@@ -3427,7 +3427,7 @@ public class InstructionSet {
 
        //SAF 0x1
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.saf.s 1,$f1,$f2",
                        "Floating point comparison single precision : Set Coprocessor 1 condition flag specified by immediate to alse",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000100001 ccccc bbbbb 00 aa",
@@ -3453,7 +3453,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.saf.d 1,$f1,$f2",
                        "Floating point comparison double precision : Set Coprocessor 1 condition flag specified by immediate to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001000001 ccccc bbbbb 00 aa",
@@ -3480,7 +3480,7 @@ public class InstructionSet {
 
        //SUN 0x9
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sun.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000101001 ccccc bbbbb 00 aa",
@@ -3514,7 +3514,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sun.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001001001 ccccc bbbbb 00 aa",
@@ -3548,7 +3548,7 @@ public class InstructionSet {
 
        //SEQ 0x5
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.seq.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000100101 ccccc bbbbb 00 aa",
@@ -3585,7 +3585,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.seq.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001000101 ccccc bbbbb 00 aa",
@@ -3622,7 +3622,7 @@ public class InstructionSet {
 
        //SUEQ 0xD
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sueq.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable or equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000101101 ccccc bbbbb 00 aa",
@@ -3660,7 +3660,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sueq.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable or equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001001101 ccccc bbbbb 00 aa",
@@ -3698,7 +3698,7 @@ public class InstructionSet {
 
        //SLT 0x3
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.slt.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000100011 ccccc bbbbb 00 aa",
@@ -3735,7 +3735,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.slt.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001000011 ccccc bbbbb 00 aa",
@@ -3772,7 +3772,7 @@ public class InstructionSet {
 
        //SULT 0xB
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sult.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000101011 ccccc bbbbb 00 aa",
@@ -3810,7 +3810,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sult.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001001011 ccccc bbbbb 00 aa",
@@ -3848,7 +3848,7 @@ public class InstructionSet {
 
        //SLE 0x7
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sle.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000100111 ccccc bbbbb 00 aa",
@@ -3885,7 +3885,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sle.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001000111 ccccc bbbbb 00 aa",
@@ -3922,7 +3922,7 @@ public class InstructionSet {
 
        //SULE 0xF
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sule.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000101111 ccccc bbbbb 00 aa",
@@ -3960,7 +3960,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sule.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001001111 ccccc bbbbb 00 aa",
@@ -3998,7 +3998,7 @@ public class InstructionSet {
 
        //SNE 0x11
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sne.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is not equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000110001 ccccc bbbbb 00 aa",
@@ -4035,7 +4035,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sne.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is not equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001010001 ccccc bbbbb 00 aa",
@@ -4072,7 +4072,7 @@ public class InstructionSet {
 
        //SOR 0x15
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sor.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000110101 ccccc bbbbb 00 aa",
@@ -4106,7 +4106,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sor.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001010101 ccccc bbbbb 00 aa",
@@ -4140,7 +4140,7 @@ public class InstructionSet {
 
        //SUNE 0x19
        instructionList.add(
-               new BasicInstruction("fcmp.cond.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sune.s 1,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100000111001 ccccc bbbbb 00 aa",
@@ -4178,7 +4178,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cond.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sune.d 1,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
                        "00001100001011001 ccccc bbbbb 00 aa",
