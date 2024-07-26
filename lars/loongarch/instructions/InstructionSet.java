@@ -2638,7 +2638,9 @@ public class InstructionSet {
 
 
        //---------------------------------------FCMP.cond.{S/D}----------------------------------------------//
-       //该指令可能需要在token阶段额外处理
+       //对于Quite相关的指令，会对SNan报异常
+       //对于Sign相关的指令，会对QNan报异常
+       //但是陷入与否也是取决于使能与否
        //CAF 0x0
        instructionList.add(
                new BasicInstruction("fcmp.caf.s 1,$f1,$f2",
@@ -2663,7 +2665,7 @@ public class InstructionSet {
                                    throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
                                }
                                //判断比较结果
-                               Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               Coprocessor1.clearConditionFlag(operands[0]);
                            }
                        }));
 
@@ -2690,7 +2692,7 @@ public class InstructionSet {
                                    throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
                                }
                                //判断比较结果
-                               Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               Coprocessor1.clearConditionFlag(operands[0]);
                            }
                        }));
 
@@ -2723,11 +2725,12 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
+
 
                            }
                        }));
@@ -2747,6 +2750,7 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
+                                   temp=true;
                                }
                                //进行判断
                                if(FloatingException.isContainQNaN(src1,src2)){
@@ -2759,10 +2763,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -2785,7 +2789,7 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
-                               if(src1==src2){
+                               if(!Float.isNaN(src1)&&!Float.isNaN(src2)&&src1==src2){
                                    temp=true;
                                }
                                //异常判断
@@ -2795,10 +2799,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -2821,7 +2825,7 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
-                               if(src1==src2){
+                               if(!Double.isNaN(src1)&&!Double.isNaN(src2)&&src1==src2){
                                    temp=true;
                                }
                                //异常判断
@@ -2831,10 +2835,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -2858,7 +2862,7 @@ public class InstructionSet {
                                    temp=true;
                                }
                                //进行判断
-                               if(src1==src2 || FloatingException.isContainQNaN(src1,src2)){
+                               else if( FloatingException.isContainQNaN(src1,src2)||src1==src2 ){
                                    temp=true;
                                }
                                //异常判断
@@ -2868,10 +2872,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -2895,7 +2899,7 @@ public class InstructionSet {
                                    temp=true;
                                }
                                //进行判断
-                               if(src1==src2 || FloatingException.isContainQNaN(src1,src2)){
+                               else if(FloatingException.isContainQNaN(src1,src2) || src1==src2 ){
                                    temp=true;
                                }
                                //异常判断
@@ -2905,10 +2909,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -2931,7 +2935,7 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
-                               if(src1<src2){
+                               if(!Float.isNaN(src1)&&!Float.isNaN(src2)&&src1<src2){
                                    temp=true;
                                }
                                //异常判断
@@ -2941,10 +2945,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -2967,7 +2971,7 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
-                               if(src1<src2){
+                               if(!Double.isNaN(src1)&&!Double.isNaN(src2)&&src1<src2){
                                    temp=true;
                                }
                                //异常判断
@@ -2977,10 +2981,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3004,7 +3008,7 @@ public class InstructionSet {
                                    temp=true;
                                }
                                //进行判断
-                               if(src1<src2 || FloatingException.isContainQNaN(src1,src2)){
+                               else if(FloatingException.isContainQNaN(src1,src2)||src1<src2){
                                    temp=true;
                                }
                                //异常判断
@@ -3014,10 +3018,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3041,7 +3045,7 @@ public class InstructionSet {
                                    temp =true;
                                }
                                //进行判断
-                               if(src1<src2 || FloatingException.isContainQNaN(src1,src2)){
+                               else if(FloatingException.isContainQNaN(src1,src2)||src1<src2 ){
                                    temp=true;
                                }
                                //异常判断
@@ -3051,10 +3055,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3077,7 +3081,7 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
-                               if(src1<=src2){
+                               if(!Float.isNaN(src1)&&!Float.isNaN(src2)&&src1<=src2){
                                    temp=true;
                                }
                                //异常判断
@@ -3087,10 +3091,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3113,7 +3117,7 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
-                               if(src1<=src2){
+                               if(!Double.isNaN(src1)&&!Double.isNaN(src2)&&src1<=src2){
                                    temp=true;
                                }
                                //异常判断
@@ -3123,10 +3127,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3150,7 +3154,7 @@ public class InstructionSet {
                                    temp=true;
                                }
                                //进行判断
-                               if(src1<=src2 || FloatingException.isContainQNaN(src1,src2)){
+                               else if( FloatingException.isContainQNaN(src1,src2)||src1<=src2){
                                    temp=true;
                                }
                                //异常判断
@@ -3160,10 +3164,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3187,7 +3191,7 @@ public class InstructionSet {
                                    temp=true;
                                }
                                //进行判断
-                               if(src1<=src2 || FloatingException.isContainQNaN(src1,src2)){
+                               else if( FloatingException.isContainQNaN(src1,src2)||src1<=src2){
                                    temp=true;
                                }
                                //异常判断
@@ -3197,10 +3201,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3233,10 +3237,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3269,10 +3273,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3306,10 +3310,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3343,10 +3347,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3380,10 +3384,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3417,10 +3421,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3438,8 +3442,7 @@ public class InstructionSet {
                                float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
                                float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //异常判断
@@ -3464,8 +3467,7 @@ public class InstructionSet {
                                double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
                                double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //异常判断
@@ -3494,7 +3496,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //异常判断
@@ -3504,10 +3508,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3528,7 +3532,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //异常判断
@@ -3538,10 +3544,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3560,8 +3566,7 @@ public class InstructionSet {
                                float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3575,10 +3580,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3597,8 +3602,7 @@ public class InstructionSet {
                                double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3612,10 +3616,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3636,7 +3640,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //进行判断
@@ -3650,10 +3656,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3674,7 +3680,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //进行判断
@@ -3688,10 +3696,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3710,8 +3718,7 @@ public class InstructionSet {
                                float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3725,10 +3732,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3747,8 +3754,7 @@ public class InstructionSet {
                                double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3762,10 +3768,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3786,7 +3792,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //进行判断
@@ -3800,10 +3808,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3824,7 +3832,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //进行判断
@@ -3838,10 +3848,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3860,8 +3870,7 @@ public class InstructionSet {
                                float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3875,10 +3884,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3897,8 +3906,7 @@ public class InstructionSet {
                                double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3912,10 +3920,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -3936,7 +3944,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //进行判断
@@ -3950,10 +3960,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -3974,7 +3984,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //进行判断
@@ -3988,10 +4000,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -4010,8 +4022,7 @@ public class InstructionSet {
                                float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -4025,10 +4036,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -4047,8 +4058,7 @@ public class InstructionSet {
                                double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1,src2)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -4062,10 +4072,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -4096,10 +4106,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -4130,10 +4140,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
@@ -4154,7 +4164,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //进行判断
@@ -4168,10 +4180,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
 
                            }
@@ -4192,7 +4204,9 @@ public class InstructionSet {
                                //发信异常检测和静默异常检测
                                if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
                                        ||FloatingException.isContainQNaN(src1,src2)) {
-                                   exception.add(FloatingException.INVALID_OPERATION);
+                                   if(FloatingException.isContainQNaN(src1,src2)){
+                                       exception.add(FloatingException.INVALID_OPERATION);
+                                   }
                                    temp=true;
                                }
                                //进行判断
@@ -4206,10 +4220,10 @@ public class InstructionSet {
                                }
                                //写回
                                if(temp){
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,1);
+                                   Coprocessor1.setConditionFlag(operands[0]);
                                }
                                else{
-                                   Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                                   Coprocessor1.clearConditionFlag(operands[0]);
                                }
                            }
                        }));
