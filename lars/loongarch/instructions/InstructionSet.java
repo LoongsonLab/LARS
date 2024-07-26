@@ -4694,9 +4694,8 @@ public class InstructionSet {
                            }
                        }));
                 //---------------------------------------FSEL----------------------------------------------//
-       //todo 标志寄存器？
        instructionList.add(
-               new BasicInstruction("fsel $f0,$f1,$f2,t3",
+               new BasicInstruction("fsel $f0,$f1,$f2,1",
                        "Conditional assignment: If the value of $t1 is equal to 0, the value of $f1 is written to $f0, otherwise the value of $f2 is written to $f0",
                        BasicInstructionFormat.FOUR_R_TYPE,
                        "000011010000 00 ddd ccccc bbbbb aaaaa",
@@ -4705,7 +4704,7 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
                                int[] operands = statement.getOperands();
-                               if (Coprocessor1.getCfRegister().getValue() == 0) {
+                               if (Coprocessor1.getConditionFlag(operands[3])== 0) {
                                    Coprocessor1.updateRegisterDouble(operands[0], Coprocessor1.get64bitValue(operands[1]));
                                } else {
                                    Coprocessor1.updateRegisterDouble(operands[0], Coprocessor1.get64bitValue(operands[2]));
@@ -4774,9 +4773,8 @@ public class InstructionSet {
                            }
                        }));
         //---------------------------------------MOVGR2FCSR,MOVFCSR2GR---------------------------------------------//
-        //todo 要修改token 以读取fcsr
        instructionList.add(
-               new BasicInstruction("movgr2fcsr $f0,$t1",
+               new BasicInstruction("movgr2fcsr 1,$t1",
                        "Floating point control state register assignment: Set the 32-bit value of the register indicated by $f0 to $f1",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110000 bbbbb aaaaa",
@@ -4798,7 +4796,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("movfcsr2gr $t0,$f1",
+               new BasicInstruction("movfcsr2gr $t0,1",
                        "floating point control status register does not exist: If the register indicated by $f1 does not exist, the result is uncertain",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110010 bbbbb aaaaa",
@@ -4811,9 +4809,8 @@ public class InstructionSet {
                            }
                        }));
             //---------------------------------------MOVFR2CF,MOVCF2FR---------------------------------------------//
-       //todo 标志寄存器？
        instructionList.add(
-               new BasicInstruction("movfr2cf $t0,$f1",
+               new BasicInstruction("movfr2cf 1,$f1",
                        "The lowest one bit assignment of the floating point register: Set the lowest bit value of the floating point register $f1 to $t0",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110100 bbbbb 00 aaa",
@@ -4826,7 +4823,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("movcf2fr $f0,$t1",
+               new BasicInstruction("movcf2fr 1,$t1",
                        "The lowest one-bit assignment of the condition flag register: Set the value of the floating-point register $t1 to the lowest bit of $f0",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110101 00 bbb aaaaa",
@@ -4872,7 +4869,7 @@ public class InstructionSet {
        //---------------------------------------浮点分支指令----------------------------------------------//
 //---------------------------------------BCEQZ,BCNEZ---------------------------------------------//
        instructionList.add(
-               new BasicInstruction("bceqz $t1,label",
+               new BasicInstruction("bceqz 1,label",
                        ": Equals to 0 to branch to the target address: Set $t1 to Program Counter (return address) then jump to statement at the address of the immediate number plus register ",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "010010 bbbbb bbbbb bbbbb b 00 aaa bbbbb",
@@ -4890,7 +4887,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("bcnez $t1,label",
+               new BasicInstruction("bcnez 1,label",
                        ": Not equals to 0 to branch to the target address: Set $t1 to Program Counter (return address) then jump to statement at the address of the immediate number plus register",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "010010 bbbbb bbbbb bbbbb b 01 aaa bbbbb",

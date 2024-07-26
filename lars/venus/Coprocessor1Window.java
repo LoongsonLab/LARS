@@ -128,7 +128,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public Object[][] setupWindow(){
          registers = Coprocessor1.getRegisters();
          this.highlighting = false;
-         tableData = new Object[registers.length+1][3];
+         tableData = new Object[registers.length][3];
          for(int i=0; i< registers.length; i++){
             tableData[i][0]= registers[i].getName();
             //这里后面要更改
@@ -145,8 +145,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                tableData[i][2] = "";
             }*/
          }
-         tableData[registers.length][0]=Coprocessor1.getCfRegister().getName();
-         tableData[registers.length][1]=Coprocessor1.getCfRegister().getValue();
+         //tableData[registers.length][0]=Coprocessor1.getCfRegister().getName();
+         //tableData[registers.length][1]=Coprocessor1.getCfRegister().getValue();
          return tableData;
       }
       
