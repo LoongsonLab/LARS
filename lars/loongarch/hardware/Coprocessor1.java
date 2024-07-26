@@ -222,7 +222,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public static float getFloatFromRegister(String reg) {
          return getFloatFromRegister(getRegisterNumber(reg));
       }
-   
+
    
    	/**
    	  *  Gets the 32-bit int bit pattern stored in the given FPU register.
@@ -378,6 +378,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          } 
          return j;     
       }
+
+	  public static int getFCCRegisterNumber(String n){
+		   return n.charAt(4)-'0';
+	  }
       
    	/**
    	  *  For returning the set of registers.
@@ -416,6 +420,19 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
          return reg;
       }
+
+	  public static int getFCCRegister(String rName){
+		   int reg=-1;//$fcc0
+		   if(rName.charAt(0)=='$'&&rName.length()>=4&& rName.startsWith("fcc", 1)){
+			   try{
+				   reg=getConditionFlag(reg);
+			   }
+			   catch (Exception e){
+				   reg=-1;
+			   }
+		   }
+		   return reg;
+	  }
    
    	
    	/**

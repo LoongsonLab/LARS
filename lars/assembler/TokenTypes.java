@@ -55,7 +55,8 @@ public final class TokenTypes {
    public static final TokenTypes REGISTER_NAME = new TokenTypes("REGISTER_NAME"); // mnemonic
    public static final TokenTypes REGISTER_NUMBER = new TokenTypes("REGISTER_NUMBER");
    public static final TokenTypes FP_REGISTER_NAME = new TokenTypes("FP_REGISTER_NAME");
-
+   public static final TokenTypes FCC_REGISTER_NAME = new TokenTypes("FCC_REGISTER_NAME");
+   public static final TokenTypes FCSR_REGISTER_NAME = new TokenTypes("FCSR_REGISTER_NAME");
    public static final TokenTypes IDENTIFIER = new TokenTypes("IDENTIFIER",DataTypes.MIN_HALF_VALUE,DataTypes.MAX_HALF_VALUE);
 
    public static final TokenTypes LEFT_PAREN = new TokenTypes("LEFT_PAREN");
@@ -78,6 +79,7 @@ public final class TokenTypes {
    public static final TokenTypes INTEGER_26 = new TokenTypes("INTEGER_26", DataTypes.MIN_26BIT_VALUE,DataTypes.MAX_26BIT_VALUE);
    public static final TokenTypes INTEGER_26U = new TokenTypes("INTEGER_26U", DataTypes.ZERO,DataTypes.MAX_U26BIT_VALUE);
    public static final TokenTypes INTEGER_32 = new TokenTypes("INTEGER_32", DataTypes.MIN_WORD_VALUE,DataTypes.MAX_WORD_VALUE);
+
 
    public static final TokenTypes REAL_NUMBER = new TokenTypes("REAL_NUMBER");
    public static final TokenTypes QUOTED_STRING = new TokenTypes("QUOTED_STRING");
@@ -180,6 +182,13 @@ public final class TokenTypes {
       if (freg != null)
          return TokenTypes.FP_REGISTER_NAME;
 
+      int fccreg=Coprocessor1.getFCCRegister(value);
+      if(fccreg!=-1)
+         return TokenTypes.FCC_REGISTER_NAME;
+
+      reg=Coprocessor0.getRegister(value);
+      if(reg!=null)
+         return TokenTypes.FCSR_REGISTER_NAME;
       // See if it is an immediate (constant) integer value
       // Classify based on # bits needed to represent in binary
       // This is needed because most immediate operands limited to 16 bits

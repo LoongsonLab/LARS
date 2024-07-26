@@ -218,7 +218,34 @@ public class ProgramStatement {
                return;
             }
             this.operands[this.numOperands++] = registerNumber;
-         } else if (tokenType == TokenTypes.IDENTIFIER) {
+         }else if(tokenType==TokenTypes.FCC_REGISTER_NAME){
+            registerNumber = Coprocessor1.getFCCRegisterNumber(tokenValue);
+            basicStatementElement = "$fcc" + registerNumber;
+            basic += basicStatementElement;
+            basicStatementList.addString(basicStatementElement);
+            if (registerNumber < 0) {
+               // should never happen; should be caught before now...
+               errors.add(new ErrorMessage(this.sourceLoongArchprogram, token.getSourceLine(), token.getStartPos(),
+                       "invalid FCC register name"));
+               return;
+            }
+            this.operands[this.numOperands++] = registerNumber;
+         }else if(tokenType==TokenTypes.FCSR_REGISTER_NAME){
+            registerNumber = Coprocessor0.getNumber(tokenValue);
+            basicStatementElement = "$fcsr" + registerNumber;
+            basic += basicStatementElement;
+            basicStatementList.addString(basicStatementElement);
+            if (registerNumber < 0) {
+               // should never happen; should be caught before now...
+               errors.add(new ErrorMessage(this.sourceLoongArchprogram, token.getSourceLine(), token.getStartPos(),
+                       "invalid FCSR register name"));
+               return;
+            }
+            this.operands[this.numOperands++] = registerNumber;
+         }
+
+
+         else if (tokenType == TokenTypes.IDENTIFIER) {
             int address = this.sourceLoongArchprogram.getLocalSymbolTable().getAddressLocalOrGlobal(tokenValue);
             if (address == SymbolTable.NOT_FOUND) { // symbol used without being defined
                errors.add(new ErrorMessage(this.sourceLoongArchprogram, token.getSourceLine(), token.getStartPos(),
@@ -263,6 +290,10 @@ public class ProgramStatement {
                }
                if (format == BasicInstructionFormat.JUMP_TYPE) {
                   address = (address ) >> 2;
+                  absoluteAddress = false;
+               }
+               if (format == BasicInstructionFormat.FLOAT_BRANCH_TYPE){
+                  address = (address - (this.textAddress + Instruction.INSTRUCTION_LENGTH)) >> 2;
                   absoluteAddress = false;
                }
             }

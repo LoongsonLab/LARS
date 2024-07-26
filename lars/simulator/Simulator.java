@@ -399,16 +399,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                         }
                      }
                }// end synchronized block
-            	
-            	///////// DPS 15 June 2007.  Handle delayed branching if it occurs./////
-               if (DelayedBranch.isTriggered()) {
-                  RegisterFile.setProgramCounter(DelayedBranch.getBranchTargetAddress());
-                  DelayedBranch.clear();
-               } 
-               else if (DelayedBranch.isRegistered()) {
-                  DelayedBranch.trigger();
-               }//////////////////////////////////////////////////////////////////////
-            	
+
             	// Volatile variable initialized false but can be set true by the main thread.
             	// Used to stop or pause a running LoongArch program.  See stopSimulation() above.
                if (stop == true) { 
@@ -482,9 +473,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          	// termination if delayed branching on and last statement in
          	// program is a branch/jump.  Program will terminate rather than branch,
          	// because that's what LARS does when execution drops off the bottom.
-            if (DelayedBranch.isTriggered() || DelayedBranch.isRegistered()) {
-               DelayedBranch.clear();
-            }
          	// If we got here it was due to null statement, which means program
          	// counter "fell off the end" of the program.  NOTE: Assumes the 
          	// "while" loop contains no "break;" statements.

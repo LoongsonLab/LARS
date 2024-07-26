@@ -46,7 +46,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         public static final int FCSR1 =1;
         public static final int FCSR2 =2;
         public static final int FCSR3 =3;
-
+        public static final int FCSR_COUNT=4;
 
 
     public static final int EXCEPTION_LEVEL = 1;  // bit position in ESTAT register
@@ -157,7 +157,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       		
        public static int getNumber(String n){
          for (int i=0; i< registers.length; i++){
-            if(("$"+registers[i].getNumber()).equals(n) || registers[i].getName().equals(n)) {
+            if(("$"+registers[i].getNumber()).equals(n) || registers[i].getName().equals(n)
+                    ||(n.startsWith("fcsr", 1))) {
                return registers[i].getNumber();
             }
          } 
@@ -199,14 +200,13 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	
        public static Register getRegister(String rname) {
          for (int i=0; i< registers.length; i++){
-            if(("$"+registers[i].getNumber()).equals(rname) || registers[i].getName().equals(rname)) {
+            if(("$"+registers[i].getNumber()).equals(rname) || registers[i].getName().equals(rname) ||(rname.startsWith("fcsr", 1))) {
                return registers[i];
             }
          } 
          return null;
       }
-   
-   
+
    	/**
    	  *  Method to reinitialize the values of the registers.
    	  **/

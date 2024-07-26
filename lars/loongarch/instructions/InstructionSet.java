@@ -2643,10 +2643,10 @@ public class InstructionSet {
        //但是陷入与否也是取决于使能与否
        //CAF 0x0
        instructionList.add(
-               new BasicInstruction("fcmp.caf.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.caf.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : Set Coprocessor 1 condition flag specified by immediate to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000100000 ccccc bbbbb 00 aa",
+                       "00001100000100000 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2670,10 +2670,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.caf.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.caf.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : Set Coprocessor 1 condition flag specified by immediate to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001000000 ccccc bbbbb 00 aa",
+                       "00001100001000000 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2698,10 +2698,10 @@ public class InstructionSet {
 
        //CUN 0x8
        instructionList.add(
-               new BasicInstruction("fcmp.cun.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cun.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000101000 ccccc bbbbb 00 aa",
+                       "00001100000101000 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2736,10 +2736,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cun.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cun.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001001000 ccccc bbbbb 00 aa",
+                       "00001100001001000 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2773,10 +2773,10 @@ public class InstructionSet {
 
        //CEQ 0x4
        instructionList.add(
-               new BasicInstruction("fcmp.ceq.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.ceq.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000100100 ccccc bbbbb 00 aa",
+                       "00001100000100100 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2809,10 +2809,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.ceq.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.ceq.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001000100 ccccc bbbbb 00 aa",
+                       "00001100001000100 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2845,10 +2845,10 @@ public class InstructionSet {
 
        //CUEQ 0xC
        instructionList.add(
-               new BasicInstruction("fcmp.cueq.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cueq.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal or incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000101100 ccccc bbbbb 00 aa",
+                       "00001100000101100 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2882,10 +2882,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cueq.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cueq.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal or incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001001100 ccccc bbbbb 00 aa",
+                       "00001100001001100 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2919,10 +2919,10 @@ public class InstructionSet {
 
        //CLT 0x2
        instructionList.add(
-               new BasicInstruction("fcmp.clt.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.clt.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000100010 ccccc bbbbb 00 aa",
+                       "00001100000100010 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2955,10 +2955,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.clt.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.clt.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001000010 ccccc bbbbb 00 aa",
+                       "00001100001000010 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -2991,10 +2991,10 @@ public class InstructionSet {
 
        //CULT 0xA
        instructionList.add(
-               new BasicInstruction("fcmp.cult.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cult.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000101010 ccccc bbbbb 00 aa",
+                       "00001100000101010 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3028,10 +3028,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cult.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cult.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001001010 ccccc bbbbb 00 aa",
+                       "00001100001001010 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3065,10 +3065,10 @@ public class InstructionSet {
 
        //CLE 0x6
        instructionList.add(
-               new BasicInstruction("fcmp.cle.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cle.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001000110 ccccc bbbbb 00 aa",
+                       "00001100001000110 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3101,10 +3101,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cle.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cle.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001000110 ccccc bbbbb 00 aa",
+                       "00001100001000110 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3137,10 +3137,10 @@ public class InstructionSet {
 
        //CULE 0xE
        instructionList.add(
-               new BasicInstruction("fcmp.cule.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cule.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000101110 ccccc bbbbb 00 aa",
+                       "00001100000101110 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3174,10 +3174,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cule.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cule.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001001110 ccccc bbbbb 00 aa",
+                       "00001100001001110 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3211,10 +3211,10 @@ public class InstructionSet {
 
        //CNE 0x10
        instructionList.add(
-               new BasicInstruction("fcmp.cne.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cne.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000110000 ccccc bbbbb 00 aa",
+                       "00001100000110000 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3247,10 +3247,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cne.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cne.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001010000 ccccc bbbbb 00 aa",
+                       "00001100001010000 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3283,10 +3283,10 @@ public class InstructionSet {
 
        //COR 0x14
        instructionList.add(
-               new BasicInstruction("fcmp.cor.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cor.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000110100 ccccc bbbbb 00 aa",
+                       "00001100000110100 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3320,10 +3320,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cor.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cor.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001010100 ccccc bbbbb 00 aa",
+                       "00001100001010100 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3357,10 +3357,10 @@ public class InstructionSet {
 
        //CUNE 0x18
        instructionList.add(
-               new BasicInstruction("fcmp.cune.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.cune.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000111000 ccccc bbbbb 00 aa",
+                       "00001100000111000 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3394,10 +3394,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.cune.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.cune.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is comparable or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001011000 ccccc bbbbb 00 aa",
+                       "00001100001011000 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3431,10 +3431,10 @@ public class InstructionSet {
 
        //SAF 0x1
        instructionList.add(
-               new BasicInstruction("fcmp.saf.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.saf.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : Set Coprocessor 1 condition flag specified by immediate to alse",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000100001 ccccc bbbbb 00 aa",
+                       "00001100000100001 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3456,10 +3456,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.saf.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.saf.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : Set Coprocessor 1 condition flag specified by immediate to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001000001 ccccc bbbbb 00 aa",
+                       "00001100001000001 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3482,10 +3482,10 @@ public class InstructionSet {
 
        //SUN 0x9
        instructionList.add(
-               new BasicInstruction("fcmp.sun.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sun.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000101001 ccccc bbbbb 00 aa",
+                       "00001100000101001 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3518,10 +3518,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.sun.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sun.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001001001 ccccc bbbbb 00 aa",
+                       "00001100001001001 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3554,10 +3554,10 @@ public class InstructionSet {
 
        //SEQ 0x5
        instructionList.add(
-               new BasicInstruction("fcmp.seq.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.seq.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000100101 ccccc bbbbb 00 aa",
+                       "00001100000100101 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3590,10 +3590,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.seq.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.seq.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001000101 ccccc bbbbb 00 aa",
+                       "00001100001000101 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3626,10 +3626,10 @@ public class InstructionSet {
 
        //SUEQ 0xD
        instructionList.add(
-               new BasicInstruction("fcmp.sueq.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sueq.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable or equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000101101 ccccc bbbbb 00 aa",
+                       "00001100000101101 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3666,10 +3666,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.sueq.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sueq.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable or equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001001101 ccccc bbbbb 00 aa",
+                       "00001100001001101 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3706,10 +3706,10 @@ public class InstructionSet {
 
        //SLT 0x3
        instructionList.add(
-               new BasicInstruction("fcmp.slt.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.slt.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000100011 ccccc bbbbb 00 aa",
+                       "00001100000100011 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3742,10 +3742,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.slt.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.slt.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001000011 ccccc bbbbb 00 aa",
+                       "00001100001000011 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3778,10 +3778,10 @@ public class InstructionSet {
 
        //SULT 0xB
        instructionList.add(
-               new BasicInstruction("fcmp.sult.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sult.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000101011 ccccc bbbbb 00 aa",
+                       "00001100000101011 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3818,10 +3818,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.sult.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sult.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001001011 ccccc bbbbb 00 aa",
+                       "00001100001001011 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3858,10 +3858,10 @@ public class InstructionSet {
 
        //SLE 0x7
        instructionList.add(
-               new BasicInstruction("fcmp.sle.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sle.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000100111 ccccc bbbbb 00 aa",
+                       "00001100000100111 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3894,10 +3894,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.sle.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sle.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001000111 ccccc bbbbb 00 aa",
+                       "00001100001000111 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3930,10 +3930,10 @@ public class InstructionSet {
 
        //SULE 0xF
        instructionList.add(
-               new BasicInstruction("fcmp.sule.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sule.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000101111 ccccc bbbbb 00 aa",
+                       "00001100000101111 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -3970,10 +3970,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.sule.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sule.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001001111 ccccc bbbbb 00 aa",
+                       "00001100001001111 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -4010,10 +4010,10 @@ public class InstructionSet {
 
        //SNE 0x11
        instructionList.add(
-               new BasicInstruction("fcmp.sne.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sne.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is not equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000110001 ccccc bbbbb 00 aa",
+                       "00001100000110001 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -4046,10 +4046,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.sne.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sne.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is not equal to or less than $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001010001 ccccc bbbbb 00 aa",
+                       "00001100001010001 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -4082,10 +4082,10 @@ public class InstructionSet {
 
        //SOR 0x15
        instructionList.add(
-               new BasicInstruction("fcmp.sor.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sor.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000110101 ccccc bbbbb 00 aa",
+                       "00001100000110101 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -4116,10 +4116,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.sor.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sor.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is comparable to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001010101 ccccc bbbbb 00 aa",
+                       "00001100001010101 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -4150,10 +4150,10 @@ public class InstructionSet {
 
        //SUNE 0x19
        instructionList.add(
-               new BasicInstruction("fcmp.sune.s 1,$f1,$f2",
+               new BasicInstruction("fcmp.sune.s $fcc0,$f1,$f2",
                        "Floating point comparison single precision : If $f1 is incomparable to or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100000111001 ccccc bbbbb 00 aa",
+                       "00001100000111001 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -4190,10 +4190,10 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcmp.sune.d 1,$f1,$f2",
+               new BasicInstruction("fcmp.sune.d $fcc0,$f1,$f2",
                        "Floating point comparison double precision : If $f1 is incomparable to or not equal to $f2 (single-precision), set Coprocessor 1 condition flag specified by immediate to true else set it to false",
                        BasicInstructionFormat.FLOAT_COMPARE_TYPE,
-                       "00001100001011001 ccccc bbbbb 00 aa",
+                       "00001100001011001 ccccc bbbbb 00 aaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
@@ -4695,7 +4695,7 @@ public class InstructionSet {
                        }));
                 //---------------------------------------FSEL----------------------------------------------//
        instructionList.add(
-               new BasicInstruction("fsel $f0,$f1,$f2,1",
+               new BasicInstruction("fsel $f0,$f1,$f2,$fcc0",
                        "Conditional assignment: If the value of $t1 is equal to 0, the value of $f1 is written to $f0, otherwise the value of $f2 is written to $f0",
                        BasicInstructionFormat.FOUR_R_TYPE,
                        "000011010000 00 ddd ccccc bbbbb aaaaa",
@@ -4774,7 +4774,7 @@ public class InstructionSet {
                        }));
         //---------------------------------------MOVGR2FCSR,MOVFCSR2GR---------------------------------------------//
        instructionList.add(
-               new BasicInstruction("movgr2fcsr 1,$t1",
+               new BasicInstruction("movgr2fcsr $fcsr0,$t1",
                        "Floating point control state register assignment: Set the 32-bit value of the register indicated by $f0 to $f1",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110000 bbbbb aaaaa",
@@ -4796,7 +4796,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("movfcsr2gr $t0,1",
+               new BasicInstruction("movfcsr2gr $t0,$fcsr0",
                        "floating point control status register does not exist: If the register indicated by $f1 does not exist, the result is uncertain",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110010 bbbbb aaaaa",
@@ -4810,7 +4810,7 @@ public class InstructionSet {
                        }));
             //---------------------------------------MOVFR2CF,MOVCF2FR---------------------------------------------//
        instructionList.add(
-               new BasicInstruction("movfr2cf 1,$f1",
+               new BasicInstruction("movfr2cf $fcc0,$f1",
                        "The lowest one bit assignment of the floating point register: Set the lowest bit value of the floating point register $f1 to $t0",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110100 bbbbb 00 aaa",
@@ -4823,7 +4823,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("movcf2fr 1,$t1",
+               new BasicInstruction("movcf2fr $fcc0,$t1",
                        "The lowest one-bit assignment of the condition flag register: Set the value of the floating-point register $t1 to the lowest bit of $f0",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110101 00 bbb aaaaa",
@@ -4869,39 +4869,31 @@ public class InstructionSet {
        //---------------------------------------浮点分支指令----------------------------------------------//
 //---------------------------------------BCEQZ,BCNEZ---------------------------------------------//
        instructionList.add(
-               new BasicInstruction("bceqz 1,label",
+               new BasicInstruction("bceqz $fcc0,label",
                        ": Equals to 0 to branch to the target address: Set $t1 to Program Counter (return address) then jump to statement at the address of the immediate number plus register ",
-                       BasicInstructionFormat.TWO_R_TYPE,
+                       BasicInstructionFormat.FLOAT_BRANCH_TYPE,
                        "010010 bbbbb bbbbb bbbbb b 00 aaa bbbbb",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
-                               int cj = operands[0];
-                               if (cj == 0) {
-                                   int offs21 = (operands[1] << 2) & 0xFFFFF;        // 左移2位并截取21位
-                                   int pc = RegisterFile.getProgramCounter();
-                                   int targetAddress = pc + (offs21 << 11 >> 11);    // 符号扩展后计算目标地址
-                                   RegisterFile.updateRegister(targetAddress, RegisterFile.getProgramCounter());
+                               if (Coprocessor1.getConditionFlag(operands[0])== 0) {
+                                   processBranch(operands[1]);
                                }
                            }
                        }));
 
        instructionList.add(
-               new BasicInstruction("bcnez 1,label",
+               new BasicInstruction("bcnez $fcc0,label",
                        ": Not equals to 0 to branch to the target address: Set $t1 to Program Counter (return address) then jump to statement at the address of the immediate number plus register",
-                       BasicInstructionFormat.TWO_R_TYPE,
+                       BasicInstructionFormat.FLOAT_BRANCH_TYPE,
                        "010010 bbbbb bbbbb bbbbb b 01 aaa bbbbb",
                        new SimulationCode()
                        {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
                                int[] operands = statement.getOperands();
-                               int cj = operands[0];
-                               if (cj != 0) {
-                                   int offs21 = (operands[1] << 2) & 0xFFFFF;
-                                   int pc = RegisterFile.getProgramCounter();
-                                   int targetAddress = pc + (offs21 << 11 >> 11);
-                                   RegisterFile.updateRegister(targetAddress, RegisterFile.getProgramCounter());
+                               if (Coprocessor1.getConditionFlag(operands[0])!= 0) {
+                                   processBranch(operands[1]);
                                }
                            }
                        }));

@@ -53,7 +53,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       private JCheckBox[] conditionFlagCheckBox;
       private static final int NAME_COLUMN = 0;
       private static final int VALUE_COLUMN = 1;
-      private static final int CFRegister_Row=32;
 		private static Settings settings;
    
    /**
@@ -197,7 +196,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          for(int i=0; i< registers.length; i++){
             updateRegisterValue(registers[i].getNumber(),registers[i].getValue(), base);
          }
-         updateRegisterValue(32,Coprocessor1.getCfRegister().getValue(),10);
          updateConditionFlagDisplay();
       }
    	
@@ -408,42 +406,20 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                         long iVal = Binary.stringToInt(sVal);
                         //  Assures that if changed during LoongArch program execution, the update will
                          //  occur only between LoongArch instructions.
-                        if(row==CFRegister_Row){
-                            synchronized (Globals.memoryAndRegistersLock) {
-                                int flag=iVal==0?0:1;
-                                Coprocessor1.updateRegisterFloat(CFRegister_Row,flag);
-                                data[row][col]=NumberDisplayBaseChooser.formatNumber(iVal,10);
-                            }
-
+                        synchronized (Globals.memoryAndRegistersLock) {
+                            Coprocessor1.updateRegisterDouble(row, iVal);
                         }
-                        else{
-                            synchronized (Globals.memoryAndRegistersLock) {
-                                Coprocessor1.updateRegisterDouble(row, iVal);
-                            }
-                            //此处一律认为键入值是Double
-                            data[row][col] = NumberDisplayBaseChooser.formatDoubleNumber(iVal, valueBase);
-                        }
-
+                        //此处一律认为键入值是Double
+                        data[row][col] = NumberDisplayBaseChooser.formatDoubleNumber(iVal, valueBase);
                     }
                     else {
                         dVal = Double.parseDouble(sVal);
-                        if(row==CFRegister_Row){
-                            synchronized (Globals.memoryAndRegistersLock) {
-                                int flag=dVal==0?0:1;
-                                Coprocessor1.updateRegisterFloat(CFRegister_Row,flag);
-                                data[row][col]=NumberDisplayBaseChooser.formatNumber(flag,10);
-                            }
-
+                        //  Assures that if changed during LoongArch program execution, the update will
+                        //  occur only between LoongArch instructions.
+                        synchronized (Globals.memoryAndRegistersLock) {
+                            Coprocessor1.setRegisterPairToDouble(row, dVal);
                         }
-                        else{
-                            //  Assures that if changed during LoongArch program execution, the update will
-                            //  occur only between LoongArch instructions.
-                            synchronized (Globals.memoryAndRegistersLock) {
-                                Coprocessor1.setRegisterPairToDouble(row, dVal);
-                            }
-                            data[row][col] = NumberDisplayBaseChooser.formatNumber(dVal, valueBase);
-                        }
-
+                        data[row][col] = NumberDisplayBaseChooser.formatNumber(dVal, valueBase);
                     }
                     // have to update corresponding double display
 /*                  int dReg = row - (row %2);

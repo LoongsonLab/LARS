@@ -9,6 +9,7 @@
 
    package lars.venus.editors.jeditsyntax.tokenmarker;
 
+   import lars.loongarch.hardware.Coprocessor0;
    import lars.loongarch.hardware.Coprocessor1;
    import lars.loongarch.hardware.FloatingRegister;
    import lars.venus.editors.jeditsyntax.*;
@@ -499,9 +500,14 @@
             FloatingRegister[] coprocessor1RegisterFile = Coprocessor1.getRegisters();
             for (int i=0; i< coprocessor1RegisterFile.length; i++) {
                cKeywords.add( coprocessor1RegisterFile[i].getName(), Token.KEYWORD3 );
-            }     
+            }
+            for (int i = 0; i < Coprocessor1.getConditionFlagCount(); i++) {
+               cKeywords.add("$fcc"+i,Token.KEYWORD3);
+            }
          	// Note: Coprocessor 0 registers referenced only by number: $8, $12, $13, $14. These are already in the map
-         
+            for (int i = 0; i < Coprocessor0.FCSR_COUNT; i++) {
+               cKeywords.add("$fcsr"+i,Token.KEYWORD3);
+            }
          }
          return cKeywords;
       }
