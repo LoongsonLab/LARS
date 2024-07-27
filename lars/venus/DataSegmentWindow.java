@@ -147,9 +147,26 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          navButtons.add(nextButton);
          features.add(navButtons);
          features.add(baseAddressSelector);
+         JCheckBox floatRepresent=new JCheckBox("Float_Represent");
+         floatRepresent.setToolTipText("If checked, displays the floating register data in float decimal.");
+         floatRepresent.addItemListener(
+                 new ItemListener() {
+                    @Override
+                    public void itemStateChanged(ItemEvent e) {
+                       if(e.getStateChange()==ItemEvent.SELECTED){
+                          Coprocessor1Window.floatRepresent=true;
+                       }
+                       else{
+                          Coprocessor1Window.floatRepresent=false;
+                       }
+                       Globals.getGui().getMainPane().getExecutePane().numberDisplayBaseChanged(Globals.getGui().getMainPane().getExecutePane().getValueDisplayBaseChooser());
+                    }
+                 }
+         );
          for (int i=0; i<choosers.length; i++) {
             features.add(choosers[i]);
          }
+         features.add(floatRepresent);
          asciiDisplayCheckBox = new JCheckBox("ASCII", asciiDisplay);
          asciiDisplayCheckBox.setToolTipText("Display data segment values in ASCII (overrides Hexadecimal Values setting)");
          asciiDisplayCheckBox.addItemListener( 

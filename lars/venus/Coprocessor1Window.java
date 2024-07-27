@@ -54,6 +54,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       private static final int NAME_COLUMN = 0;
       private static final int VALUE_COLUMN = 1;
 		private static Settings settings;
+        public static boolean floatRepresent=false;
    
    /**
      *  Constructor which sets up a fresh window with a table that contains the register values.
@@ -213,8 +214,14 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 **/
    	 
        public void updateRegisterValue(int number,long val, int base){
-         ((RegTableModel)table.getModel()).setDisplayAndModelValueAt(NumberDisplayBaseChooser.formatDoubleNumber(val,base), number, VALUE_COLUMN);
-      
+           //十进制用单精度表示
+           if(base==NumberDisplayBaseChooser.DECIMAL && floatRepresent==true){
+               ((RegTableModel)table.getModel()).setDisplayAndModelValueAt(NumberDisplayBaseChooser.formatFloatNumber(val,base), number, VALUE_COLUMN);
+           }
+           else{
+               ((RegTableModel)table.getModel()).setDisplayAndModelValueAt(NumberDisplayBaseChooser.formatDoubleNumber(val,base), number, VALUE_COLUMN);
+           }
+
       }
    
    

@@ -18,7 +18,7 @@
 	#la $t3,f2
 	#fadd.s $f0,$f1,$f3
 	#fld.s $f1,$t1,0
-	movfcsr2gr $fcsr1,0
+	movgr2fcsr $fcsr0,$1
 	fmadd.d $f1,$f2,$f3,$f4
 	fld.s $f1,$t2,0
 	fld.s $f2,$t3,0

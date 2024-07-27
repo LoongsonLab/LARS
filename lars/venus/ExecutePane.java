@@ -2,6 +2,7 @@
    import lars.*;
    import javax.swing.*;
    import java.awt.*;
+   import java.util.zip.GZIPOutputStream;
 
 /*
 Copyright (c) 2003-2006,  Pete Sanderson and Kenneth Vollmar
@@ -46,6 +47,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       private VenusUI mainUI;   
       private NumberDisplayBaseChooser valueDisplayBase;
       private NumberDisplayBaseChooser addressDisplayBase;
+      private NumberDisplayBaseChooser floatRepresent;
       private boolean labelWindowVisible;
    
    /**
@@ -61,13 +63,14 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          this.mainUI = mainUI;
       	// Although these are displayed in Data Segment, they apply to all three internal
       	// windows within the Execute pane.  So they will be housed here.
+         //floatRepresent = new NumberDisplayBaseChooser("Float Represent", Globals.getSettings().getDisplayValuesInHex());
          addressDisplayBase = new NumberDisplayBaseChooser("Hexadecimal Addresses",
                                     Globals.getSettings().getDisplayAddressesInHex());
          valueDisplayBase = new NumberDisplayBaseChooser("Hexadecimal Values",
                                     Globals.getSettings().getDisplayValuesInHex());//VenusUI.DEFAULT_NUMBER_BASE);
          addressDisplayBase.setToolTipText("If checked, displays all memory addresses in hexadecimal.  Otherwise, decimal.");
          valueDisplayBase.setToolTipText("If checked, displays all memory and register contents in hexadecimal.  Otherwise, decimal.");
-         NumberDisplayBaseChooser[] choosers = { addressDisplayBase, valueDisplayBase };
+         NumberDisplayBaseChooser[] choosers = { addressDisplayBase, valueDisplayBase};
          registerValues = regs; 
          coprocessor1Values = cop1Regs;
          coprocessor0Values = cop0Regs;																	
