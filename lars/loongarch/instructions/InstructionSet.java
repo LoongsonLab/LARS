@@ -956,7 +956,7 @@ public class InstructionSet {
                                //获取异常
                                //第一个参数是 舍入结果 result
                                //第二个参数是 未舍入的中间结果 operator2
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1002,7 +1002,7 @@ public class InstructionSet {
                                //运算后舍入
                                double result=FloatingException.getRoundOffResultDouble(operator2);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1049,7 +1049,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator1);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1095,7 +1095,7 @@ public class InstructionSet {
                                //运算后舍入
                                double result=FloatingException.getRoundOffResultDouble(operator1);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1141,7 +1141,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1186,7 +1186,7 @@ public class InstructionSet {
                                //运算后舍入
                                double result=FloatingException.getRoundOffResultDouble(operator2);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1233,7 +1233,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator1);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1280,7 +1280,7 @@ public class InstructionSet {
                                //运算后舍入
                                double result=FloatingException.getRoundOffResultDouble(operator1);
                                //获取异常
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1333,7 +1333,7 @@ public class InstructionSet {
                                operator2.add(operator3);
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1382,8 +1382,8 @@ public class InstructionSet {
                                operator2.multiply(operator1);
                                operator2.add(operator3);
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator2);
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               double result=FloatingException.getRoundOffResultDouble(operator2);
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1432,7 +1432,7 @@ public class InstructionSet {
                                operator2.subtract(operator3);
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1480,8 +1480,8 @@ public class InstructionSet {
                                operator2.multiply(operator1);
                                operator2.subtract(operator3);
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator2);
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               double result=FloatingException.getRoundOffResultDouble(operator2);
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1531,7 +1531,7 @@ public class InstructionSet {
                                operator2.negate();
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1580,8 +1580,8 @@ public class InstructionSet {
                                operator2.add(operator3);
                                operator2.negate();
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator2);
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               double result=FloatingException.getRoundOffResultDouble(operator2);
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1631,7 +1631,7 @@ public class InstructionSet {
                                operator2.negate();
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1680,8 +1680,8 @@ public class InstructionSet {
                                operator2.subtract(operator3);
                                operator2.negate();
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator2);
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               double result=FloatingException.getRoundOffResultDouble(operator2);
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1725,7 +1725,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1763,9 +1763,9 @@ public class InstructionSet {
                                //进行运算
                                operator2.assignMax(operator1);
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator2);
+                               double result=FloatingException.getRoundOffResultDouble(operator2);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1805,7 +1805,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1843,9 +1843,9 @@ public class InstructionSet {
                                //进行运算
                                operator2.assignMin(operator1);
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator2);
+                               double result=FloatingException.getRoundOffResultDouble(operator2);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1891,12 +1891,12 @@ public class InstructionSet {
                                if(operator2.equals(operator2.abs())){
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src2));
                                    operator2=new Quadruple(src2);
-                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                }
                                else{
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src1));
                                    operator2=new Quadruple(src1);
-                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                }
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1938,14 +1938,14 @@ public class InstructionSet {
                                //运算后舍入
                                double result;
                                if(operator2.equals(operator2.abs())){
-                                   result=FloatingException.getRoundOffResultFloat(new Quadruple(src2));
+                                   result=FloatingException.getRoundOffResultDouble(new Quadruple(src2));
                                    operator2=new Quadruple(src2);
-                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                }
                                else{
-                                   result=FloatingException.getRoundOffResultFloat(new Quadruple(src1));
+                                   result=FloatingException.getRoundOffResultDouble(new Quadruple(src1));
                                    operator2=new Quadruple(src1);
-                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                }
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -1989,12 +1989,12 @@ public class InstructionSet {
                                if(operator2.equals(operator2.abs())){
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src2));
                                    operator2=new Quadruple(src2);
-                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                }
                                else{
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src1));
                                    operator2=new Quadruple(src1);
-                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                }
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2036,14 +2036,14 @@ public class InstructionSet {
                                //运算后舍入
                                double result;
                                if(operator2.equals(operator2.abs())){
-                                   result=FloatingException.getRoundOffResultFloat(new Quadruple(src2));
+                                   result=FloatingException.getRoundOffResultDouble(new Quadruple(src2));
                                    operator2=new Quadruple(src2);
-                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                }
                                else{
-                                   result=FloatingException.getRoundOffResultFloat(new Quadruple(src1));
+                                   result=FloatingException.getRoundOffResultDouble(new Quadruple(src1));
                                    operator2=new Quadruple(src1);
-                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                                   exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                }
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2083,7 +2083,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2118,9 +2118,9 @@ public class InstructionSet {
                                //进行运算
                                operator1.abs();
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator1);
+                               double result=FloatingException.getRoundOffResultDouble(operator1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2157,7 +2157,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2192,9 +2192,9 @@ public class InstructionSet {
                                //进行运算
                                operator1.negate();
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator1);
+                               double result=FloatingException.getRoundOffResultDouble(operator1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2234,7 +2234,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2269,9 +2269,9 @@ public class InstructionSet {
                                //进行运算
                                operator1.sqrt();
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator1);
+                               double result=FloatingException.getRoundOffResultDouble(operator1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2313,7 +2313,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2353,9 +2353,9 @@ public class InstructionSet {
                                Quadruple operator2=Quadruple.one();
                                operator2.divide(operator1);
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator2);
+                               double result=FloatingException.getRoundOffResultDouble(operator2);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2398,7 +2398,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator2);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2439,9 +2439,9 @@ public class InstructionSet {
                                Quadruple operator2=Quadruple.one();
                                operator2.divide(operator1);
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator2);
+                               double result=FloatingException.getRoundOffResultDouble(operator2);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2487,7 +2487,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator1);
 
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
 
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -2502,7 +2502,7 @@ public class InstructionSet {
                        }));
 
        instructionList.add(
-               new BasicInstruction("fcopysign.s $f0,$f1,$f2",
+               new BasicInstruction("fcopysign.d $f0,$f1,$f2",
                        "Floating point symbol copying double precision : Set $f0 to the double-precision floating point value obtained by copying the sign of $f2 to the magnitude of $f1",
                        BasicInstructionFormat.THREE_R_TYPE,
                        "00000001000100110 ccccc bbbbb aaaaa",
@@ -2529,9 +2529,9 @@ public class InstructionSet {
                                    operator1.negate();
                                }
                                //运算后舍入
-                               double result=FloatingException.getRoundOffResultFloat(operator1);
+                               double result=FloatingException.getRoundOffResultDouble(operator1);
 
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
 
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4248,7 +4248,7 @@ public class InstructionSet {
                                 //运算后舍入
                                 float result = (float) src1;
                                 //获取例外列表
-                                exception.addAll(FloatingException.getExceptionList(new Quadruple(result), operator1));
+                                exception.addAll(FloatingException.getExceptionList(new Quadruple(result), operator1,true));
                                 //送入异常判断
                                 int ex = FloatingException.isFloatingTrapIn(exception);
                                 if (ex != -1) {
@@ -4276,7 +4276,7 @@ public class InstructionSet {
                                //运算后舍入
                                double result = src1;
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result), operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result), operator1,false));
                                //送入异常判断
                                int ex = FloatingException.isFloatingTrapIn(exception);
                                if (ex != -1) {
@@ -4308,7 +4308,7 @@ public class InstructionSet {
                                //运算后舍入
                                float result=(float) src1;
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4338,7 +4338,7 @@ public class InstructionSet {
                                //运算后舍入
                                double result=(double) src1;
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4366,9 +4366,24 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
-                               int result= (int) src1;
+                               int result;
+                               switch ((Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8){
+                                   case 0:{
+                                       result=roundToNearestEven(src1);
+                                   }
+                                   case 1:{
+                                       result=(int)Math.floor(src1);
+                                   }
+                                   case 2:{
+                                       result=(int)Math.ceil(src1);
+                                   }
+                                   default:{
+                                       result=(int)src1;
+                                   }
+                               }
+
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4396,9 +4411,23 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
-                               int result=(int) src1;
+                               int result;
+                               switch ((Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8){
+                                   case 0:{
+                                       result=roundToNearestEven(src1);
+                                   }
+                                   case 1:{
+                                       result=(int)Math.floor(src1);
+                                   }
+                                   case 2:{
+                                       result=(int)Math.ceil(src1);
+                                   }
+                                   default:{
+                                       result=(int)src1;
+                                   }
+                               }
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4432,7 +4461,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result= (int) Math.floor(src1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4463,7 +4492,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result= (int) Math.floor(src1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4495,7 +4524,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result= (int) Math.ceil(src1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4526,7 +4555,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result= (int) Math.ceil(src1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4558,7 +4587,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result= (int) src1;
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4589,7 +4618,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result= (int) src1;
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4621,7 +4650,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result= InstructionSet.roundToNearestEven(src1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4652,7 +4681,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result= InstructionSet.roundToNearestEven(src1);
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4791,7 +4820,6 @@ public class InstructionSet {
                                    Coprocessor0.updateRegister(2,RegisterFile.getValue(operands[1]));
                                    Coprocessor0.updateRegister(3,RegisterFile.getValue(operands[1]));
                                }
-                               RegisterFile.updateRegister(RegisterFile.getValue(operands[1]),1);
                            }
                        }));
 
@@ -4919,7 +4947,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result= (int) src1;
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){
@@ -4949,7 +4977,7 @@ public class InstructionSet {
                                //运算后舍入
                                int result=(int) src1;
                                //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1));
+                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
                                //送入异常判断
                                int ex=FloatingException.isFloatingTrapIn(exception);
                                if(ex!=-1){

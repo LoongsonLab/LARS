@@ -113,7 +113,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                 switch (registers[i].getName()) {
                     case "FCSR1" ->
                         //Enables域 更新FSR0的Enable域
-                            updateRegister(FCSR0, ((getValue(FCSR0) & 0xFFFFFFF0)) + val & 0x0000000F);
+                            updateRegister(FCSR0, ((getValue(FCSR0) & 0xFFFFFFF0)) + (val & 0x0000000F));
                     case "FCSR2" -> {
                         int Flags = val & 0x001F0000;
                         int Cause = val & 0x1F000000;
@@ -121,7 +121,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                     }
                     //0001 1111 0001 1111 0000 0000 0000 0000
                     case "FCSR3" ->
-                            updateRegister(FCSR0, (getValue(FCSR0) & 0xFFFFFCFF) + val & 0x00000300);
+                            updateRegister(FCSR0, (getValue(FCSR0) & 0xFFFFFCFF) + (val & 0x00000300));
                 }
                 //0000 0000 0000 0000 0000 0011 0000 0000
                 old = (Globals.getSettings().getBackSteppingEnabled())
@@ -157,8 +157,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       		
        public static int getNumber(String n){
          for (int i=0; i< registers.length; i++){
-            if(("$"+registers[i].getNumber()).equals(n) || registers[i].getName().equals(n)
-                    ||(n.startsWith("fcsr", 1))) {
+            if((("$"+registers[i].getNumber()).equals(n.toUpperCase()) || registers[i].getName().equals(n.toUpperCase())||("$"+registers[i].getName()).equals(n.toUpperCase()))
+                &&(n.startsWith("fcsr", 1))) {
                return registers[i].getNumber();
             }
          } 

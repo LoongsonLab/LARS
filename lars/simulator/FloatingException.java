@@ -72,7 +72,6 @@ public class FloatingException {
         //Enables更新
         Coprocessor0.updateRegister(Coprocessor0.FCSR1,exception>>24);
         //Cause Flags更新
-        // Flags 的具体记录功能尚未实现
         Coprocessor0.updateRegister(Coprocessor0.FCSR2,exception+Coprocessor0.getValue(Coprocessor0.FCSR2)&0x001F_0000);
         //写入模式更新
         Coprocessor0.updateRegister(Coprocessor0.FCSR3,roundoffMode<<8);
@@ -90,7 +89,7 @@ public class FloatingException {
     public static int isFloatingTrapIn(ArrayList<Integer> exception){
         for (int i = 0; i <exception.size() ; i++) {
             //if enable
-            if(((exception.get(i)>>24)&(Coprocessor0.getValue(Coprocessor0.FCSR0)))==1){
+            if(((exception.get(i)>>24)&(Coprocessor0.getValue(Coprocessor0.FCSR0)))!=0){
                 return exception.get(i);
                 //然后出去就进行陷入
             }
@@ -300,7 +299,7 @@ public class FloatingException {
 
     //获取例外列表 （此方法不包含非法操作例外和除零例外的获取，只对舍入结果和中间结果判断相关例外有效）
 
-    public static ArrayList<Integer> getExceptionList(Quadruple result,Quadruple intermediateResult){
+    public static ArrayList<Integer> getExceptionList(Quadruple result,Quadruple intermediateResult,boolean isFloat){
         ArrayList<Integer> exception=new ArrayList<>();
         //非精确
         if(FloatingException.isInexact(intermediateResult,result)){
@@ -308,13 +307,26 @@ public class FloatingException {
         }
 
         //下溢异常
-        if(FloatingException.isUnderflowDouble(intermediateResult)){
-            //如果是精确的 cause就不置为1
-            //如果是非精确的 cause就置为1
-            //如果是陷入的 无论是否精确都要置为1
-            if(FloatingException.isInexact(intermediateResult,result)
-                    ||(Coprocessor0.getValue(Coprocessor0.FCSR1)&0x0000_0002)!=0){
-                exception.add(FloatingException.UNDERFLOW);
+        if(isFloat){
+            if(FloatingException.isUnderflowFloat(intermediateResult)){
+                //如果是精确的 cause就不置为1
+                //如果是非精确的 cause就置为1
+                //如果是陷入的 无论是否精确都要置为1
+                if(FloatingException.isInexact(intermediateResult,result)
+                        ||(Coprocessor0.getValue(Coprocessor0.FCSR1)&0x0000_0002)!=0){
+                    exception.add(FloatingException.UNDERFLOW);
+                }
+            }
+        }
+        else{
+            if(FloatingException.isUnderflowDouble(intermediateResult)){
+                //如果是精确的 cause就不置为1
+                //如果是非精确的 cause就置为1
+                //如果是陷入的 无论是否精确都要置为1
+                if(FloatingException.isInexact(intermediateResult,result)
+                        ||(Coprocessor0.getValue(Coprocessor0.FCSR1)&0x0000_0002)!=0){
+                    exception.add(FloatingException.UNDERFLOW);
+                }
             }
         }
 
