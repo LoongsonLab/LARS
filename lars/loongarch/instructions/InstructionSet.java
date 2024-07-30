@@ -1227,6 +1227,10 @@ public class InstructionSet {
 
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
+                               //被0除
+                               if(operator2.isZero()){
+                                   exception.add(FloatingException.DIVISION_BY_ZERO);
+                               }
 
                                //进行运算
                                operator1.divide(operator2);
@@ -1274,7 +1278,9 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
 
-
+                               if(operator2.isZero()){
+                                   exception.add(FloatingException.DIVISION_BY_ZERO);
+                               }
                                //进行运算
                                operator1.divide(operator2);
                                //运算后舍入

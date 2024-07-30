@@ -243,11 +243,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
      * @return a String equivalent of the value rendered appropriately.
      */
        public static String formatFloatNumber(long value, int base) {
+         int  tempValue=(int) (value& 0x0000_0000_FFFF_FFFFL);
          if (base == NumberDisplayBaseChooser.HEXADECIMAL) {
             return Long.toHexString(value);
          } 
          else {
-            return Float.toString(Float.intBitsToFloat((int)value));
+            return Float.toString(Float.intBitsToFloat(tempValue));
          }
       }
    

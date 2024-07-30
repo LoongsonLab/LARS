@@ -8,16 +8,18 @@ LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch
 
 更多项目介绍请于[项目文档(markdown)][docs/proj_docs.md]或[项目文件(PDF)][docs/proj_docs.pdf]中进行查询。
 
+项目介绍视频请打开[百度云盘链接](https://pan.baidu.com/s/1K6xe4-qScXAIGGUB0cPzMA?pwd=0000)进行查看。
+
 [docs/proj_docs.md]: docs/proj_docs.md
 [docs/proj_docs.pdf]: docs/proj_docs.pdf
 
 ### 1.1 项目特点
 
-- 基于LoongArch 32位精简指令集实现
-- 支持Mars的部分syscall指令
+- 基于LoongArch 32位精简指令集实现，同时实现整数型与浮点型指令
+- 支持Mars的大部分syscall指令
 - 支持LoongArch 32位精简指令集相关的伪指令
 - 支持多种拓展工具，如数据通路模拟，分支拓展记录等
-- 支持龙芯部分异常处理机制流程，支持异常的捕获和记录
+- 支持龙芯浮点与非浮点的汇编程序异常处理机制流程，支持异常的捕获和记录
 
 
 ## 2. 安装和使用说明
@@ -89,13 +91,6 @@ JDK配置方法:(https://blog.csdn.net/weixin_52070377/article/details/133829439
                      }
                   })
 ```
-
-### 3.3 演示视频
-
-通过以下链接下载
-(链接：https://pan.baidu.com/s/1K6xe4-qScXAIGGUB0cPzMA?pwd=0000)
-
-
 
 ## 4. 项目结构和文件组织
 

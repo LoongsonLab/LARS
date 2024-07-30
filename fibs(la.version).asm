@@ -2,7 +2,6 @@
     fibs: .word 0:12       # 定义一个存储斐波那契数的数组，初始化为12个元素的0
     size: .word 12         # 定义一个存储数组大小的变量，值为12
 .text
-    addi.w $zero,$zero,1
     la $t0, fibs           # 将fibs数组的起始地址加载到寄存器$t0
     la $t5, size           # 将size变量的地址加载到寄存器$t5
     ld.w $t5, $t5, 0       # 将size变量的值加载到寄存器$t5（数组的小）

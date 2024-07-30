@@ -131,7 +131,7 @@ public class FloatingRegister extends Observable {
     public synchronized long setValue(int val){
         long old = value;
         value = val;
-        value=(value<<32)>>32;//保证不会受到隐式转换的影响
+        value = value & 0x0000_0000_FFFF_FFFFL;//保证不会受到隐式转换的影响
         notifyAnyObservers(AccessNotice.WRITE);
         return old;
     }
