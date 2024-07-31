@@ -21,6 +21,30 @@ LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch
 - 支持多种拓展工具，如数据通路模拟，分支拓展记录等
 - 支持龙芯浮点与非浮点的汇编程序异常处理机制流程，支持异常的捕获和记录
 
+### 1.2 项目中所使用的开源项目
+
+本项目根据项目需求，使用了相应的开源项目。并且对相应的开源项目文件保留了其原有的开源协议声明。
+
+#### 1.2.1  MIPS Assembler and Runtime Simulator 4.5 
+
+**MIPS Assembler and Runtime Simulator **下面简称 **Mars**，是一个用于 MIPS 汇编语言编程的轻量级交互式开发环境（IDE）。它由 **Pete Sanderson** 和 **Kenneth Vollmar** 在 **Missouri State University** 开发。
+
+本项目基于Mars的框架进行开发，在Mars框架的基础上，修改了其对MIPS的支持，使其能够支持LoongArch 32精简指令集的汇编程序编写、编译、运行和调试等功能。并且本项目针对LoongArch 32精简指令集做了对应的拓展功能支持和处理。
+
+Mars 4.5的开源协议为 **MIT** 协议。以下是Mars 4.5 的官网链接。
+
+[Mars 4.5 官网链接](http://courses.missouristate.edu/KenVollmar/MARS/) `http://courses.missouristate.edu/KenVollmar/MARS/`
+
+#### 1.2.2 Quadruple
+
+**Quadruple** 是用于四精度浮点运算的 Java 类。其主要作用是进行高精度的浮点运算模拟。
+
+在本项目中，Quadruple主要用于浮点运算处理中，对浮点运算过程中较高精度的中间结果模拟。
+
+Quadruple的开源协议为 **Apache 2.0** 协议。以下是Quadruple的GitHub仓库链接。
+
+[Quadruple Github链接](https://github.com/m-vokhm/Quadruple?tab=readme-ov-file) `https://github.com/m-vokhm/Quadruple?tab=readme-ov-file`
+
 
 ## 2. 安装和使用说明
 
@@ -33,10 +57,6 @@ LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch
 `Oracle OpenJDK version 21.0.2`
 
 而运行此项目需要至少 Java 8 的环境。
-
-JDK下载路径:(https://www.oracle.com/cn/java/technologies/downloads/#jdk17-windows)
-
-JDK配置方法:(https://blog.csdn.net/weixin_52070377/article/details/133829439)
 
 #### 2.1.2 项目克隆
 
@@ -121,7 +141,7 @@ JDK配置方法:(https://blog.csdn.net/weixin_52070377/article/details/133829439
 
 ## 5. 开源协议
 
-本项目遵循大赛要求，比赛代码，技术文档，答辩材料均开源。
+本项目的比赛代码，技术文档，答辩材料均遵循大赛要求的具体协议进行开源。
 
 ### 5.1 源代码开源协议
 

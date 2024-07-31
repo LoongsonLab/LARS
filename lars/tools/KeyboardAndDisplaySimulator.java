@@ -513,12 +513,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             						"LoongArch program and reset it in LARS, the controller's Ready bit is cleared to 0!  Configure the Data Segment Window to "+
             						"display the MMIO address range so you can directly observe values stored in the MMIO addresses given above.\n"+
             						"\n"+
-                              "COOL NEW FEATURE (LARS 4.5, AUGUST 2014): Clear the display window from LoongArch program\n"+
+                              "COOL NEW FEATURE (LARS 1.0, AUGUST 2014): Clear the display window from LoongArch program\n"+
                               "\n"+
                               "When ASCII 12 (form feed) is stored in the Transmitter Data register, the tool's Display window will be cleared "+
                               "following the specified transmission delay.\n"+
                               "\n"+
-                              "COOL NEW FEATURE (LARS 4.5, AUGUST 2014): Simulate a text-based virtual terminal with (x,y) positioning\n"+
+                              "COOL NEW FEATURE (LARS 1.0, AUGUST 2014): Simulate a text-based virtual terminal with (x,y) positioning\n"+
                               "\n"+
                               "When ASCII 7 (bell) is stored in the Transmitter Data register, the cursor in the tool's Display window will "+
                               "be positioned at the (X,Y) coordinate specified by its high-order 3 bytes, following the specfied transmission delay. "+
