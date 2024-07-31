@@ -1,7 +1,5 @@
 # **proj332-LoongArch Assembler and Runtime Simulator-龙芯汇编程序运行模拟器**
 
-语言:中文(Chinese)|[英文(English)][README(EN).md]
-
 ## 1. 项目介绍
 
 LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch 32精简指令集的汇编程序模拟器。实现汇编程序的编写、编译、运行、调试等功能，并且提供了诸多如数据通路模拟、分支记录等拓展功能，以供LoongArch汇编语言的学习。
@@ -27,7 +25,7 @@ LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch
 
 #### 1.2.1  MIPS Assembler and Runtime Simulator 4.5 
 
-**MIPS Assembler and Runtime Simulator **下面简称 **Mars**，是一个用于 MIPS 汇编语言编程的轻量级交互式开发环境（IDE）。它由 **Pete Sanderson** 和 **Kenneth Vollmar** 在 **Missouri State University** 开发。
+**MIPS Assembler and Runtime Simulator**下面简称**Mars**，是一个用于 MIPS 汇编语言编程的轻量级交互式开发环境（IDE）。它由 **Pete Sanderson** 和 **Kenneth Vollmar** 在 **Missouri State University** 开发。
 
 本项目基于Mars的框架进行开发，在Mars框架的基础上，修改了其对MIPS的支持，使其能够支持LoongArch 32精简指令集的汇编程序编写、编译、运行和调试等功能。并且本项目针对LoongArch 32精简指令集做了对应的拓展功能支持和处理。
 
@@ -167,5 +165,3 @@ Quadruple的开源协议为 **Apache 2.0** 协议。以下是Quadruple的GitHub�
 Email：junjie_xian@nuaa.edu.cn
 
 QQ：1799364931
-
-[README(EN).md]: README(EN).md
