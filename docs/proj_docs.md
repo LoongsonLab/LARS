@@ -635,7 +635,7 @@ instructionList.add(
 
 ​		对于另外三种和运算精确度和舍入结果有关的例外，Lars中都依照一个高精度运算后舍入，利用舍入结果和高精度运算后的结果进行判断来捕获例外。
 
-​		在fadd.s指令中，首先将源操作数src1和src2高精度化，将其转换为一个以128位表示的浮点数类Quadruple，其中这个浮点数有三个字段，即：
+​		在fadd.s指令中，首先将源操作数src1和src2高精度化，将其转换为一个以128位表示的浮点数类Quadruple(注：此Java类为第三方开源类，遵循Apache 2.0开源协议，具体开源信息在Readme文档已说明)，其中这个浮点数有三个字段，即：
 
 <table border="1">
      <caption>表8.Quadruple码域作为IEEE754标准定义</caption>
@@ -1463,6 +1463,36 @@ https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git
 	|————LoongArchXRayOpcode.xml  #存放X-ray工具相关的信息
 	|____PseudoOps.txt			 #定义伪指令的文件
 ```
+
+### 9.3 开源文件使用说明
+
+本项目根据项目需求，使用了相应的开源项目。并且对相应的开源项目文件保留了其原有的开源协议声明。
+
+同时，本项目遵循大赛要求，根据相应协议进行开源。
+
+项目源代码遵循 **GPL V3.0** 开源协议。
+
+项目相关文档材料遵循 **CC-BY-SA 4.0** 开源协议。
+
+#### 9.3.1  MIPS Assembler and Runtime Simulator 4.5 
+
+**MIPS Assembler and Runtime Simulator**下面简称**Mars**，是一个用于 MIPS 汇编语言编程的轻量级交互式开发环境（IDE）。它由 **Pete Sanderson** 和 **Kenneth Vollmar** 在 **Missouri State University** 开发。
+
+本项目基于Mars的框架进行开发，在Mars框架的基础上，修改了其对MIPS的支持，使其能够支持LoongArch 32精简指令集的汇编程序编写、编译、运行和调试等功能。并且本项目针对LoongArch 32精简指令集做了对应的拓展功能支持和处理。
+
+Mars 4.5的开源协议为 [**MIT**](https://opensource.org/license/mit) 协议。以下是Mars 4.5 的官网链接。
+
+[Mars 4.5 官网链接](http://courses.missouristate.edu/KenVollmar/MARS/) `http://courses.missouristate.edu/KenVollmar/MARS/`
+
+#### 9.3.2 Quadruple
+
+**Quadruple** 是用于四精度浮点运算的 Java 类。其主要作用是进行高精度的浮点运算模拟。
+
+在本项目中，Quadruple主要用于浮点运算处理中，对浮点运算过程中较高精度的中间结果模拟。
+
+Quadruple的开源协议为 [**Apache 2.0**](http://www.apache.org/licenses/LICENSE-2.0) 协议。以下是Quadruple的GitHub仓库链接。
+
+[Quadruple Github链接](https://github.com/m-vokhm/Quadruple?tab=readme-ov-file) `https://github.com/m-vokhm/Quadruple?tab=readme-ov-file`
 
 ## 10. 比赛收获
 
