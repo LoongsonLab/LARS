@@ -1,7 +1,5 @@
 # **proj332-LoongArch Assembler and Runtime Simulator-龙芯汇编程序运行模拟器**
 
-语言:中文(Chinese)|[英文(English)][README(EN).md]
-
 ## 1. 项目介绍
 
 LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch 32精简指令集的汇编程序模拟器。实现汇编程序的编写、编译、运行、调试等功能，并且提供了诸多如数据通路模拟、分支记录等拓展功能，以供LoongArch汇编语言的学习。
@@ -21,6 +19,30 @@ LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch
 - 支持多种拓展工具，如数据通路模拟，分支拓展记录等
 - 支持龙芯浮点与非浮点的汇编程序异常处理机制流程，支持异常的捕获和记录
 
+### 1.2 项目中所使用的开源项目
+
+本项目根据项目需求，使用了相应的开源项目。并且对相应的开源项目文件保留了其原有的开源协议声明。
+
+#### 1.2.1  MIPS Assembler and Runtime Simulator 4.5 
+
+**MIPS Assembler and Runtime Simulator**下面简称**Mars**，是一个用于 MIPS 汇编语言编程的轻量级交互式开发环境（IDE）。它由 **Pete Sanderson** 和 **Kenneth Vollmar** 在 **Missouri State University** 开发。
+
+本项目基于Mars的框架进行开发，在Mars框架的基础上，修改了其对MIPS的支持，使其能够支持LoongArch 32精简指令集的汇编程序编写、编译、运行和调试等功能。并且本项目针对LoongArch 32精简指令集做了对应的拓展功能支持和处理。
+
+Mars 4.5的开源协议为 [**MIT**](https://opensource.org/license/mit) 协议。以下是Mars 4.5 的官网链接。
+
+[Mars 4.5 官网链接](http://courses.missouristate.edu/KenVollmar/MARS/) `http://courses.missouristate.edu/KenVollmar/MARS/`
+
+#### 1.2.2 Quadruple
+
+**Quadruple** 是用于四精度浮点运算的 Java 类。其主要作用是进行高精度的浮点运算模拟。
+
+在本项目中，Quadruple主要用于浮点运算处理中，对浮点运算过程中较高精度的中间结果模拟。
+
+Quadruple的开源协议为 [**Apache 2.0**](http://www.apache.org/licenses/LICENSE-2.0) 协议。以下是Quadruple的GitHub仓库链接。
+
+[Quadruple Github链接](https://github.com/m-vokhm/Quadruple?tab=readme-ov-file) `https://github.com/m-vokhm/Quadruple?tab=readme-ov-file`
+
 
 ## 2. 安装和使用说明
 
@@ -33,10 +55,6 @@ LoongArch Assembler and Runtime Simulator(下面简称LARS)，是支持LoongArch
 `Oracle OpenJDK version 21.0.2`
 
 而运行此项目需要至少 Java 8 的环境。
-
-JDK下载路径:(https://www.oracle.com/cn/java/technologies/downloads/#jdk17-windows)
-
-JDK配置方法:(https://blog.csdn.net/weixin_52070377/article/details/133829439)
 
 #### 2.1.2 项目克隆
 
@@ -94,42 +112,48 @@ JDK配置方法:(https://blog.csdn.net/weixin_52070377/article/details/133829439
 
 ## 4. 项目结构和文件组织
 
-### 4.1 项目结构
-
-| 文件/目录 |       描述       |                用途                |
-| :-------: | :--------------: | :--------------------------------: |
-|  /.idea   | idea项目配置文件 |      存放idea项目配置相关文件      |
-|   /help   |   帮助文档文件   |     存放LARS的帮助文档相关文件     |
-|  /images  |   图像资源文件   |      存放程序所需要的图像资源      |
-|   /lars   | LARS实现的类文件 |   存放本项目主要的代码实现类文件   |
-|   /docs   |   项目文档文件   |            存放项目文档            |
-|   /test   |   测试程序文件   | 存放在项目调试测试过程中的汇编程序 |
-|   /out    |   程序运行文件   |  存放项目运行过程中产生的编译文件  |
-
-### 4.2 文件组织
-
-#### 4.2.1 lars目录
-
-| 文件/目录  |             描述             |              用途              |
-| :--------: | :--------------------------: | :----------------------------: |
-| /assembler |     汇编程序编译实现代码     |  存放汇编程序编译过程实现文件  |
-| /loongarch | LoongArch 32架构模拟核心代码 | 存放LoongArch 32的主要实现文件 |
-| /simulator |     汇编程序运行实现代码     |  存放汇编程序运行过程实现文件  |
-|   /tools   |       拓展工具实现代码       |      存放拓展工具实现文件      |
-|   /util    |     自定便于编程的方法类     |   存放方便编写项目的方法文件   |
-|   /venus   |         前端实现代码         |    存放前端各窗口的实现文件    |
+```
+|————Lars
+	|————.idea 	#存放idea项目配置文件
+	|————help  	#存放LARS帮助文件中的文档
+	|————images	#存放LARS所用到的图片、图标资源
+	|————lars	#LARS的主要实现代码
+		|————assembler #实现LoongArch 32汇编程序编译过程的代码
+		|————loongarch #实现LoongArch 32架构的核心代码，含硬件模拟，指令集模拟
+			|————dump          #内存转储模拟代码
+			|————hardware      #硬件模拟代码
+			|____instructions  #指令集模拟代码
+		|————simulator #实现LoongArch 32汇编程序运行过程的代码
+		|————tools     #实现拓展工具的代码
+		|————util      #自定便于代码编写的方法类代码
+		|____venus     #前端GUI实现代码
+	|————META-INF	#打包Jar包时自动生成的配置文件
+	|————out	    #运行文件
+	|————test	    #存放指令集测试汇编程序
+	|————docs	    #存放项目文档
+		|————picture 	    #存放项目文档所需图片
+		|————proj_docs.pdf   #项目文档的pdf格式
+		|____proj_docs.md    #项目文档的markdown格式
+	|————Lars.jar    #Lars打包的Jar包文件
+	|————Lars.java   #Lars的启动主类
+	|————LoongArchXRayOpcode.xml  #存放X-ray工具相关的信息
+	|____PseudoOps.txt			 #定义伪指令的文件
+```
 
 ## 5. 开源协议
 
-本项目遵循大赛要求，比赛代码，技术文档，答辩材料均开源。
+本项目的比赛代码，技术文档，答辩材料均遵循大赛要求的具体协议进行开源。
 
 ### 5.1 源代码开源协议
 
-项目源代码遵循 **GPL V3.0** 开源协议。
+项目源代码遵循 [**GPL V3.0**][1] 开源协议。
 
-#### 5.2 文档开源协议
+### 5.2 文档开源协议
 
-项目文档遵循 **CC-BY-SA 4.0** 开源协议。
+项目相关文档材料遵循 [**CC-BY-SA 4.0**][2] 开源协议。
+
+[1]:./LICENSE
+[2]:./docs/LICENSE.txt
 
 
 ## 6. 致谢与联系信息
@@ -147,5 +171,3 @@ JDK配置方法:(https://blog.csdn.net/weixin_52070377/article/details/133829439
 Email：junjie_xian@nuaa.edu.cn
 
 QQ：1799364931
-
-[README(EN).md]: README(EN).md

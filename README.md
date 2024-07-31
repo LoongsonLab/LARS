@@ -35,7 +35,7 @@ Mars 4.5的开源协议为 [**MIT**](https://opensource.org/license/mit) 协议�
 
 #### 1.2.2 Quadruple
 
-**Quadruple** 是用于四精度浮点运算的 Java 类。其主要作用是进行高精度的浮点运算模拟。
+[**Quadruple**](./lars/Quadruple.java) 是用于四精度浮点运算的 Java 类。其主要作用是进行高精度的浮点运算模拟。
 
 在本项目中，Quadruple主要用于浮点运算处理中，对浮点运算过程中较高精度的中间结果模拟。
 
