@@ -1888,13 +1888,11 @@ public class InstructionSet {
                                        ||FloatingException.isSNaN(src2)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
-                               operator2.abs();
-                               operator1.abs();
                                //进行运算
-                               operator2.assignMax(operator1);
+                               Quadruple operator3=new Quadruple(operator2.abs().assignMax(operator1.abs()));
                                //运算后舍入
                                float result;
-                               if(operator2.equals(operator2.abs())){
+                               if(operator3.equals(operator2.abs())){
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src2));
                                    operator2=new Quadruple(src2);
                                    exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
@@ -1937,13 +1935,11 @@ public class InstructionSet {
                                        ||FloatingException.isSNaN(src2)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
-                               operator2.abs();
-                               operator1.abs();
                                //进行运算
-                               operator2.assignMax(operator1);
+                               Quadruple operator3=new Quadruple(operator2.abs().assignMax(operator1.abs()));
                                //运算后舍入
                                double result;
-                               if(operator2.equals(operator2.abs())){
+                               if(operator3.equals(operator2.abs())){
                                    result=FloatingException.getRoundOffResultDouble(new Quadruple(src2));
                                    operator2=new Quadruple(src2);
                                    exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
@@ -1986,13 +1982,11 @@ public class InstructionSet {
                                        ||FloatingException.isSNaN(src2)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
-                               operator2.abs();
-                               operator1.abs();
-                               //进行运算
-                               operator2.assignMin(operator1);
+                               Quadruple operator3=new Quadruple(operator2.abs().assignMin(operator1.abs()));
+
                                //运算后舍入
                                float result;
-                               if(operator2.equals(operator2.abs())){
+                               if(operator3.equals(operator2.abs())){
                                    result=FloatingException.getRoundOffResultFloat(new Quadruple(src2));
                                    operator2=new Quadruple(src2);
                                    exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,true));
@@ -2035,13 +2029,11 @@ public class InstructionSet {
                                        ||FloatingException.isSNaN(src2)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
-                               operator2.abs();
-                               operator1.abs();
-                               //进行运算
-                               operator2.assignMin(operator1);
+                               Quadruple operator3=new Quadruple(operator2.abs().assignMin(operator1.abs()));
+
                                //运算后舍入
                                double result;
-                               if(operator2.equals(operator2.abs())){
+                               if(operator3.equals(operator2.abs())){
                                    result=FloatingException.getRoundOffResultDouble(new Quadruple(src2));
                                    operator2=new Quadruple(src2);
                                    exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator2,false));
@@ -2085,7 +2077,7 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
-                               operator1.abs();
+                               operator1=operator1.abs();
                                //运算后舍入
                                float result=FloatingException.getRoundOffResultFloat(operator1);
                                //获取例外列表
@@ -2122,7 +2114,7 @@ public class InstructionSet {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
-                               operator1.abs();
+                               operator1=operator1.abs();
                                //运算后舍入
                                double result=FloatingException.getRoundOffResultDouble(operator1);
                                //获取例外列表
