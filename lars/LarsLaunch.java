@@ -384,10 +384,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                verbose = false;
                continue;
             }
-            if (args[i].toLowerCase().equals("db")) {
-               delayedBranching = true;
-               continue;
-            }
             if (args[i].toLowerCase().equals("np") || args[i].toLowerCase().equals("ne")) {
                pseudo = false;
                continue;
@@ -470,7 +466,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             return programRan;
          }
          try {
-            Globals.getSettings().setBooleanSettingNonPersistent(Settings.DELAYED_BRANCHING_ENABLED, delayedBranching);
             Globals.getSettings().setBooleanSettingNonPersistent(Settings.SELF_MODIFYING_CODE_ENABLED, selfModifyingCode);
 
 
