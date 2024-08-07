@@ -4366,16 +4366,16 @@ public class InstructionSet {
                                //运算后舍入
                                int result;
                                switch ((Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8){
-                                   case 0:{
+                                   case 0->{
                                        result=roundToNearestEven(src1);
                                    }
-                                   case 1:{
+                                   case 1->{
                                        result=(int)Math.floor(src1);
                                    }
-                                   case 2:{
+                                   case 2->{
                                        result=(int)Math.ceil(src1);
                                    }
-                                   default:{
+                                   default->{
                                        result=(int)src1;
                                    }
                                }
@@ -4410,18 +4410,18 @@ public class InstructionSet {
                                }
                                //运算后舍入
                                int result;
-                               switch ((Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8){
-                                   case 0:{
-                                       result=roundToNearestEven(src1);
+                               switch ((Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8) {
+                                   case 0 -> {
+                                       result = roundToNearestEven(src1);
                                    }
-                                   case 1:{
-                                       result=(int)Math.floor(src1);
+                                   case 1 -> {
+                                       result = (int) Math.floor(src1);
                                    }
-                                   case 2:{
-                                       result=(int)Math.ceil(src1);
+                                   case 2 -> {
+                                       result = (int) Math.ceil(src1);
                                    }
-                                   default:{
-                                       result=(int)src1;
+                                   default -> {
+                                       result = (int) src1;
                                    }
                                }
                                //获取例外列表
@@ -4749,7 +4749,7 @@ public class InstructionSet {
                                int[] operands = statement.getOperands();
                                long rjValue = RegisterFile.getValue(operands[1]);
                                //将rj的值的低32位写入到浮点寄存器fd中
-                               Coprocessor1.updateRegisterDouble(operands[0], rjValue & 0xFFFFFFFF);
+                               Coprocessor1.updateRegisterDouble(operands[0], rjValue);
                            }
                        }));
 
@@ -4765,7 +4765,7 @@ public class InstructionSet {
                                //从浮点寄存器fd获取低32位值
                                int fdLow = Coprocessor1.get32bitValue(operands[0]);
                                //将rj的值的高32位写入到浮点寄存器fd中
-                               long fdHigh = ((rjValue)<<32) + (fdLow & 0xFFFFFFFF);
+                               long fdHigh = ((rjValue)<<32) + (fdLow);
                                Coprocessor1.updateRegisterDouble(operands[0], fdHigh);
                            }
                        }));
@@ -4844,27 +4844,30 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                int lowestBit = Coprocessor1.get32bitValue(operands[1]) & 0x1; //获取浮点寄存器$f1的最低一位的值
-                               Coprocessor0.updateRegister(operands[0], lowestBit);           //将最低一位的值写入条件标志寄存器$cd
+                               if(lowestBit==1){
+                                   Coprocessor1.setConditionFlag(operands[0]);//将最低一位的值写入条件标志寄存器$cd
+                               }
+                               else{
+                                   Coprocessor1.clearConditionFlag(operands[0]);
+                               }
                            }
                        }));
 
        instructionList.add(
-               new BasicInstruction("movcf2fr $fcc0,$t1",
+               new BasicInstruction("movcf2fr $f0,$fcc1",
                        "The lowest one-bit assignment of the condition flag register: Set the value of the floating-point register $t1 to the lowest bit of $f0",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110101 00 bbb aaaaa",
                        new SimulationCode() {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
-                               int lowestBit = Coprocessor0.getValue(operands[1]) & 0x1;
-                               int fdValue = Coprocessor1.get32bitValue(operands[0]);
-                               int updatedFdValue = (fdValue & 0xFFFFFFFE) | lowestBit;
-                               Coprocessor1.updateRegisterFloat(operands[0], updatedFdValue);
+                               int lowestBit = Coprocessor1.getConditionFlag(operands[1]);
+                               Coprocessor1.updateRegisterDouble(operands[0], lowestBit);
                            }
                        }));
             //---------------------------------------MOVGR2CF,MOVCF2GR---------------------------------------------//
        instructionList.add(
-               new BasicInstruction("movgr2cf $t0,$t1",
+               new BasicInstruction("movgr2cf $fcc0,$t1",
                        "The lowest one-bit assignment of the common register: Set the lowest bit value of the common register $t1 to $t0",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110110 bbbbb 00 aaa",
@@ -4874,12 +4877,17 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                int lowestBit = RegisterFile.getValue(operands[1]) & 0x1;
-                               Coprocessor0.updateRegister(operands[0], lowestBit);
+                               if(lowestBit==1){
+                                   Coprocessor1.setConditionFlag(operands[0]);//将最低一位的值写入条件标志寄存器$cd
+                               }
+                               else{
+                                   Coprocessor1.clearConditionFlag(operands[0]);
+                               }
                            }
                        }));
 
        instructionList.add(
-               new BasicInstruction("movcf2gr $t0,$t1",
+               new BasicInstruction("movcf2gr $t0,$fcc1",
                        "The lowest one-bit value is assigned to the universal register: Set the value of the common register $t1 to the lowest bit of $t0 ",
                        BasicInstructionFormat.TWO_R_TYPE,
                        "0000000100010100110110 00 bbb aaaaa",
@@ -4888,7 +4896,7 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
                                int[] operands = statement.getOperands();
-                               int lowestBit = Coprocessor0.getValue(operands[1]) & 0x1;
+                               int lowestBit = Coprocessor1.getConditionFlag(operands[1]);
                                RegisterFile.updateRegister(operands[0], lowestBit);
                            }
                        }));
@@ -4925,67 +4933,6 @@ public class InstructionSet {
                        }));
        //---------------------------------------浮点普通访存指令----------------------------------------------//
 //----------------------------------FLD.{S/D},FST.{S/D}----------------------------------------------//
-       instructionList.add(
-               new BasicInstruction("ftint.s.w $f0,$f1",
-                       "Floating point transformation from single precision : Set $f0 to integer value of $f1",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011011000001 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result= (int) src1;
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,true));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0], result);
-                           }
-                       }));
-
-       instructionList.add(
-               new BasicInstruction("ftint.d.w $f0,$f1",
-                       "Floating point transformation from double precision : Set $f0 to integer value of $f1",
-                       BasicInstructionFormat.TWO_R_TYPE,
-                       "0000000100011011000010 bbbbb aaaaa",
-                       new SimulationCode()
-                       {
-                           public void simulate(ProgramStatement statement) throws ProcessingException
-                           {
-                               int[] operands = statement.getOperands();
-                               ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               Quadruple operator1=new Quadruple(src1);
-                               //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
-                                   exception.add(FloatingException.INVALID_OPERATION);
-                               }
-                               //运算后舍入
-                               int result=(int) src1;
-                               //获取例外列表
-                               exception.addAll(FloatingException.getExceptionList(new Quadruple(result),operator1,false));
-                               //送入异常判断
-                               int ex=FloatingException.isFloatingTrapIn(exception);
-                               if(ex!=-1){
-                                   throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
-                               }
-                               Coprocessor1.updateRegisterFloat(operands[0],result);
-                           }
-                       }));
-
-
        //-----------------------------------------------------------------------------------------------------//
        instructionList.add(
                new BasicInstruction("fld.s $f1,$t2,-1000",
