@@ -41,21 +41,21 @@ public class FloatingException {
     public static final int ROUND_TOWARDS_POSITIVE=2;
     public static final int ROUND_TOWARDS_NEGATIVE=3;
 
-
-    public static final int QUADRUPLE_EXPONENT_BIAS=0x3FFF;
-    public static final int DOUBLE_EXPONENT_BIAS=0x3FF;
-    public static final int FLOAT_EXPONENT_BIAS=0x7F;
-
     public static final long QUADRUPLE_SIGN_MASK=    0x8000_0000_0000_0000L;
     public static final long QUADRUPLE_EXPONENT_MASK=0x7FFF_0000_0000_0000L;
     public static final long QUADRUPLE_MANTHI_MASK=  0x0000_FFFF_FFFFF_FFFL;
     public static final long QUADRUPLE_MANTLO_MASK=  0xFFFF_FFFF_FFFFF_FFFL;
+    public static final int QUADRUPLE_EXPONENT_BIAS= 0x3FFF;
 
     public static final long DOUBLE_SIGN_MASK=       0x8000_0000_0000_0000L;
     public static final long DOUBLE_EXPONENT_MASK=   0x7FF0_0000_0000_0000L;
+    public static final int DOUBLE_EXPONENT_BIAS=    0x3FF;
+    public static final long DOUBLE_MANT_MASK=       0x000F_FFFF_FFFF_FFFFL;
 
     public static final int FLOAT_SIGN_MASK = 0x8000_0000;
     public static final int FLOAT_EXPONENT_MASK = 0x7F80_0000;
+    public static final int FLOAT_EXPONENT_BIAS=0x7F;
+    public static final int FLOAT_MANT_MASK= 0x007F_FFFF;
 
     public static final int FLOAT_SUBNORMAL_ROUND_OFF_NUMBER = 0x0000_0001;
     public static final long DOUBLE_SUBNORMAL_ROUND_OFF_NUMBER=0x0000_0000_0000_0001L;
@@ -227,33 +227,33 @@ public class FloatingException {
     //按理来说程序不会无缘无故提供一个sNan
     //判断NAN是静默的还是非静默的
     //Sign NaN
-    public static boolean isSNaN(float f){
-        return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==1;
+    public static boolean isSNaN(int f){
+        return Float.isNaN(Float.intBitsToFloat(f))&&((f>>22)&1)==0;
     }
 
-    public static boolean isQNaN(float f){
-        return Float.isNaN(f)&((Float.floatToIntBits(f)>>22)&1)==0;
+    public static boolean isQNaN(int f){
+        return Float.isNaN(Float.intBitsToFloat(f))&&((f>>22)&1)==1;
     }
 
-    public static boolean isSNaN(double f){
-        return Double.isNaN(f)&((Double.doubleToRawLongBits(f)>>51)&1)==1;
+    public static boolean isSNaN(long f){
+        return Double.isNaN(Double.longBitsToDouble(f))&((f>>51)&1)==0;
     }
 
-    public static boolean isQNaN(double f){
-        return Double.isNaN(f)&((Double.doubleToRawLongBits(f)>>51)&1)==0;
+    public static boolean isQNaN(long f){
+        return Double.isNaN(Double.longBitsToDouble(f))&((f>>51)&1)==1;
     }
 
 
     //使用getPriorityQNan之前需要判断是否存在QNan
-    public static boolean isContainQNaN(float fa,float fj,float fk){
+    public static boolean isContainQNaN(int fa,int fj,int fk){
         return isQNaN(fa)|| isQNaN(fj)|| isQNaN(fk);
     }
 
-    public static boolean isContainQNaN(float fa,float fj){
+    public static boolean isContainQNaN(int fa,int fj){
         return isQNaN(fa)|| isQNaN(fj);
     }
 
-    public static float getPriorityQNaN(float fa,float fj,float fk){
+    public static int getPriorityQNaN(int fa,int fj,int fk){
         if(isQNaN(fa))
             return fa;
         if(isQNaN(fj))
@@ -263,7 +263,7 @@ public class FloatingException {
         return 0;
     }
 
-    public static float getPriorityQNaN(float fa,float fj){
+    public static int getPriorityQNaN(int fa,int fj){
         if(isQNaN(fa))
             return fa;
         if(isQNaN(fj))
@@ -271,15 +271,15 @@ public class FloatingException {
         return 0;
     }
 
-    public static boolean isContainQNaN(double fa,double fj,double fk){
+    public static boolean isContainQNaN(long fa,long fj,long fk){
         return isQNaN(fa)|| isQNaN(fj)|| isQNaN(fk);
     }
 
-    public static boolean isContainQNaN(double fa,double fj){
+    public static boolean isContainQNaN(long fa,long fj){
         return isQNaN(fa)|| isQNaN(fj);
     }
 
-    public static double getPriorityQNaN(double fa,double fj,double fk){
+    public static long getPriorityQNaN(long fa,long fj,long fk){
         if(isQNaN(fa))
             return fa;
         if(isQNaN(fj))
@@ -289,13 +289,97 @@ public class FloatingException {
         return 0;
     }
 
-    public static double getPriorityQNaN(double fa,double fj){
+    public static long getPriorityQNaN(long fa,long fj){
         if(isQNaN(fa))
             return fa;
         if(isQNaN(fj))
             return fj;
         return 0;
     }
+
+
+    //here to get QNan from SNan
+    public static int getQNaNFromSNanEqual(int src){
+        if(!isSNaN(src))
+            return src;
+        return src+(1<<22);
+    }
+
+    public static long getQNaNFromSNanWide(int src){
+        int srcInt=Float.floatToRawIntBits(src);
+        //sign
+        long result= (long) (srcInt & FLOAT_SIGN_MASK) <<32;
+        //exp
+        result+=(0x7FF8_0000_0000_0000L);
+        //mant
+        result+=((long)(srcInt&FLOAT_MANT_MASK))<<(51-22);
+        return result;
+    }
+
+    public static long getQNaNFromSNanEqual(long src){
+        if(!isSNaN(src))
+            return src;
+        return src+(1L<<51);
+    }
+
+    public static float getQNaNFromSNanNarrow(long src){
+        //sign
+        int result= (int) ((src & DOUBLE_SIGN_MASK) >>32);
+        //exp
+        result+=(0x7FC0_0000);
+        //mant
+        result+=((src&DOUBLE_MANT_MASK))>>(51-22);
+        return result;
+    }
+
+
+    //获取优先级最高的Nan，先将Snan传播成Qnan，然后再根据Qnan的优先级取
+    public static int getPriorityNan(int fa,int fj,int fk){
+        fa=getQNaNFromSNanEqual(fa);
+        fj=getQNaNFromSNanEqual(fj);
+        fk=getQNaNFromSNanEqual(fk);
+        if(isQNaN(fa))
+            return fa;
+        if(isQNaN(fj))
+            return fj;
+        if(isQNaN(fk))
+            return fk;
+        return 0;
+    }
+
+    public static int getPriorityNan(int fj,int fk){
+        fj=getQNaNFromSNanEqual(fj);
+        fk=getQNaNFromSNanEqual(fk);
+        if(isQNaN(fj))
+            return fj;
+        if(isQNaN(fk))
+            return fk;
+        return 0;
+    }
+
+    public static long getPriorityNan(long fa,long fj,long fk){
+        fa=getQNaNFromSNanEqual(fa);
+        fj=getQNaNFromSNanEqual(fj);
+        fk=getQNaNFromSNanEqual(fk);
+        if(isQNaN(fa))
+            return fa;
+        if(isQNaN(fj))
+            return fj;
+        if(isQNaN(fk))
+            return fk;
+        return 0;
+    }
+
+    public static long getPriorityNan(long fj,long fk){
+        fj=getQNaNFromSNanEqual(fj);
+        fk=getQNaNFromSNanEqual(fk);
+        if(isQNaN(fj))
+            return fj;
+        if(isQNaN(fk))
+            return fk;
+        return 0;
+    }
+
 
     //获取例外列表 （此方法不包含非法操作例外和除零例外的获取，只对舍入结果和中间结果判断相关例外有效）
 
@@ -365,13 +449,13 @@ public class FloatingException {
            default ->{
                return roundTiesToEvenDouble(intermediateResult);
            }
-            case 1 -> {
+           case ROUND_TOWARD_ZERO -> {
                 return roundTowardZeroDouble(intermediateResult);
             }
-            case 2 -> {
+           case ROUND_TOWARDS_POSITIVE -> {
                 return roundTowardPositiveDouble(intermediateResult);
             }
-            case 3 -> {
+           case ROUND_TOWARDS_NEGATIVE -> {
                return roundTowardNegativeDouble(intermediateResult);
             }
        }
@@ -383,13 +467,13 @@ public class FloatingException {
             default ->{
                 return roundTiesToEvenFloat(intermediateResult);
             }
-            case 1 -> {
+            case ROUND_TOWARD_ZERO -> {
                 return roundTowardZeroFloat(intermediateResult);
             }
-            case 2 -> {
+            case ROUND_TOWARDS_POSITIVE -> {
                 return roundTowardPositiveFloat(intermediateResult);
             }
-            case 3 -> {
+            case ROUND_TOWARDS_NEGATIVE -> {
                 return roundTowardNegativeFloat(intermediateResult);
             }
         }

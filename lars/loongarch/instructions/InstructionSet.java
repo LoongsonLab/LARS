@@ -5,6 +5,7 @@ import lars.loongarch.hardware.*;
 import lars.loongarch.instructions.syscalls.*;
 import lars.*;
 
+import java.awt.geom.Line2D;
 import java.math.RoundingMode;
 import java.util.*;
 import java.io.*;
@@ -935,14 +936,15 @@ public class InstructionSet {
                                int[] operands = statement.getOperands();
                                //exception
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               //double src3=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
                                        ||(src1==Float.NEGATIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
                                        ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.POSITIVE_INFINITY)){
 
@@ -964,11 +966,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                  result=FloatingException.getPriorityQNaN(src1,src2);
+                               int nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -984,13 +988,15 @@ public class InstructionSet {
                                int[] operands = statement.getOperands();
                                //exception
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
                                        ||(src1==Double.NEGATIVE_INFINITY&&src2==Double.POSITIVE_INFINITY)
                                        ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.POSITIVE_INFINITY)){
 
@@ -1010,8 +1016,9 @@ public class InstructionSet {
                                }
 
                                //判断是否存在NaN
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               long nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   result=nan;
                                }
 
                                Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
@@ -1031,13 +1038,15 @@ public class InstructionSet {
                                int[] operands = statement.getOperands();
                                //exception
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
                                        ||(src1==Float.POSITIVE_INFINITY&&src2==Float.POSITIVE_INFINITY)
                                        ||(src2==Float.NEGATIVE_INFINITY&&src1==Float.NEGATIVE_INFINITY)) {
 
@@ -1057,8 +1066,9 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               int nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   result=nan;
                                }
 
                                Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
@@ -1077,13 +1087,15 @@ public class InstructionSet {
                                int[] operands = statement.getOperands();
                                //exception
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
                                        ||(src1==Double.POSITIVE_INFINITY&&src2==Double.POSITIVE_INFINITY)
                                        ||(src2==Double.NEGATIVE_INFINITY&&src1==Double.NEGATIVE_INFINITY)){
 
@@ -1103,11 +1115,13 @@ public class InstructionSet {
                                }
 
                                //判断是否存在NaN
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               long nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1124,13 +1138,15 @@ public class InstructionSet {
                                int[] operands = statement.getOperands();
                                //exception
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
                                        ||(src1==0&&Float.isInfinite(src2))
                                        ||(src2==0&&Float.isInfinite(src1))){
                                    exception.add(FloatingException.INVALID_OPERATION);
@@ -1149,11 +1165,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               int nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -1169,13 +1187,15 @@ public class InstructionSet {
                                int[] operands = statement.getOperands();
                                //exception
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
                                        ||(src1==0&&Double.isInfinite(src2))
                                        ||(src2==0&&Double.isInfinite(src1))){
                                    exception.add(FloatingException.INVALID_OPERATION);
@@ -1194,8 +1214,9 @@ public class InstructionSet {
                                }
 
                                //判断是否存在NaN
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               long nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   result=nan;
                                }
 
                                Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
@@ -1215,13 +1236,15 @@ public class InstructionSet {
                                int[] operands = statement.getOperands();
                                //exception
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
                                        ||(Float.isInfinite(src1)&&Float.isInfinite(src2))
                                        ||(src1==0&&src2==0)) {
 
@@ -1245,11 +1268,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               int nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -1265,13 +1290,15 @@ public class InstructionSet {
                                int[] operands = statement.getOperands();
                                //exception
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
                                        ||(Double.isInfinite(src1)&&Double.isInfinite(src2))
                                        ||(src1==0&&src2==0)) {
 
@@ -1294,11 +1321,13 @@ public class InstructionSet {
                                }
 
                                //判断是否存在NaN
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               long nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1318,16 +1347,19 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
-                               float src3=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[3]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               int src3Raw=Coprocessor1.get32bitValue(operands[3]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
+                               float src3=Float.intBitsToFloat(src3Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                Quadruple operator3=new Quadruple(src3);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isSNaN(src3) //对SNan的操作
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isSNaN(src3Raw) //对SNan的操作
                                        ||(Float.isInfinite(src1)&&src2==0) //0和无穷做乘法
                                        ||(Float.isInfinite(src2)&&src1==0)
                                        ||(src2*src1==Float.POSITIVE_INFINITY&&src3==Float.NEGATIVE_INFINITY)
@@ -1347,8 +1379,12 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2,src3)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2,src3);
+                               int nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
                                }
 
                                Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
@@ -1368,16 +1404,19 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
-                               double src3=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[3]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               long src3Raw=Coprocessor1.get64bitValue(operands[3]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
+                               double src3=Double.longBitsToDouble(src3Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                Quadruple operator3=new Quadruple(src3);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isSNaN(src3) //对SNan的操作
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isSNaN(src3Raw) //对SNan的操作
                                        ||(Double.isInfinite(src1)&&src2==0) //0和无穷做乘法
                                        ||(Double.isInfinite(src2)&&src1==0)
                                        ||(src2*src1==Double.POSITIVE_INFINITY&&src3==Double.NEGATIVE_INFINITY)
@@ -1397,11 +1436,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2,src3)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2,src3);
+                               long nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1417,16 +1458,19 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
-                               float src3=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[3]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               int src3Raw=Coprocessor1.get32bitValue(operands[3]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
+                               float src3=Float.intBitsToFloat(src3Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                Quadruple operator3=new Quadruple(src3);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isSNaN(src3) //对SNan的操作
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isSNaN(src3Raw) //对SNan的操作
                                        ||(Float.isInfinite(src1)&&src2==0) //0和无穷做乘法
                                        ||(Float.isInfinite(src2)&&src1==0)
                                        ||(src2*src1==Float.POSITIVE_INFINITY&&src3==Float.POSITIVE_INFINITY)
@@ -1446,11 +1490,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2,src3)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2,src3);
+                               int nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -1466,16 +1512,19 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
-                               double src3=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[3]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               long src3Raw=Coprocessor1.get64bitValue(operands[3]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
+                               double src3=Double.longBitsToDouble(src3Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                Quadruple operator3=new Quadruple(src3);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isSNaN(src3) //对SNan的操作
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isSNaN(src3Raw) //对SNan的操作
                                        ||(Double.isInfinite(src1)&&src2==0) //0和无穷做乘法
                                        ||(Double.isInfinite(src2)&&src1==0)
                                        ||(src2*src1==Double.POSITIVE_INFINITY&&src3==Double.POSITIVE_INFINITY)
@@ -1495,11 +1544,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2,src3)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2,src3);
+                               long nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1515,16 +1566,19 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
-                               float src3=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[3]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               int src3Raw=Coprocessor1.get32bitValue(operands[3]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
+                               float src3=Float.intBitsToFloat(src3Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                Quadruple operator3=new Quadruple(src3);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isSNaN(src3) //对SNan的操作
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isSNaN(src3Raw) //对SNan的操作
                                        ||(Float.isInfinite(src1)&&src2==0) //0和无穷做乘法
                                        ||(Float.isInfinite(src2)&&src1==0)
                                        ||(src2*src1==Float.POSITIVE_INFINITY&&src3==Float.NEGATIVE_INFINITY)
@@ -1545,11 +1599,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2,src3)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2,src3);
+                               int nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -1565,16 +1621,19 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
-                               double src3=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[3]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               long src3Raw=Coprocessor1.get64bitValue(operands[3]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
+                               double src3=Double.longBitsToDouble(src3Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                Quadruple operator3=new Quadruple(src3);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isSNaN(src3) //对SNan的操作
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isSNaN(src3Raw) //对SNan的操作
                                        ||(Double.isInfinite(src1)&&src2==0) //0和无穷做乘法
                                        ||(Double.isInfinite(src2)&&src1==0)
                                        ||(src2*src1==Double.POSITIVE_INFINITY&&src3==Double.NEGATIVE_INFINITY)
@@ -1595,11 +1654,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2,src3)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2,src3);
+                               long nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1615,16 +1676,19 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
-                               float src3=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[3]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               int src3Raw=Coprocessor1.get32bitValue(operands[3]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
+                               float src3=Float.intBitsToFloat(src3Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                Quadruple operator3=new Quadruple(src3);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isSNaN(src3) //对SNan的操作
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isSNaN(src3Raw) //对SNan的操作
                                        ||(Float.isInfinite(src1)&&src2==0) //0和无穷做乘法
                                        ||(Float.isInfinite(src2)&&src1==0)
                                        ||(src2*src1==Float.POSITIVE_INFINITY&&src3==Float.POSITIVE_INFINITY)
@@ -1645,11 +1709,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2,src3)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2,src3);
+                               int nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -1665,16 +1731,19 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
-                               double src3=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[3]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               long src3Raw=Coprocessor1.get64bitValue(operands[3]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
+                               double src3=Double.longBitsToDouble(src3Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                Quadruple operator3=new Quadruple(src3);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isSNaN(src3) //对SNan的操作
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isSNaN(src3Raw) //对SNan的操作
                                        ||(Double.isInfinite(src1)&&src2==0) //0和无穷做乘法
                                        ||(Double.isInfinite(src2)&&src1==0)
                                        ||(src2*src1==Double.POSITIVE_INFINITY&&src3==Double.POSITIVE_INFINITY)
@@ -1695,11 +1764,13 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2,src3)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2,src3);
+                               long nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-
-                               Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1717,13 +1788,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1738,10 +1811,13 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               int nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1757,13 +1833,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1778,10 +1856,13 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               long nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1797,13 +1878,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1818,10 +1901,13 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               int nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1837,13 +1923,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1858,10 +1946,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               long nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));                               }
                            }
                        }));
 
@@ -1879,13 +1969,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1907,10 +1999,13 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               int nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -1926,13 +2021,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -1954,10 +2051,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               long nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));                               }
                            }
                        }));
 
@@ -1973,13 +2072,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                Quadruple operator3=new Quadruple(operator2.abs().assignMin(operator1.abs()));
@@ -2001,10 +2102,13 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               int nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -2020,13 +2124,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                Quadruple operator3=new Quadruple(operator2.abs().assignMin(operator1.abs()));
@@ -2048,10 +2154,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               long nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));                               }
                            }
                        }));
 
@@ -2070,10 +2178,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -2088,10 +2197,13 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterFloat(operands[0], src1Raw);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
+
                            }
                        }));
 
@@ -2107,10 +2219,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -2125,10 +2238,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterDouble(operands[0],src1Raw);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -2144,10 +2259,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -2162,10 +2278,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterFloat(operands[0], src1Raw);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -2181,10 +2299,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -2199,10 +2318,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterDouble(operands[0],src1Raw);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -2221,10 +2342,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -2239,10 +2361,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterFloat(operands[0], src1Raw);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -2258,10 +2382,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -2276,10 +2401,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterDouble(operands[0],src1Raw);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -2295,10 +2422,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //除数为零异常
@@ -2318,10 +2446,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterFloat(operands[0], src1Raw);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -2337,10 +2467,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //除数为零异常
@@ -2360,10 +2491,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterDouble(operands[0],src1Raw);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -2379,10 +2512,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //除数为零异常
@@ -2403,10 +2537,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterFloat(operands[0], src1Raw);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               }
                            }
                        }));
 
@@ -2422,10 +2558,11 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //除数为零异常
@@ -2446,10 +2583,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isQNaN(src1)){
-                                   result=src1;
+                               if(FloatingException.isQNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterDouble(operands[0],src1Raw);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -2467,13 +2606,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1=Float.intBitsToFloat(src1Raw);
+                               float src2=Float.intBitsToFloat(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -2492,10 +2633,13 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               int nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 
@@ -2511,13 +2655,15 @@ public class InstructionSet {
                                //创建异常数组
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1=Double.longBitsToDouble(src1Raw);
+                               double src2=Double.longBitsToDouble(src2Raw);
                                Quadruple operator1=new Quadruple(src1);
                                Quadruple operator2=new Quadruple(src2);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)
-                                       ||FloatingException.isSNaN(src2)){
+                               if(FloatingException.isSNaN(src1Raw)
+                                       ||FloatingException.isSNaN(src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行运算
@@ -2536,10 +2682,12 @@ public class InstructionSet {
                                    throw new ProcessingException(statement,FloatingException.getExceptionMessage(ex),ex,(Coprocessor0.getValue(Coprocessor0.FCSR3)&0x0000_0300)>>8);
                                }
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               if(FloatingException.isContainQNaN(src1,src2)){
-                                   result=FloatingException.getPriorityQNaN(src1,src2);
+                               long nan=FloatingException.getPriorityNan(src1Raw,src2Raw);
+                               if(nan!=0){
+                                   Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));                               }
                            }
                        }));
 
@@ -2556,7 +2704,8 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
                                int[] operands = statement.getOperands();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //进行运算
                                int result=0;
@@ -2564,11 +2713,11 @@ public class InstructionSet {
                                int negativeBias=2+4;
                                boolean isPositive=((Float.floatToRawIntBits(src1)&FloatingException.FLOAT_SIGN_MASK)==0);
                                //SNan
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    result=1;
                                }
                                //QNan
-                               else if(FloatingException.isQNaN(src1)){
+                               else if(FloatingException.isQNaN(src1Raw)){
                                    result=1<<1;
                                }
                                //positive
@@ -2600,7 +2749,8 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
                                int[] operands = statement.getOperands();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //进行运算
                                long result=0;
@@ -2608,11 +2758,11 @@ public class InstructionSet {
                                int negativeBias=2+4;
                                boolean isPositive=((Double.doubleToLongBits(src1)&FloatingException.DOUBLE_SIGN_MASK)==0);
                                //SNan
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    result=1;
                                }
                                //QNan
-                               else if(FloatingException.isQNaN(src1)){
+                               else if(FloatingException.isQNaN(src1Raw)){
                                    result=1<<1;
                                }
                                //positive
@@ -2649,12 +2799,14 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                Quadruple operator1 = new Quadruple(src1);
                                Quadruple operator2 = new Quadruple(src2);
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //异常判断
@@ -2676,12 +2828,14 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                               long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                Quadruple operator1 = new Quadruple(src1);
                                Quadruple operator2 = new Quadruple(src2);
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //异常判断
@@ -2704,16 +2858,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=true;
                                }
                                //进行判断
-                               if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                    temp=true;
                                }
                                //异常判断
@@ -2742,16 +2898,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=true;
                                }
                                //进行判断
-                               if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                    temp=true;
                                }
                                //异常判断
@@ -2779,11 +2937,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -2815,11 +2975,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -2851,16 +3013,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=true;
                                }
                                //进行判断
-                               else if( FloatingException.isContainQNaN(src1,src2)||src1==src2 ){
+                               else if( FloatingException.isContainQNaN(src1Raw,src2Raw)||src1==src2 ){
                                    temp=true;
                                }
                                //异常判断
@@ -2888,16 +3052,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=true;
                                }
                                //进行判断
-                               else if(FloatingException.isContainQNaN(src1,src2) || src1==src2 ){
+                               else if(FloatingException.isContainQNaN(src1Raw,src2Raw) || src1==src2 ){
                                    temp=true;
                                }
                                //异常判断
@@ -2925,11 +3091,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -2961,11 +3129,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -2997,16 +3167,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=true;
                                }
                                //进行判断
-                               else if(FloatingException.isContainQNaN(src1,src2)||src1<src2){
+                               else if(FloatingException.isContainQNaN(src1Raw,src2Raw)||src1<src2){
                                    temp=true;
                                }
                                //异常判断
@@ -3034,16 +3206,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp =true;
                                }
                                //进行判断
-                               else if(FloatingException.isContainQNaN(src1,src2)||src1<src2 ){
+                               else if(FloatingException.isContainQNaN(src1Raw,src2Raw)||src1<src2 ){
                                    temp=true;
                                }
                                //异常判断
@@ -3071,11 +3245,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3107,11 +3283,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3143,16 +3321,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=true;
                                }
                                //进行判断
-                               else if( FloatingException.isContainQNaN(src1,src2)||src1<=src2){
+                               else if( FloatingException.isContainQNaN(src1Raw,src2Raw)||src1<=src2){
                                    temp=true;
                                }
                                //异常判断
@@ -3180,16 +3360,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=true;
                                }
                                //进行判断
-                               else if( FloatingException.isContainQNaN(src1,src2)||src1<=src2){
+                               else if( FloatingException.isContainQNaN(src1Raw,src2Raw)||src1<=src2){
                                    temp=true;
                                }
                                //异常判断
@@ -3217,11 +3399,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3253,11 +3437,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3289,16 +3475,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=true;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=false;
                                }
                                //进行判断
-                               if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                    temp=false;
                                }
                                //异常判断
@@ -3326,16 +3514,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=true;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=false;
                                }
                                //进行判断
-                               if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                    temp=false;
                                }
                                //异常判断
@@ -3363,16 +3553,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=true;
                                }
                                //进行判断
-                               if(src1!=src2 || FloatingException.isContainQNaN(src1,src2)){
+                               if(src1!=src2 || FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                    temp=true;
                                }
                                //异常判断
@@ -3400,16 +3592,18 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=true;
                                }
                                //进行判断
-                               if(src1!=src2 || FloatingException.isContainQNaN(src1,src2)){
+                               if(src1!=src2 || FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                    temp=true;
                                }
                                //异常判断
@@ -3437,10 +3631,12 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //异常判断
@@ -3462,10 +3658,12 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //异常判断
@@ -3488,13 +3686,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -3524,13 +3724,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -3560,11 +3762,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3596,11 +3800,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3632,13 +3838,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -3672,13 +3880,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -3712,11 +3922,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3748,11 +3960,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3784,13 +3998,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -3824,13 +4040,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -3864,11 +4082,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3900,11 +4120,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -3936,13 +4158,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -3976,13 +4200,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -4016,11 +4242,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -4052,11 +4280,13 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //进行判断
@@ -4088,12 +4318,14 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=true;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=false;
                                }
@@ -4122,12 +4354,14 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=true;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                    temp=false;
                                }
@@ -4156,13 +4390,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
-                               float src2 = Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[2]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               int src2Raw=Coprocessor1.get32bitValue(operands[2]);
+                               float src1 = Float.intBitsToFloat(src1Raw);
+                               float src2 = Float.intBitsToFloat(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -4196,13 +4432,15 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
-                               double src2 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[2]));
+                                      long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               long src2Raw=Coprocessor1.get64bitValue(operands[2]);
+                               double src1 = Double.longBitsToDouble(src1Raw);
+                               double src2 = Double.longBitsToDouble(src2Raw);
                                boolean temp=false;
                                //发信异常检测和静默异常检测
-                               if(FloatingException.isSNaN(src1)||FloatingException.isSNaN(src2)
-                                       ||FloatingException.isContainQNaN(src1,src2)) {
-                                   if(FloatingException.isContainQNaN(src1,src2)){
+                               if(FloatingException.isSNaN(src1Raw)||FloatingException.isSNaN(src2Raw)
+                                       ||FloatingException.isContainQNaN(src1Raw,src2Raw)) {
+                                   if(FloatingException.isContainQNaN(src1Raw,src2Raw)){
                                        exception.add(FloatingException.INVALID_OPERATION);
                                    }
                                    temp=true;
@@ -4237,10 +4475,11 @@ public class InstructionSet {
                             public void simulate(ProgramStatement statement) throws ProcessingException {
                             int[] operands = statement.getOperands();
                             ArrayList<Integer> exception = new ArrayList<>();
-                            double src1 = Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                            long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                            double src1 = Double.longBitsToDouble(src1Raw);
                             Quadruple operator1 = new Quadruple(src1);
                             //非法操作异常
-                                if (FloatingException.isSNaN(src1)) {
+                                if (FloatingException.isSNaN(src1Raw)) {
                                     exception.add(FloatingException.INVALID_OPERATION);
                                 }
                                 //运算后舍入
@@ -4265,10 +4504,11 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                               int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1 = new Quadruple(src1);
                                //非法操作异常
-                               if (FloatingException.isSNaN(src1)) {
+                               if (FloatingException.isSNaN(src1Raw)) {
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4357,10 +4597,11 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                                                              int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4402,10 +4643,11 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4449,11 +4691,12 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                                                              int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4480,11 +4723,12 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4512,11 +4756,12 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                                                              int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4543,11 +4788,12 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4575,11 +4821,12 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                                                              int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4606,11 +4853,12 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4638,11 +4886,12 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               float src1=Float.intBitsToFloat(Coprocessor1.get32bitValue(operands[1]));
+                                                              int src1Raw=Coprocessor1.get32bitValue(operands[1]);
+                               float src1=Float.intBitsToFloat(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入
@@ -4669,11 +4918,12 @@ public class InstructionSet {
                            {
                                int[] operands = statement.getOperands();
                                ArrayList<Integer> exception = new ArrayList<>();
-                               double src1=Double.longBitsToDouble(Coprocessor1.get64bitValue(operands[1]));
+                                                              long src1Raw=Coprocessor1.get64bitValue(operands[1]);
+                               double src1=Double.longBitsToDouble(src1Raw);
                                Quadruple operator1=new Quadruple(src1);
 
                                //非法操作异常
-                               if(FloatingException.isSNaN(src1)){
+                               if(FloatingException.isSNaN(src1Raw)){
                                    exception.add(FloatingException.INVALID_OPERATION);
                                }
                                //运算后舍入

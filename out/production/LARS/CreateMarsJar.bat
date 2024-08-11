@@ -1,2 +1,0 @@
-
-jar cmf mainclass.txt Lars.jar    PseudoOps.txt Config.properties Syscall.properties Settings.properties mainclass.txt MipsXRayOpcode.xml registerDatapath.xml controlDatapath.xml ALUcontrolDatapath.xml CreateMarsJar.bat Lars.java Lars.class images lars
