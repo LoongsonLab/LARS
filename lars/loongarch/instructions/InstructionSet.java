@@ -1379,7 +1379,7 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               int nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               int nan=FloatingException.getPriorityNan(src3Raw,src1Raw,src2Raw);
                                if(nan!=0){
                                    Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
@@ -1436,7 +1436,7 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               long nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               long nan=FloatingException.getPriorityNan(src3Raw,src1Raw,src2Raw);
                                if(nan!=0){
                                    Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
@@ -1490,7 +1490,7 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               int nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               int nan=FloatingException.getPriorityNan(src3Raw,src1Raw,src2Raw);
                                if(nan!=0){
                                    Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
@@ -1544,7 +1544,7 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               long nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               long nan=FloatingException.getPriorityNan(src3Raw,src1Raw,src2Raw);
                                if(nan!=0){
                                    Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
@@ -1599,7 +1599,7 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               int nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               int nan=FloatingException.getPriorityNan(src3Raw,src1Raw,src2Raw);
                                if(nan!=0){
                                    Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
@@ -1654,7 +1654,7 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               long nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               long nan=FloatingException.getPriorityNan(src3Raw,src1Raw,src2Raw);
                                if(nan!=0){
                                    Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
@@ -1709,7 +1709,7 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               int nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               int nan=FloatingException.getPriorityNan(src3Raw,src1Raw,src2Raw);
                                if(nan!=0){
                                    Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
@@ -1764,7 +1764,7 @@ public class InstructionSet {
                                }
 
                                //判断是否有Nan的存在 选择最优先的Nan作为结果
-                               long nan=FloatingException.getPriorityQNaN(src3Raw,src1Raw,src2Raw);
+                               long nan=FloatingException.getPriorityNan(src3Raw,src1Raw,src2Raw);
                                if(nan!=0){
                                    Coprocessor1.updateRegisterDouble(operands[0],nan);
                                }
@@ -4491,7 +4491,12 @@ public class InstructionSet {
                                 if (ex != -1) {
                                     throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
                                 }
-                                Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                                if(FloatingException.isSNaN(src1Raw)){
+                                    Coprocessor1.updateRegisterFloat(operands[0], FloatingException.getQNaNFromSNanNarrow(src1Raw));
+                                }
+                                else{
+                                    Coprocessor1.updateRegisterFloat(operands[0], Float.floatToIntBits(result));
+                                }
                             }
                        }));
 
@@ -4520,7 +4525,12 @@ public class InstructionSet {
                                if (ex != -1) {
                                    throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
                                }
-                               Coprocessor1.updateRegisterDouble(operands[0],Double.doubleToLongBits(result));
+                               if(FloatingException.isSNaN(src1Raw)){
+                                   Coprocessor1.updateRegisterDouble(operands[0], FloatingException.getQNaNFromSNanWide(src1Raw));
+                               }
+                               else{
+                                   Coprocessor1.updateRegisterDouble(operands[0], Double.doubleToLongBits(result));
+                               }
                            }
                        }));
 

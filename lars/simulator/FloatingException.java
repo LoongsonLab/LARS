@@ -243,7 +243,6 @@ public class FloatingException {
         return Double.isNaN(Double.longBitsToDouble(f))&((f>>51)&1)==1;
     }
 
-
     //使用getPriorityQNan之前需要判断是否存在QNan
     public static boolean isContainQNaN(int fa,int fj,int fk){
         return isQNaN(fa)|| isQNaN(fj)|| isQNaN(fk);
@@ -251,24 +250,6 @@ public class FloatingException {
 
     public static boolean isContainQNaN(int fa,int fj){
         return isQNaN(fa)|| isQNaN(fj);
-    }
-
-    public static int getPriorityQNaN(int fa,int fj,int fk){
-        if(isQNaN(fa))
-            return fa;
-        if(isQNaN(fj))
-            return fj;
-        if(isQNaN(fk))
-            return fk;
-        return 0;
-    }
-
-    public static int getPriorityQNaN(int fa,int fj){
-        if(isQNaN(fa))
-            return fa;
-        if(isQNaN(fj))
-            return fj;
-        return 0;
     }
 
     public static boolean isContainQNaN(long fa,long fj,long fk){
@@ -279,25 +260,6 @@ public class FloatingException {
         return isQNaN(fa)|| isQNaN(fj);
     }
 
-    public static long getPriorityQNaN(long fa,long fj,long fk){
-        if(isQNaN(fa))
-            return fa;
-        if(isQNaN(fj))
-            return fj;
-        if(isQNaN(fk))
-            return fk;
-        return 0;
-    }
-
-    public static long getPriorityQNaN(long fa,long fj){
-        if(isQNaN(fa))
-            return fa;
-        if(isQNaN(fj))
-            return fj;
-        return 0;
-    }
-
-
     //here to get QNan from SNan
     public static int getQNaNFromSNanEqual(int src){
         if(!isSNaN(src))
@@ -306,13 +268,12 @@ public class FloatingException {
     }
 
     public static long getQNaNFromSNanWide(int src){
-        int srcInt=Float.floatToRawIntBits(src);
         //sign
-        long result= (long) (srcInt & FLOAT_SIGN_MASK) <<32;
+        long result= (long) (src & FLOAT_SIGN_MASK) <<32;
         //exp
         result+=(0x7FF8_0000_0000_0000L);
         //mant
-        result+=((long)(srcInt&FLOAT_MANT_MASK))<<(51-22);
+        result+=((long)(src&FLOAT_MANT_MASK))<<(51-22);
         return result;
     }
 
@@ -322,7 +283,7 @@ public class FloatingException {
         return src+(1L<<51);
     }
 
-    public static float getQNaNFromSNanNarrow(long src){
+    public static int getQNaNFromSNanNarrow(long src){
         //sign
         int result= (int) ((src & DOUBLE_SIGN_MASK) >>32);
         //exp
