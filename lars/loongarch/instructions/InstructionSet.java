@@ -3645,7 +3645,7 @@ public class InstructionSet {
                                    throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
                                }
                                //写回
-                               Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               Coprocessor1.clearConditionFlag(operands[0]);
                            }
                        }));
 
@@ -3672,7 +3672,7 @@ public class InstructionSet {
                                    throw new ProcessingException(statement, FloatingException.getExceptionMessage(ex), ex, (Coprocessor0.getValue(Coprocessor0.FCSR3) & 0x0000_0300) >> 8);
                                }
                                //写回
-                               Coprocessor1.updateRegisterFloat(Coprocessor1.cfrNum,0);
+                               Coprocessor1.clearConditionFlag(operands[0]);
                            }
                        }));
 
@@ -5227,16 +5227,10 @@ public class InstructionSet {
                            public void simulate(ProgramStatement statement) throws ProcessingException
                            {
                                int[] operands = statement.getOperands();
-                               // IF statement added by DPS 13-July-2011.
                                if (!Globals.memory.doublewordAligned(RegisterFile.getValue(operands[1]) + operands[2])) {
                                    throw new ProcessingException(statement,
                                            new AddressErrorException("address not aligned on doubleword boundary ",
                                                    Exceptions.ALIGN_EXCEPTION, RegisterFile.getValue(operands[1]) + operands[2]));
-                                   /*
-                                   if(){
-                                    throw new ProcessingException(statement，"异常信息"，异常，)
-                                   }
-                                    */
                                }
                                try//小端编址，高字节存放在低地址
                                {//高低位拼接

@@ -332,7 +332,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             while (statement != null) {
 
                pc = RegisterFile.getProgramCounter(); // added: 7/26/06 (explanation above)
-               RegisterFile.incrementPC();           	
+               RegisterFile.incrementPC();  //pc+4
                endTime=System.currentTimeMillis();               
                now+=endTime-startTime;
                startTime=System.currentTimeMillis();               

@@ -289,6 +289,7 @@
             ProgramStatement statement;
             for (int i = 0; i < parsedList.size(); i++) {
                statement = (ProgramStatement) parsedList.get(i);
+               //替换标签
                statement.buildBasicStatementFromBasicInstruction(errors);
                if (errors.errorsOccurred()) {
                   throw new ProcessingException(errors);
@@ -390,6 +391,7 @@
                // System.out.println(statement);
                System.out.println(statement);
             try {
+               //write in memory
                Globals.memory.setStatement(statement.getAddress(), statement);
             } 
                catch (AddressErrorException e) {

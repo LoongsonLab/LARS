@@ -10,4 +10,6 @@
 	fld.s $f1,$t1,0
 	la $t1,f2
 	fld.s $f2,$t1,0
+	b loop
 	frsqrt.s $f3,$f2
+loop:
