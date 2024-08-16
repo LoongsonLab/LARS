@@ -72,7 +72,7 @@ Quadruple的开源协议为 [**Apache 2.0**](http://www.apache.org/licenses/LICE
 
 如果你希望自己构建Jar包或更改项目源码，可以通过`git clone`克隆本项目路径`https://gitlab.eduxiji.net/T202410287992756/project2210132-236065.git`
 
-克隆成功后，通过编译器打开项目根目录下的[Lars.java][Lars.java]文件，对该类文件进行编译运行以进行使用。
+克隆成功后，通过编辑器打开项目根目录下的[Lars.java][Lars.java]文件，对该类文件进行编译运行以进行使用。
 
 [Lars.java]: Lars.java
 

@@ -169,7 +169,7 @@ st.w $t1,label+100000000($t2)	lu12i.w $20, LHPN	add.w $20, $20, RG6	st.w RG1, $2
 ####Branch branch pseudo-ops####
 
 jr $t1	jirl $0,RG1,0	#jirl $zero,$rd,0
-#ret(jr,$ra) jirl $0,$20,0  #jirl $ra,$zero,0
+ret jirl $0,$20,0  #jirl $ra,$zero,0
 
 bgt $t1,$t2,1000	blt RG2,RG1,VL3
 bgt $t1,$t2,label	blt RG2,RG1,LAB
