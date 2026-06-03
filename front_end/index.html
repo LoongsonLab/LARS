@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LARS 1.0 - 汇编器</title>
+    <!-- 使用 Tailwind CDN 与 Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#74A8FF',
+                        secondary: '#C3E7FF',
+                        accent: '#FFCB74',
+                        white: '#FFFFFF',
+                    },
+                    fontFamily: {
+                        mono: ['Consolas', 'Monaco', 'Courier New', 'monospace'],
+                        sans: ['Segoe UI', 'Microsoft YaHei', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'panel': '0 2px 6px rgba(0, 0, 0, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="./styles.css" rel="stylesheet">
+</head>
+<body class="bg-white font-sans text-gray-800 antialiased">
+    <!-- 顶部菜单栏 -->
+    <header class="bg-white border-b border-gray-200 h-10 flex items-center px-3 shadow-sm">
+        <div class="relative flex items-center space-x-4 text-sm text-gray-800">
+            <button id="fileMenuButton" type="button" class="flex items-center space-x-1 hover:text-primary transition-colors">
+                <i class="fa fa-file-o text-gray-700"></i>
+                <span>File</span>
+            </button>
+            <button id="editMenuButton" type="button" class="flex items-center space-x-1 hover:text-primary transition-colors">
+                <i class="fa fa-pencil text-gray-700"></i>
+                <span>Edit</span>
+            </button>
+            <button id="runMenuButton" type="button" class="flex items-center space-x-1 hover:text-primary transition-colors">
+                <i class="fa fa-play-circle text-gray-700"></i>
+                <span>Run</span>
+            </button>
+            <button id="settingsMenuButton" type="button" class="flex items-center space-x-1 hover:text-primary transition-colors">
+                <i class="fa fa-cog text-gray-700"></i>
+                <span>Settings</span>
+            </button>
+            <!-- Tools 菜单带下拉 -->
+            <button id="toolsMenuButton" type="button" class="flex items-center space-x-1 hover:text-primary transition-colors">
+                <i class="fa fa-wrench text-gray-700"></i>
+                <span>Tools</span>
+                <i class="fa fa-caret-down text-gray-500 text-[11px] mt-[1px]"></i>
+            </button>
+            <button id="helpMenuButton" type="button" class="flex items-center space-x-1 hover:text-primary transition-colors">
+                <i class="fa fa-question-circle text-gray-700"></i>
+                <span>Help</span>
+            </button>
+        </div>
+        <div class="ml-4 text-xs text-gray-600 bg-accent/10 px-2 py-0.5 rounded">Run speed: 6 instructions/sec</div>
+
+        <!-- 工具栏按钮 -->
+        <div class="ml-auto flex items-center space-x-1 mr-4">
+            <button class="btn-tool" title="新建" data-action="file-new"><i class="fa fa-file-o text-gray-700"></i></button>
+            <button class="btn-tool" title="保存" data-action="file-save"><i class="fa fa-save text-gray-700"></i></button>
+            <button class="btn-tool" title="撤销" data-action="edit-undo"><i class="fa fa-undo text-gray-700"></i></button>
+            <button class="btn-tool" title="重做" data-action="edit-redo"><i class="fa fa-repeat text-gray-700"></i></button>
+            <button class="btn-tool" title="剪切" data-action="edit-cut"><i class="fa fa-scissors text-gray-700"></i></button>
+            <button class="btn-tool" title="复制" data-action="edit-copy"><i class="fa fa-copy text-gray-700"></i></button>
+            <button class="btn-tool" title="粘贴" data-action="edit-paste"><i class="fa fa-paste text-gray-700"></i></button>
+        </div>
+        <!-- File 下拉菜单 -->
+        <div id="fileDropdown"
+             class="hidden absolute left-2 top-9 z-30 w-40 bg-white border border-gray-200 rounded shadow-lg text-sm py-1">
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="file-new">New</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="file-open">Open...</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="file-save">Save</button>
+        </div>
+        <!-- Edit 下拉菜单 -->
+        <div id="editDropdown"
+             class="hidden absolute left-20 top-9 z-30 w-40 bg-white border border-gray-200 rounded shadow-lg text-sm py-1">
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="edit-undo">Undo</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="edit-redo">Redo</button>
+            <hr class="my-1 border-gray-200" />
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="edit-cut">Cut</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="edit-copy">Copy</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="edit-paste">Paste</button>
+        </div>
+        <!-- Run 下拉菜单 -->
+        <div id="runDropdown"
+             class="hidden absolute left-36 top-9 z-30 w-48 bg-white border border-gray-200 rounded shadow-lg text-sm py-1">
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="run-assemble">Assemble</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="run-go">Go</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="run-step">Step</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="run-reset">Reset</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="run-stop">Stop</button>
+        </div>
+        <!-- Settings 下拉菜单 -->
+        <div id="settingsDropdown"
+             class="hidden absolute left-56 top-9 z-30 w-60 bg-white border border-gray-200 rounded shadow-lg text-sm py-1">
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="settings-font">Editor Font...</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="settings-theme">Theme...</button>
+        </div>
+        <!-- Tools 下拉菜单：与 maindesign.html 对齐的完整列表 -->
+        <div id="toolsDropdown"
+             class="hidden absolute left-40 top-9 z-30 w-72 bg-white border border-gray-200 rounded shadow-lg text-sm py-1">
+            <div class="px-3 py-1 text-gray-500 text-xs border-b border-gray-100">
+                选择要打开的工具
+            </div>
+            <div class="py-1">
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="bht-simulator"
+                        data-tool-title="BHT Simulator"
+                        data-tool-desc="分支历史表仿真工具，用于演示分支预测行为。">
+                    <i class="fa fa-microchip text-primary mr-3 w-5 text-center"></i>
+                    <span>BHT Simulator</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="bitmap-display"
+                        data-tool-title="Bitmap Display"
+                        data-tool-desc="将内存内容映射为像素阵列显示的位图显示器。">
+                    <i class="fa fa-th text-primary mr-3 w-5 text-center"></i>
+                    <span>Bitmap Display</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="cache-simulator"
+                        data-tool-title="Data Cache Simulator"
+                        data-tool-desc="用于演示和分析数据缓存组织、替换策略和命中率的可视化工具。">
+                    <i class="fa fa-database text-primary mr-3 w-5 text-center"></i>
+                    <span>Data Cache Simulator</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="digital-lab-sim"
+                        data-tool-title="Digital Lab Sim"
+                        data-tool-desc="数字电路和时序逻辑实验的交互式仿真环境。">
+                    <i class="fa fa-flask text-primary mr-3 w-5 text-center"></i>
+                    <span>Digital Lab Sim</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="float-representation"
+                        data-tool-title="Floating Point Representation"
+                        data-tool-desc="用于展示 IEEE754 浮点数编码与数值之间关系的教学工具。">
+                    <i class="fa fa-calculator text-primary mr-3 w-5 text-center"></i>
+                    <span>Floating Point Representation</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="instruction-counter"
+                        data-tool-title="Instruction Counter"
+                        data-tool-desc="统计程序执行指令数和指令类别分布的计数工具。">
+                    <i class="fa fa-tachometer text-primary mr-3 w-5 text-center"></i>
+                    <span>Instruction Counter</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="instruction-statistics"
+                        data-tool-title="Instruction Statistics"
+                        data-tool-desc="从执行日志中汇总指令级统计信息的分析工具。">
+                    <i class="fa fa-bar-chart text-primary mr-3 w-5 text-center"></i>
+                    <span>Instruction Statistics</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="intro-tools"
+                        data-tool-title="Introduction to Tools"
+                        data-tool-desc="对所有内置教学工具进行概览说明的向导窗口。">
+                    <i class="fa fa-info-circle text-primary mr-3 w-5 text-center"></i>
+                    <span>Introduction to Tools</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="keyboard-display"
+                        data-tool-title="Keyboard and Display MMIO Simulator"
+                        data-tool-desc="通过 MMIO 寄存器模拟键盘输入和字符显示的工具。">
+                    <i class="fa fa-keyboard-o text-primary mr-3 w-5 text-center"></i>
+                    <span>Keyboard and Display MMIO Simulator</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="loongarch-xray"
+                        data-tool-title="LoongArch X-Ray"
+                        data-tool-desc="以可视化方式浏览 LoongArch 程序与指令执行路径。">
+                    <i class="fa fa-search text-primary mr-3 w-5 text-center"></i>
+                    <span>LoongArch X-Ray</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="memory-visualization"
+                        data-tool-title="Memory Reference Visualization"
+                        data-tool-desc="将内存访问轨迹以时间线和热力图方式可视化的工具。">
+                    <i class="fa fa-map text-primary mr-3 w-5 text-center"></i>
+                    <span>Memory Reference Visualization</span>
+                </button>
+                <button class="w-full flex items-center px-3 py-1.5 hover:bg-secondary/30 text-left"
+                        data-tool-id="screen-magnifier"
+                        data-tool-title="Screen Magnifier"
+                        data-tool-desc="放大指定屏幕区域，便于课堂演示和录屏。">
+                    <i class="fa fa-search-plus text-primary mr-3 w-5 text-center"></i>
+                    <span>Screen Magnifier</span>
+                </button>
+            </div>
+        </div>
+        <!-- Help 下拉菜单 -->
+        <div id="helpDropdown"
+             class="hidden absolute left-80 top-9 z-30 w-44 bg-white border border-gray-200 rounded shadow-lg text-sm py-1">
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="help-help">LARS Help</button>
+            <button class="w-full px-3 py-1.5 text-left hover:bg-secondary/30" data-action="help-about">About</button>
+        </div>
+    </header>
+
+    <!-- 主内容区：与 maindesign.html 一致的整体布局 -->
+    <main class="relative flex h-[calc(100vh-40px)] overflow-hidden">
+        <!-- 左侧项目导航 -->
+        <section id="exploreSection" class="flex border-r border-gray-200 bg-gray-50">
+            <!-- 竖向图标栏 -->
+            <div class="flex flex-col border-r border-gray-200 bg-white">
+                <div id="projectIcon" class="sidebar-icon sidebar-icon-active" title="Project">
+                    <i class="fa fa-folder text-gray-700"></i>
+                </div>
+                <div class="sidebar-icon" title="Structure">
+                    <i class="fa fa-sitemap text-gray-700"></i>
+                </div>
+                <div class="sidebar-icon" title="Problems">
+                    <i class="fa fa-exclamation-triangle text-gray-700"></i>
+                </div>
+                <div class="mt-auto flex flex-col border-t border-gray-200">
+                    <div class="sidebar-icon" title="Collapse All">
+                        <i class="fa fa-compress text-gray-700"></i>
+                    </div>
+                    <div class="sidebar-icon" title="Refresh">
+                        <i class="fa fa-refresh text-gray-700"></i>
+                    </div>
+                    <div class="sidebar-icon" title="Settings">
+                        <i class="fa fa-cog text-gray-700"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 目录树 -->
+            <div id="projectPanel" class="sidebar-panel w-64 overflow-hidden">
+                <div class="h-full flex flex-col">
+                    <div id="projectTree" class="flex-1 overflow-auto p-2 text-sm text-gray-700"></div>
+                </div>
+            </div>
+
+            <div id="exploreResizeHandle" class="panel-resize-handle" title="拖动调整 Explore 宽度"></div>
+        </section>
+
+        <!-- 右侧：编辑器 + 寄存器 + 消息 -->
+        <section class="flex-1 flex flex-col overflow-hidden">
+            <!-- 编辑器 + 寄存器 -->
+            <div id="editorRegistersWrap" class="flex flex-1 overflow-hidden">
+                <!-- 编辑器 / 执行视图（与右侧寄存器列同高，Edit/Execute 切换时占满同一块区域） -->
+                <section id="editorPane" class="flex-1 flex flex-col border-r border-gray-200 min-h-0 min-w-0">
+                    <div class="flex border-b border-gray-200">
+                        <button id="tabEdit" class="tab-active px-4 py-2 text-sm font-medium">Edit</button>
+                        <button id="tabExecute" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-secondary/20 transition-colors">Execute</button>
+                    </div>
+
+                    <!-- Edit 模式：代码编辑 + 文件标签 -->
+                    <div id="editView" class="flex-1 flex flex-col min-h-0">
+                        <div id="fileTabs" class="flex border-b border-gray-200 bg-secondary/20 hidden">
+                            <!-- 动态创建文件标签 -->
+                        </div>
+
+                        <div class="flex-1 force-both-scrollbars min-h-0 min-w-0 font-mono text-sm p-2 bg-white">
+                            <div class="flex min-w-0">
+                                <div id="lineNumberColumn" class="w-8 text-right pr-2 text-gray-500 select-none bg-accent/5">
+                                    <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div>
+                                </div>
+                                <div id="codeEditor" class="flex-1 outline-none min-w-0" contenteditable="true" spellcheck="false">
+                                    <div class="editor-line">part3:</div>
+                                    <div class="editor-line pl-6"><span class="text-primary">addi.w</span> $t0,$t0,3 <span class="text-green-600"># t0 = t0 + 3 = 5</span></div>
+                                    <div class="editor-line pl-6"><span class="text-primary">bne</span> $t0,$t1,exit1 <span class="text-green-600"># t0和t1不相等就跳转到exit1</span></div>
+                                    <div class="editor-line"><br></div>
+                                    <div class="editor-line">part1:</div>
+                                    <div class="editor-line pl-6"><span class="text-primary">addi.w</span> $t0,$t0,1 <span class="text-green-600"># t0 = t0 + 1 = 2</span></div>
+                                    <div class="editor-line pl-6"><span class="text-primary">bge</span> $t0,$t1,part2 <span class="text-green-600"># 如果t0大于t1就跳转到part2</span></div>
+                                    <div class="editor-line"><br></div>
+                                    <div class="editor-line">part2:</div>
+                                    <div class="editor-line pl-6"><span class="text-primary">addi.w</span> $t1,$t1,2 <span class="text-green-600"># t1 = t1 + 2 = 3</span></div>
+                                    <div class="editor-line pl-6"><span class="text-primary">blt</span> $t0,$t1,part3 <span class="text-green-600"># 如果t0小于t1就跳转到part3</span></div>
+                                    <div class="editor-line"><br></div>
+                                    <div class="editor-line">exit1:</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-3 py-1 text-xs text-gray-600 border-t border-gray-200 bg-secondary/20 flex items-center justify-between">
+                            <div id="editorStatus">Line: 1 Column: 1</div>
+                            <div class="flex items-center bg-accent/10 px-2 py-0.5 rounded">
+                                <input type="checkbox" id="showLineNumbers" checked class="mr-1">
+                                <label for="showLineNumbers" class="cursor-pointer">Line Numbers</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Execute 模式：执行控制面板（与 Edit 同宽同高：顶栏 + 主内容区 + 底栏与 Edit 对齐） -->
+                    <div id="executeView" class="hidden flex-1 flex flex-col bg-white min-h-0 overflow-hidden">
+                        <!-- 顶部控制条 -->
+                        <div class="flex shrink-0 items-center justify-between px-3 py-2 border-b border-gray-200 bg-secondary/10">
+                            <div class="flex items-center space-x-2 text-xs">
+                                <span class="font-medium text-gray-700 mr-1">Run control</span>
+                                <button class="px-2 py-1 rounded border border-gray-300 text-[11px] hover:bg-gray-100" data-action="run-go">
+                                    <i class="fa fa-play mr-1"></i>Go
+                                </button>
+                                <button class="px-2 py-1 rounded border border-gray-300 text-[11px] hover:bg-gray-100" data-action="run-step">
+                                    <i class="fa fa-step-forward mr-1"></i>Step
+                                </button>
+                                <button class="px-2 py-1 rounded border border-gray-300 text-[11px] hover:bg-gray-100" data-action="run-backstep">
+                                    <i class="fa fa-step-backward mr-1"></i>Backstep
+                                </button>
+                                <button class="px-2 py-1 rounded border border-gray-300 text-[11px] hover:bg-gray-100" data-action="run-reset">
+                                    Reset
+                                </button>
+                                <button class="px-2 py-1 rounded border border-gray-300 text-[11px] hover:bg-gray-100" data-action="run-stop">
+                                    Stop
+                                </button>
+                            </div>
+                            <div id="executeRunSpeedWrap" class="flex items-center space-x-2 text-xs">
+                                <span class="text-gray-600">Run speed</span>
+                                <input id="runSpeedSlider" type="range" min="1" max="10" value="6" class="w-28">
+                                <span id="runSpeedLabel" class="text-gray-800 font-medium">6 inst/sec</span>
+                            </div>
+                        </div>
+
+                        <!-- Execute 内容：Text Segment + Labels + Data Segment -->
+                        <div class="flex flex-1 flex-col min-h-0 min-w-0 overflow-hidden">
+                            <!-- 上方：Text Segment（左 70%） + Labels（右 30%） -->
+                            <div class="flex flex-1 min-h-0 min-w-0 border-b border-gray-200">
+                                <div class="w-[70%] border-r border-gray-200 p-2 text-xs flex flex-col min-h-0 min-w-0">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-medium text-gray-700">Text Segment</span>
+                                    </div>
+                                    <div id="execTextSegment" class="flex-1 force-both-scrollbars min-h-0 min-w-0 border border-gray-200 rounded bg-white">
+                                        <!-- 由 /api/execute/text 动态填充 -->
+                                    </div>
+                                </div>
+                                <div class="flex-1 p-2 text-xs flex flex-col min-h-0 min-w-0">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-medium text-gray-700">Labels</span>
+                                    </div>
+                                    <div id="execLabels" class="flex-1 force-both-scrollbars min-h-0 min-w-0 border border-gray-200 rounded bg-white">
+                                        <!-- 由 /api/execute/labels 动态填充 -->
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 下方：Data Segment（与上方均分剩余高度） -->
+                            <div class="flex flex-1 min-h-0 min-w-0 p-2 text-xs flex-col">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-medium text-gray-700">Data Segment</span>
+                                    <div class="flex items-center space-x-2">
+                                        <select id="dataSegmentSelector" class="border border-gray-300 rounded px-2 py-0.5 text-[11px] min-w-[210px]">
+                                            <option value="data">0x10010000 (.data)</option>
+                                            <option value="heap">0x10040000 (heap)</option>
+                                            <option value="stack">current $sp (stack)</option>
+                                            <option value="text">0x00400000 (.text)</option>
+                                            <option value="kdata">0x90000000 (.kdata)</option>
+                                            <option value="extern">0x10000000 (.extern)</option>
+                                            <option value="mmio">0xffff0000 (MMIO)</option>
+                                        </select>
+                                        <div class="inline-flex border border-gray-300 rounded overflow-hidden">
+                                            <button id="dataPrevBtn" class="px-2 py-0.5 text-[11px] hover:bg-gray-100 border-r border-gray-300">&lt;</button>
+                                            <button id="dataNextBtn" class="px-2 py-0.5 text-[11px] hover:bg-gray-100">&gt;</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="execDataSegment" class="flex-1 min-h-0 overflow-auto border border-gray-200 rounded bg-white">
+                                    <!-- 由 /api/execute/data 动态填充 -->
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 与 Edit 底部状态栏同高，保证主内容区垂直尺寸一致 -->
+                        <div class="shrink-0 px-3 py-1 text-xs text-gray-600 border-t border-gray-200 bg-secondary/20 flex items-center justify-between">
+                            <div id="executeStatusHint" class="text-gray-500">Execute</div>
+                            <div class="flex items-center bg-accent/10 px-2 py-0.5 rounded opacity-0 pointer-events-none select-none" aria-hidden="true">
+                                <span class="text-[10px] text-gray-400">&nbsp;</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div id="registerResizeHandle" class="panel-resize-handle" title="拖动调整寄存器面板宽度"></div>
+
+                <!-- 寄存器面板 -->
+                <section id="registersPane" class="w-1/3 flex flex-col bg-secondary/10">
+                    <div class="flex border-b border-gray-200">
+                        <button id="tabRegsInt" class="tab-active px-4 py-2 text-sm font-medium">Registers</button>
+                        <button id="tabRegsFloat" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-secondary/40 transition-colors">Floating Registers</button>
+                        <button id="tabRegsCtrl" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-secondary/40 transition-colors">Control States</button>
+                    </div>
+
+                    <div class="flex-1 overflow-auto p-2">
+                        <table class="w-full text-xs font-mono border-collapse">
+                            <thead>
+                                <tr class="bg-primary/10 text-gray-800">
+                                    <th class="px-2 py-1 text-left border border-gray-200">Name</th>
+                                    <th class="px-2 py-1 text-center border border-gray-200">Number</th>
+                                    <th class="px-2 py-1 text-left border border-gray-200">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="registersTableBody">
+                                <!-- 内容由 /api/registers 等 API 动态填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div id="messagesResizeHandle" class="panel-resize-handle panel-resize-handle-horizontal" title="拖动调整 Lars Messages 高度"></div>
+
+            <!-- 消息面板 -->
+            <div id="messagesSection" class="h-40 flex flex-col border-t border-gray-200 w-full min-h-[120px] max-h-[55vh]">
+                <div id="messagesTabs" class="flex border-b border-gray-200">
+                    <button id="tabLarsMessages" class="messages-tab-active px-4 py-1.5 text-sm font-medium transition-colors">Lars Messages</button>
+                    <button id="tabRunIo" class="px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-secondary/20 transition-colors">Run I/O</button>
+                    <button id="tabAiAssistant" class="px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-secondary/20 transition-colors">AI Assistant</button>
+                </div>
+                <div id="messagesContent" class="flex-1 overflow-hidden relative">
+                    <div id="larsMessagesPane" class="messages-pane-active absolute inset-0 overflow-auto font-mono text-xs p-2 bg-white whitespace-pre-wrap"></div>
+                    <div id="runIoPane" class="messages-pane-inactive absolute inset-0 overflow-auto font-mono text-xs p-2 bg-white whitespace-pre-wrap"></div>
+                    <div id="aiAssistantPane" class="messages-pane-inactive absolute inset-0 bg-white flex flex-col min-h-0">
+                        <div class="flex-1 overflow-auto p-3">
+                            <div id="aiAssistantMessages" class="space-y-3 text-sm text-gray-700">
+                                <div class="rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 leading-6">
+                                    你好，我是 Lars 项目的 AI 助手。你可以直接询问指令实现、汇编报错、项目架构、工具扩展点，或让助手帮助改进 Prompt。
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-200 p-3 bg-gray-50">
+                            <!--<label for="aiQuestionInput" class="block text-[11px] text-gray-500 mb-2">面向 Lars 项目的大模型问答</label>-->
+                            <textarea id="aiQuestionInput" class="w-full h-24 resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="例如：请帮我为 Lars 的 AI 助手写一版更适合 LoongArch 指令扩展开发的系统 Prompt"></textarea>
+                            <div class="mt-2 flex items-center justify-between">
+                                <div id="aiAssistantStatus" class="text-[11px] text-gray-500"></div>
+                                <div class="flex items-center space-x-2">
+                                    <div class="relative">
+                                        <button id="btnAiSettings" class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:text-primary hover:border-primary transition-colors" title="模型设置">
+                                            <i class="fa fa-cog"></i>
+                                        </button>
+                                        <div id="aiSettingsPanel" class="hidden absolute bottom-full right-0 mb-2 w-72 bg-white rounded-lg shadow-xl border border-gray-200 z-50" style="box-shadow: 0 8px 30px rgba(0,0,0,0.12);">
+                                            <div class="px-4 py-3 border-b border-gray-100">
+                                                <div class="flex items-center justify-between">
+                                                    <span class="text-sm font-medium text-gray-800">模型设置</span>
+                                                    <button id="btnCloseAiSettings" class="text-gray-400 hover:text-gray-600 text-xs"><i class="fa fa-times"></i></button>
+                                                </div>
+                                            </div>
+                                            <div class="p-4 space-y-3">
+                                                <div>
+                                                    <label class="block text-xs font-medium text-gray-600 mb-1">API Key</label>
+                                                    <input type="password" id="inputAiKey" class="ai-settings-input w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:border-primary outline-none" placeholder="输入你的 API Key">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-gray-600 mb-1">API Base URL</label>
+                                                    <input type="text" id="inputAiBase" class="ai-settings-input w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:border-primary outline-none" placeholder="https://open.bigmodel.cn/api/paas/v4">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium text-gray-600 mb-1">模型名称</label>
+                                                    <input type="text" id="inputAiModel" class="ai-settings-input w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:border-primary outline-none" placeholder="glm-5">
+                                                </div>
+                                            </div>
+                                            <div class="px-4 py-3 border-t border-gray-100 flex justify-end space-x-2">
+                                                <button id="btnResetAiSettings" class="px-3 py-1.5 text-xs rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 transition-colors">恢复默认</button>
+                                                <button id="btnSaveAiSettings" class="px-3 py-1.5 text-xs rounded-md bg-primary text-white hover:bg-blue-500 transition-colors">保存</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button id="btnAskAi" class="px-4 py-2 text-xs rounded-lg bg-primary text-white hover:bg-blue-500 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">发送提问</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="px-2 py-1 border-t border-gray-200 bg-accent/5 flex items-center justify-between">
+                    <div id="messagesStatusHint" class="text-[11px] text-gray-600"></div>
+                    <button id="btnClearMessages" class="px-3 py-0.5 text-xs bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors">
+                        Clear
+                    </button>
+                </div>
+            </div>
+        </section>
+        <!-- 工具弹窗：非模态、可拖拽的悬浮窗 -->
+        <div id="toolModal"
+             class="hidden absolute z-50">
+            <div id="toolModalContainer" class="bg-white rounded shadow-2xl border border-gray-200 flex flex-col modal-resizable" style="width:680px; max-width:96vw; min-width:400px; min-height:300px; max-height:88vh">
+                <!-- 弹窗标题栏 -->
+                <div id="toolModalHeader" class="px-4 py-2.5 border-b border-gray-200 flex items-center justify-between flex-shrink-0 cursor-move bg-gray-50 rounded-t">
+                    <div class="flex items-center space-x-2 pointer-events-none">
+                        <i id="toolModalIcon" class="fa fa-wrench text-primary"></i>
+                        <h2 id="toolModalTitle" class="text-sm font-semibold text-gray-800">Tool</h2>
+                        <span id="toolModalVersion" class="text-[10px] text-gray-400 ml-1"></span>
+                    </div>
+                    <button id="toolModalClose" class="text-gray-400 hover:text-gray-700 w-6 h-6 flex items-center justify-center rounded hover:bg-gray-200">
+                        <i class="fa fa-times text-xs pointer-events-none"></i>
+                    </button>
+                </div>
+                <!-- 工具描述条 -->
+                <div class="px-4 py-1.5 bg-secondary/10 border-b border-gray-100 flex-shrink-0">
+                    <p id="toolModalDesc" class="text-[11px] text-gray-600 leading-relaxed">打开选中的 LARS 工具。</p>
+                    </div>
+                <!-- 工具主体内容（可滚动） -->
+                <div id="toolModalBody" class="flex-1 overflow-auto px-4 py-3 text-xs text-gray-700">
+                    </div>
+                <!-- 底部操作栏 -->
+                <div class="px-4 py-2.5 border-t border-gray-200 flex items-center justify-between bg-gray-50 flex-shrink-0 rounded-b">
+                    <div class="flex items-center space-x-2">
+                        <button id="toolModalReset"
+                                class="px-3 py-1.5 text-xs rounded border border-gray-300 text-gray-600 hover:bg-gray-100 flex items-center space-x-1">
+                            <i class="fa fa-refresh text-[10px]"></i><span>Reset</span>
+                        </button>
+                        <button id="toolModalConnect"
+                                class="px-3 py-1.5 text-xs rounded border border-primary/60 text-primary hover:bg-primary/10 flex items-center space-x-1">
+                            <i class="fa fa-plug text-[10px]"></i><span>Connect to LARS</span>
+                        </button>
+                </div>
+                    <div class="flex items-center space-x-2">
+                        <button id="toolModalConfirm"
+                                class="px-3 py-1.5 text-xs rounded bg-primary text-white hover:bg-blue-500 flex items-center space-x-1">
+                            <i class="fa fa-question-circle text-[10px]"></i><span>Help</span>
+                        </button>
+                    </div>
+                </div>
+                <!-- Resize handles -->
+                <div class="modal-resize-handle modal-resize-n" data-resize="n"></div>
+                <div class="modal-resize-handle modal-resize-s" data-resize="s"></div>
+                <div class="modal-resize-handle modal-resize-e" data-resize="e"></div>
+                <div class="modal-resize-handle modal-resize-w" data-resize="w"></div>
+                <div class="modal-resize-handle modal-resize-ne" data-resize="ne"></div>
+                <div class="modal-resize-handle modal-resize-nw" data-resize="nw"></div>
+                <div class="modal-resize-handle modal-resize-se" data-resize="se"></div>
+                <div class="modal-resize-handle modal-resize-sw" data-resize="sw"></div>
+            </div>
+        </div>
+ <div id="toolHelpModal" class="hidden absolute z-[60]">
+            <div id="toolHelpModalContainer" class="bg-white rounded shadow-2xl border border-gray-200 flex flex-col" style="width:520px; max-width:92vw; max-height:78vh">
+                <div id="toolHelpModalHeader" class="px-4 py-2.5 border-b border-gray-200 flex items-center justify-between flex-shrink-0 bg-gray-50 rounded-t cursor-move">
+                    <div class="flex items-center space-x-2 pointer-events-none">
+                        <i class="fa fa-question-circle text-primary"></i>
+                        <h2 id="toolHelpModalTitle" class="text-sm font-semibold text-gray-800">工具帮助</h2>
+                    </div>
+                    <button id="toolHelpModalClose" class="text-gray-400 hover:text-gray-700 w-6 h-6 flex items-center justify-center rounded hover:bg-gray-200">
+                        <i class="fa fa-times text-xs pointer-events-none"></i>
+                    </button>
+                </div>
+                <div id="toolHelpModalBody" class="flex-1 overflow-auto px-4 py-3 text-xs text-gray-700">
+                </div>
+                <div class="px-4 py-2.5 border-t border-gray-200 bg-gray-50 flex justify-end flex-shrink-0 rounded-b">
+                    <button id="toolHelpModalOk" class="px-3 py-1.5 text-xs rounded border border-gray-300 text-gray-700 hover:bg-gray-100">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/ambient-bg.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui-core.js"></script>
+    <script src="js/Lars_messages.js"></script>
+    <script src="js/ai-assistant.js"></script>
+    <script src="js/actions.js"></script>
+    <script src="js/tools-bodies.js"></script>
+    <script src="js/tools-modal.js"></script>
+    <script src="js/project-tree.js"></script>
+    <script src="js/registers.js"></script>
+    <script src="js/execute-view.js"></script>
+    <script src="js/tools/bht.js"></script>
+    <script src="js/tools/bitmap.js"></script>
+    <script src="js/tools/cache.js"></script>
+    <script src="js/tools/digital-lab.js"></script>
+    <script src="js/tools/float-rep.js"></script>
+    <script src="js/tools/instr-counter.js"></script>
+    <script src="js/tools/instr-stats.js"></script>
+    <script src="js/tools/keyboard-display.js"></script>
+    <script src="js/tools/mem-viz.js"></script>
+    <script src="js/tools/xray-config.js"></script>
+    <script src="js/tools/xray.js"></script>
+    <script src="js/tools/screen-magnifier.js"></script>
+    <script>
+        window.addEventListener('load', function() {
+            var base = (typeof LARS_CONFIG !== 'undefined' && LARS_CONFIG.API_BASE != null) ? LARS_CONFIG.API_BASE : '';
+            fetch(base + '/api/session', { method: 'POST', credentials: 'include' }).catch(function() {});
+            fetch(base + '/api/registers/float/reset', { method: 'POST', credentials: 'include' }).catch(function() {});
+        });
+    </script>
+</body>
+</html>
+

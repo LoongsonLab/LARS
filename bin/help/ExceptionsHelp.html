@@ -1,0 +1,100 @@
+<html>
+<title>Writing and Using LoongArch exception handlers in LARS
+</title>
+<body>
+<center>
+<h3>Writing and Using LoongArch exception handlers in LARS</h3>
+</center>
+
+<h3>Introduction</h3>
+<i>Exception handlers</i>, also known as <i>trap handlers</i> or
+<i>interrupt handlers</i>, can easily be incorporated into a LoongArch program.
+This guide is not intended to be comprehensive but provides the essential
+information for writing and using exception handlers.
+
+<p>Although the same mechanism services all three, <i>exceptions</i>, <i>traps</i>
+and <i>interrupts</i> are all distinct from each other.
+Exceptions are caused by exceptional conditions that occur at runtime
+such as invalid memory address references.  Traps are caused by instructions
+constructed especially for this purpose, listed below.  Interrupts are
+caused by external devices.
+
+<p>LARS partially but not completely implements the exception and interrupt
+mechanism of LoongArch.
+
+<h3>Essential Facts</h3>
+Some essential facts about writing and using exception handlers include:
+<ul>
+<li>LARS simulates basic elements of the LoongArch32 exception mechanism.</li>
+
+<li>When an exception occurs,
+  <ol>
+  <li>Coprocessor 0 register $5 (ESTAT) bits 15-21 are set to the exception type (codes below)</li>
+  <li>Coprocessor 0 register $6 (ERA) is set to the
+  address of the instruction that triggered the exception</li>
+  <li>If the exception was caused by an invalid memory address,
+  Coprocessor 0 register $7 (BADV) is set to the invalid address.</li>
+  <li>Execution flow jumps to the LoongArch
+   instruction at memory location <tt>0x800000180</tt>.  This address
+   in the kernel text segment (<tt>.ktext</tt> directive) is the
+   standard LoongArch32 exception handler location.  The only way to change
+   it in LARS is to change the LoongArch memory configuration through
+   the Settings menu item Memory Configuration.
+   </li>
+  </ol>
+</li>
+<li>There are three ways to include an exception handler in a LoongArch program
+  <ol>
+  <li>Write the exception handler in the same file as the regular
+      program.  An example of this is presented below.
+  </li>
+  <li>Write the exception handler in a separate file, store that file
+      in the same directory as the regular program, and select
+	  the Settings menu item "Assemble all files in directory"
+  </li>
+  <li>Write the exception handler in a separate file, store that file
+      in any directory, then open the "Exception Handler..." dialog
+	  in the Settings menu, check the check box and browse to
+	  that file.
+  </li>
+  </ol>
+</li>
+<li>If there is no instruction at location <tt>0x800000180</tt>,
+LARS will terminate the LoongArch program with an appropriate error message.
+</li>
+<li>The exception handler can return control to the program using
+the <tt>eret</tt> instruction.  This will place the ERA register $6 value into the
+Program Counter, so be sure to increment $6 by 4 before returning
+to skip over the instruction that caused the exception.  The <tt>mfc0</tt>
+and <tt>mtc0</tt> instructions are used to read from and write to Coprocessor 0
+registers.</li>
+   <li>Bits 16-21 of the ESTAT register $5 can also be used to indicate
+   pending interrupts.
+   </li>
+<li>Exception Ecodes declared in <tt>lars.simulator.Exceptions</tt>, but
+not necessarily implemented, are
+
+    INTERRUPT=0X0;
+    PAGE_INTERRUPT_LOAD=0x1;
+    PAGE_INTERRUPT_STORE=0x2;
+    PAGE_INTERRUPT_FETCH=0x3;
+    PAGE_INTERRUPT_MODIFY=0x4;
+    PAGE_PLV_INTERRUPT=0x7;
+    ADDRESS_EXCEPTION_FETCH=0x8;
+    ADDRESS_EXCEPTION_MEMORY=0x8;
+    ALIGN_EXCEPTION=0x9;
+    SYSCALL_EXCEPTION=0xb;
+    BREAKPOINT_EXCEPTION = 0xc;
+    INSTRUCTION_NOT_EXIST=0xd;
+    INSTRUCTION_PLV_EXCEPTION=0xe;
+    FLOATING_POINT_DISABLE=0xf;
+    FLOATING_POINT_EXCEPTION=0x12;
+    TLB_REWRITE_EXCEPTION=0x3f;
+
+</li>
+<li>When writing a non-trivial exception handler, your handler must first save
+general purpose register contents, then restore them before returning.</li>
+</ul>
+
+</body>
+</html>
