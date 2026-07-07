@@ -624,14 +624,14 @@ public class InstructionSet {
 
       instructionList.add(
             new BasicInstruction("bge $t1,$t2,label",
-                  "Branch if greater : Branch to statement at label's address if $t1 is greater than $t2",
+                  "Branch if greater or equal : Branch to statement at label's address if $t1 is greater than or equal to $t2",
                   BasicInstructionFormat.TWO_R_I16_BRANCH_TYPE,
                   "011001 cccccccccccccccc aaaaa bbbbb ",
                   new SimulationCode() {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
 
-                        if (RegisterFile.getValue(operands[0]) > RegisterFile.getValue(operands[1])) {
+                        if (RegisterFile.getValue(operands[0]) >= RegisterFile.getValue(operands[1])) {
                            processBranch(operands[2]);
                         }
                      }
@@ -646,7 +646,7 @@ public class InstructionSet {
                      public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
 
-                        if ((((long)RegisterFile.getValue(operands[0])<<32)>>>32) <= (((long)RegisterFile.getValue(operands[1])<<32)>>>32)) {
+                        if ((((long)RegisterFile.getValue(operands[0])<<32)>>>32) < (((long)RegisterFile.getValue(operands[1])<<32)>>>32)) {
                            processBranch(operands[2]);
                         }
                      }
